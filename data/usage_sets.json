@@ -24,8 +24,8 @@
    ],
    "rates": {
     "ability": 86.2,
-    "nature": 65.1,
-    "item": 42.1,
+    "nature": 65,
+    "item": 42.2,
     "pattern": 42.5,
     "patternLabel": "AS + h"
    }
@@ -51,9 +51,9 @@
    ],
    "rates": {
     "ability": 99.9,
-    "nature": 81.6,
-    "item": 56,
-    "pattern": 10.5,
+    "nature": 81.5,
+    "item": 55.8,
+    "pattern": 10.6,
     "patternLabel": "HA + s"
    }
   },
@@ -77,7 +77,7 @@
     "Earthquake"
    ],
    "rates": {
-    "ability": 97.1,
+    "ability": 97,
     "nature": 35.4,
     "item": 31,
     "pattern": 33.5,
@@ -105,7 +105,7 @@
    ],
    "rates": {
     "ability": 99.7,
-    "nature": 34.8,
+    "nature": 34.9,
     "item": 61.3,
     "pattern": 8,
     "patternLabel": "HD + b"
@@ -131,10 +131,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 95.8,
-    "nature": 87.4,
-    "item": 42.6,
-    "pattern": 15.9,
+    "ability": 95.7,
+    "nature": 87.3,
+    "item": 42.4,
+    "pattern": 16,
     "patternLabel": "HA + d"
    }
   },
@@ -158,10 +158,10 @@
     "Solar Beam"
    ],
    "rates": {
-    "ability": 78.2,
-    "nature": 58.1,
+    "ability": 78,
+    "nature": 58,
     "item": 93.3,
-    "pattern": 22.4,
+    "pattern": 22.5,
     "patternLabel": "CS + h"
    }
   },
@@ -187,7 +187,7 @@
    "rates": {
     "ability": 97.2,
     "nature": 70.1,
-    "item": 70.8,
+    "item": 71,
     "pattern": 9.6,
     "patternLabel": "HS + b"
    }
@@ -214,8 +214,8 @@
    "rates": {
     "ability": 99.3,
     "nature": 42.3,
-    "item": 42.1,
-    "pattern": 54.6,
+    "item": 41.8,
+    "pattern": 54.5,
     "patternLabel": "HB + d"
    }
   },
@@ -240,9 +240,9 @@
    ],
    "rates": {
     "ability": 97.3,
-    "nature": 70.5,
-    "item": 77.7,
-    "pattern": 56.2,
+    "nature": 70.4,
+    "item": 77.6,
+    "pattern": 56,
     "patternLabel": "CS + h"
    }
   },
@@ -269,9 +269,9 @@
    ],
    "rates": {
     "ability": 92.7,
-    "nature": 39.2,
+    "nature": 39.3,
     "item": 83.8,
-    "pattern": 4.5,
+    "pattern": 4.4,
     "patternLabel": "HD + bcs"
    }
   },
@@ -295,10 +295,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 93.8,
-    "nature": 52.4,
-    "item": 32.8,
-    "pattern": 32.7,
+    "ability": 93.7,
+    "nature": 52.3,
+    "item": 32.9,
+    "pattern": 32.9,
     "patternLabel": "AS + h"
    }
   },
@@ -324,8 +324,8 @@
    "rates": {
     "ability": 99.9,
     "nature": 40.7,
-    "item": 33,
-    "pattern": 25.2,
+    "item": 33.1,
+    "pattern": 25.1,
     "patternLabel": "CS + h"
    }
   },
@@ -351,9 +351,9 @@
    ],
    "rates": {
     "ability": 96.5,
-    "nature": 79.9,
+    "nature": 79.7,
     "item": 93.5,
-    "pattern": 18.2,
+    "pattern": 18,
     "patternLabel": "HS + ad"
    }
   },
@@ -379,7 +379,7 @@
    "rates": {
     "ability": 98,
     "nature": 30.4,
-    "item": 68.1,
+    "item": 68,
     "pattern": 7.5,
     "patternLabel": "HBD"
    }
@@ -406,10 +406,10 @@
     "Icy Wind"
    ],
    "rates": {
-    "ability": 99.2,
+    "ability": 99.1,
     "nature": 44.2,
-    "item": 54.9,
-    "pattern": 13.1,
+    "item": 55.3,
+    "pattern": 12.9,
     "patternLabel": "HB + cds"
    }
   },
@@ -434,7 +434,7 @@
    ],
    "rates": {
     "ability": 98.6,
-    "nature": 42.6,
+    "nature": 43,
     "item": 96.6,
     "pattern": 31.6,
     "patternLabel": "CS + h"
@@ -461,9 +461,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 76.7,
-    "item": 76.5,
-    "pattern": 18.7,
+    "nature": 76.6,
+    "item": 76.3,
+    "pattern": 18.9,
     "patternLabel": "CS + h"
    }
   },
@@ -487,10 +487,10 @@
     "Dragon Dance"
    ],
    "rates": {
-    "ability": 99.4,
-    "nature": 49.9,
-    "item": 77.1,
-    "pattern": 18.8,
+    "ability": 99.3,
+    "nature": 49.6,
+    "item": 77,
+    "pattern": 18.6,
     "patternLabel": "HAS"
    }
   },
@@ -515,9 +515,9 @@
    ],
    "rates": {
     "ability": 98.2,
-    "nature": 56.7,
-    "item": 25.8,
-    "pattern": 17,
+    "nature": 56.3,
+    "item": 25.5,
+    "pattern": 16.7,
     "patternLabel": "HD + b"
    }
   },
@@ -542,7 +542,7 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 68.3,
+    "nature": 68.2,
     "item": 97.5,
     "pattern": 37.2,
     "patternLabel": "HA + d"
@@ -569,9 +569,9 @@
    ],
    "rates": {
     "ability": 99.7,
-    "nature": 78.6,
-    "item": 82.8,
-    "pattern": 11.8,
+    "nature": 78.4,
+    "item": 82.7,
+    "pattern": 11.7,
     "patternLabel": "HC + b"
    }
   },
@@ -595,10 +595,10 @@
     "Thunderbolt"
    ],
    "rates": {
-    "ability": 66,
-    "nature": 59.3,
+    "ability": 66.1,
+    "nature": 59.4,
     "item": 94.3,
-    "pattern": 35.6,
+    "pattern": 35.4,
     "patternLabel": "CS + h"
    }
   },
@@ -622,10 +622,10 @@
     "Rock Slide"
    ],
    "rates": {
-    "ability": 95.7,
-    "nature": 78,
-    "item": 88.7,
-    "pattern": 50.8,
+    "ability": 95.6,
+    "nature": 77.9,
+    "item": 88.5,
+    "pattern": 50.7,
     "patternLabel": "AS + h"
    }
   },
@@ -650,7 +650,7 @@
    ],
    "rates": {
     "ability": 98.8,
-    "nature": 82.5,
+    "nature": 82.4,
     "item": 98.4,
     "pattern": 14.3,
     "patternLabel": "CS + h"
@@ -677,9 +677,9 @@
    ],
    "rates": {
     "ability": 56.8,
-    "nature": 65.4,
-    "item": 49.3,
-    "pattern": 33.3,
+    "nature": 65.3,
+    "item": 49.2,
+    "pattern": 33.1,
     "patternLabel": "CS + h"
    }
   },
@@ -705,10 +705,10 @@
     "Struggle Bug"
    ],
    "rates": {
-    "ability": 98.7,
-    "nature": 43.6,
-    "item": 27,
-    "pattern": 6.7,
+    "ability": 98.6,
+    "nature": 43.9,
+    "item": 27.1,
+    "pattern": 6.9,
     "patternLabel": "HS + bcd"
    }
   },
@@ -732,9 +732,9 @@
     "Calm Mind"
    ],
    "rates": {
-    "ability": 96.4,
-    "nature": 69.1,
-    "item": 51.4,
+    "ability": 96.3,
+    "nature": 68.9,
+    "item": 51.1,
     "pattern": 12.1,
     "patternLabel": "HC + b"
    }
@@ -759,38 +759,11 @@
     "Earthquake"
    ],
    "rates": {
-    "ability": 65.8,
-    "nature": 80.9,
+    "ability": 65.9,
+    "nature": 80.8,
     "item": 88.7,
-    "pattern": 29.3,
+    "pattern": 29.2,
     "patternLabel": "AS + h"
-   }
-  },
-  "indeedee": {
-   "code": "0876-00",
-   "ja": "イエッサン (オス)",
-   "species": "Indeedee",
-   "megaSpecies": null,
-   "ability": "Psychic Surge",
-   "nature": "Timid",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Expanding Force",
-    "Trick Room",
-    "Mystical Fire",
-    "Protect"
-   ],
-   "rates": {
-    "ability": 99.9,
-    "nature": 47.5,
-    "item": 37.4,
-    "pattern": 51.2,
-    "patternLabel": "CS + h"
    }
   },
   "venusaur": {
@@ -814,9 +787,36 @@
    ],
    "rates": {
     "ability": 97.1,
-    "nature": 79.3,
-    "item": 38.6,
-    "pattern": 37.4,
+    "nature": 79.2,
+    "item": 38.4,
+    "pattern": 37.3,
+    "patternLabel": "CS + h"
+   }
+  },
+  "indeedee": {
+   "code": "0876-00",
+   "ja": "イエッサン (オス)",
+   "species": "Indeedee",
+   "megaSpecies": null,
+   "ability": "Psychic Surge",
+   "nature": "Timid",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Expanding Force",
+    "Trick Room",
+    "Mystical Fire",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 99.9,
+    "nature": 47.3,
+    "item": 37.1,
+    "pattern": 51,
     "patternLabel": "CS + h"
    }
   },
@@ -841,9 +841,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 50,
-    "item": 86.8,
-    "pattern": 18.8,
+    "nature": 49.7,
+    "item": 86.7,
+    "pattern": 18.9,
     "patternLabel": "CS + h"
    }
   },
@@ -867,10 +867,10 @@
     "Heat Wave"
    ],
    "rates": {
-    "ability": 55.7,
-    "nature": 65.4,
-    "item": 71.3,
-    "pattern": 31,
+    "ability": 55.8,
+    "nature": 65.1,
+    "item": 71.1,
+    "pattern": 31.1,
     "patternLabel": "CS + h"
    }
   },
@@ -894,10 +894,10 @@
     "Aurora Veil"
    ],
    "rates": {
-    "ability": 76.3,
-    "nature": 70.9,
+    "ability": 76.2,
+    "nature": 70.7,
     "item": 98.7,
-    "pattern": 31.4,
+    "pattern": 31.6,
     "patternLabel": "CS + h"
    }
   },
@@ -921,10 +921,10 @@
     "Earth Power"
    ],
    "rates": {
-    "ability": 99.7,
-    "nature": 82.5,
-    "item": 79.7,
-    "pattern": 43.2,
+    "ability": 99.6,
+    "nature": 82.4,
+    "item": 79.5,
+    "pattern": 43,
     "patternLabel": "HC + d"
    }
   },
@@ -949,9 +949,9 @@
    ],
    "rates": {
     "ability": 99.3,
-    "nature": 47.3,
+    "nature": 47.1,
     "item": 84.3,
-    "pattern": 26.7,
+    "pattern": 26.6,
     "patternLabel": "AS + h"
    }
   },
@@ -976,9 +976,9 @@
    ],
    "rates": {
     "ability": 99.1,
-    "nature": 38.5,
-    "item": 83.2,
-    "pattern": 13.9,
+    "nature": 38.3,
+    "item": 83.1,
+    "pattern": 13.7,
     "patternLabel": "HB + d"
    }
   },
@@ -1003,9 +1003,9 @@
    ],
    "rates": {
     "ability": 99.6,
-    "nature": 34.4,
-    "item": 48.9,
-    "pattern": 6.4,
+    "nature": 34.5,
+    "item": 48.8,
+    "pattern": 6.3,
     "patternLabel": "HB + d"
    }
   },
@@ -1030,63 +1030,9 @@
    ],
    "rates": {
     "ability": 97,
-    "nature": 60,
-    "item": 37.5,
-    "pattern": 32.4,
-    "patternLabel": "CS + h"
-   }
-  },
-  "basculegionf": {
-   "code": "0902-01",
-   "ja": "イダイトウ (メス)",
-   "species": "Basculegion-F",
-   "megaSpecies": null,
-   "ability": "Swift Swim",
-   "nature": "Modest",
-   "item": "Focus Sash",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Shadow Ball",
-    "Muddy Water",
-    "Protect",
-    "Ice Beam"
-   ],
-   "rates": {
-    "ability": 81,
-    "nature": 85.1,
-    "item": 64.1,
-    "pattern": 35.2,
-    "patternLabel": "CS + h"
-   }
-  },
-  "delphox": {
-   "code": "0655-00",
-   "ja": "マフォクシー",
-   "species": "Delphox",
-   "megaSpecies": "Delphox-Mega",
-   "ability": "Blaze",
-   "nature": "Timid",
-   "item": "Delphoxite",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Heat Wave",
-    "Protect",
-    "Psychic",
-    "Nasty Plot"
-   ],
-   "rates": {
-    "ability": 86.6,
-    "nature": 83.6,
-    "item": 91.4,
-    "pattern": 24.6,
+    "nature": 59.7,
+    "item": 37.6,
+    "pattern": 32.5,
     "patternLabel": "CS + h"
    }
   },
@@ -1113,8 +1059,62 @@
     "ability": 99.6,
     "nature": 32.4,
     "item": 31.3,
-    "pattern": 18.4,
+    "pattern": 18.3,
     "patternLabel": "HD + b"
+   }
+  },
+  "basculegionf": {
+   "code": "0902-01",
+   "ja": "イダイトウ (メス)",
+   "species": "Basculegion-F",
+   "megaSpecies": null,
+   "ability": "Swift Swim",
+   "nature": "Modest",
+   "item": "Focus Sash",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Shadow Ball",
+    "Muddy Water",
+    "Protect",
+    "Ice Beam"
+   ],
+   "rates": {
+    "ability": 80.8,
+    "nature": 84.9,
+    "item": 63.8,
+    "pattern": 35.3,
+    "patternLabel": "CS + h"
+   }
+  },
+  "delphox": {
+   "code": "0655-00",
+   "ja": "マフォクシー",
+   "species": "Delphox",
+   "megaSpecies": "Delphox-Mega",
+   "ability": "Blaze",
+   "nature": "Timid",
+   "item": "Delphoxite",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Heat Wave",
+    "Protect",
+    "Psychic",
+    "Nasty Plot"
+   ],
+   "rates": {
+    "ability": 86.5,
+    "nature": 83.4,
+    "item": 91.4,
+    "pattern": 24.7,
+    "patternLabel": "CS + h"
    }
   },
   "arcaninehisui": {
@@ -1137,10 +1137,10 @@
     "Extreme Speed"
    ],
    "rates": {
-    "ability": 94.8,
-    "nature": 65.3,
+    "ability": 94.7,
+    "nature": 65.1,
     "item": 80.5,
-    "pattern": 50.4,
+    "pattern": 50.2,
     "patternLabel": "AS + h"
    }
   },
@@ -1165,8 +1165,8 @@
    ],
    "rates": {
     "ability": 93.1,
-    "nature": 91.4,
-    "item": 98.3,
+    "nature": 91.3,
+    "item": 98.2,
     "pattern": 62.8,
     "patternLabel": "HC + b"
    }
@@ -1191,38 +1191,11 @@
     "Wide Guard"
    ],
    "rates": {
-    "ability": 91.7,
-    "nature": 81.5,
+    "ability": 91.5,
+    "nature": 81.4,
     "item": 44.4,
     "pattern": 51.4,
     "patternLabel": "AS + h"
-   }
-  },
-  "kommoo": {
-   "code": "0784-00",
-   "ja": "ジャラランガ",
-   "species": "Kommo-o",
-   "megaSpecies": null,
-   "ability": "Soundproof",
-   "nature": "Modest",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Clanging Scales",
-    "Protect",
-    "Aura Sphere",
-    "Clangorous Soul"
-   ],
-   "rates": {
-    "ability": 84.1,
-    "nature": 76.6,
-    "item": 41.3,
-    "pattern": 23.6,
-    "patternLabel": "CS + h"
    }
   },
   "annihilape": {
@@ -1246,10 +1219,37 @@
    ],
    "rates": {
     "ability": 97.3,
-    "nature": 61.4,
-    "item": 31.9,
-    "pattern": 19.1,
+    "nature": 60.9,
+    "item": 31.5,
+    "pattern": 18.8,
     "patternLabel": "AS + h"
+   }
+  },
+  "kommoo": {
+   "code": "0784-00",
+   "ja": "ジャラランガ",
+   "species": "Kommo-o",
+   "megaSpecies": null,
+   "ability": "Soundproof",
+   "nature": "Modest",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Clanging Scales",
+    "Protect",
+    "Aura Sphere",
+    "Clangorous Soul"
+   ],
+   "rates": {
+    "ability": 84,
+    "nature": 76.4,
+    "item": 41,
+    "pattern": 23.5,
+    "patternLabel": "CS + h"
    }
   },
   "blastoise": {
@@ -1272,10 +1272,10 @@
     "Shell Smash"
    ],
    "rates": {
-    "ability": 64.3,
-    "nature": 71.2,
-    "item": 86.9,
-    "pattern": 24.3,
+    "ability": 64.5,
+    "nature": 71,
+    "item": 86.8,
+    "pattern": 24.4,
     "patternLabel": "CS + h"
    }
   },
@@ -1299,10 +1299,10 @@
     "Freeze-Dry"
    ],
    "rates": {
-    "ability": 98.2,
-    "nature": 72.9,
-    "item": 34.4,
-    "pattern": 34.9,
+    "ability": 98.1,
+    "nature": 72.7,
+    "item": 34.5,
+    "pattern": 34.8,
     "patternLabel": "CS + h"
    }
   },
@@ -1327,8 +1327,8 @@
    ],
    "rates": {
     "ability": 98.5,
-    "nature": 45.2,
-    "item": 39.6,
+    "nature": 45.4,
+    "item": 39.8,
     "pattern": 26.3,
     "patternLabel": "AS + h"
    }
@@ -1353,38 +1353,11 @@
     "Detect"
    ],
    "rates": {
-    "ability": 67.8,
-    "nature": 70.2,
-    "item": 98,
-    "pattern": 64.5,
+    "ability": 67.4,
+    "nature": 70,
+    "item": 97.9,
+    "pattern": 64.3,
     "patternLabel": "AS + h"
-   }
-  },
-  "drampa": {
-   "code": "0780-00",
-   "ja": "ジジーロン",
-   "species": "Drampa",
-   "megaSpecies": null,
-   "ability": "Cloud Nine",
-   "nature": "Quiet",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 32,
-    "def": 2,
-    "spa": 32
-   },
-   "moves": [
-    "Protect",
-    "Dragon Pulse",
-    "Earth Power",
-    "Flamethrower"
-   ],
-   "rates": {
-    "ability": 93.1,
-    "nature": 67.7,
-    "item": 28.3,
-    "pattern": 36,
-    "patternLabel": "HC + b"
    }
   },
   "talonflame": {
@@ -1408,10 +1381,37 @@
    ],
    "rates": {
     "ability": 97.3,
-    "nature": 59.9,
-    "item": 30.4,
-    "pattern": 46.9,
+    "nature": 59.8,
+    "item": 30.5,
+    "pattern": 46.8,
     "patternLabel": "AS + h"
+   }
+  },
+  "drampa": {
+   "code": "0780-00",
+   "ja": "ジジーロン",
+   "species": "Drampa",
+   "megaSpecies": "Drampa-Mega",
+   "ability": "Cloud Nine",
+   "nature": "Quiet",
+   "item": "Drampanite",
+   "sp": {
+    "hp": 32,
+    "def": 2,
+    "spa": 32
+   },
+   "moves": [
+    "Protect",
+    "Dragon Pulse",
+    "Earth Power",
+    "Flamethrower"
+   ],
+   "rates": {
+    "ability": 92.9,
+    "nature": 67.7,
+    "item": 28.5,
+    "pattern": 36.1,
+    "patternLabel": "HC + b"
    }
   },
   "hatterene": {
@@ -1435,37 +1435,10 @@
    ],
    "rates": {
     "ability": 93.5,
-    "nature": 76.5,
-    "item": 60.6,
-    "pattern": 44.4,
+    "nature": 76,
+    "item": 60.2,
+    "pattern": 44.2,
     "patternLabel": "HC + b"
-   }
-  },
-  "lucario": {
-   "code": "0448-00",
-   "ja": "ルカリオ",
-   "species": "Lucario",
-   "megaSpecies": "Lucario-Mega-Z",
-   "ability": "Inner Focus",
-   "nature": "Modest",
-   "item": "Lucarionite Z",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Aura Sphere",
-    "Flash Cannon",
-    "Detect",
-    "Dark Pulse"
-   ],
-   "rates": {
-    "ability": 87.1,
-    "nature": 40.7,
-    "item": 79.7,
-    "pattern": 35.2,
-    "patternLabel": "CS + h"
    }
   },
   "maushold": {
@@ -1488,11 +1461,38 @@
     "Encore"
    ],
    "rates": {
-    "ability": 51.9,
-    "nature": 61.6,
-    "item": 45.9,
-    "pattern": 36.2,
+    "ability": 52.4,
+    "nature": 62.1,
+    "item": 46.6,
+    "pattern": 36.8,
     "patternLabel": "AS + h"
+   }
+  },
+  "lucario": {
+   "code": "0448-00",
+   "ja": "ルカリオ",
+   "species": "Lucario",
+   "megaSpecies": "Lucario-Mega-Z",
+   "ability": "Inner Focus",
+   "nature": "Modest",
+   "item": "Lucarionite Z",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Aura Sphere",
+    "Flash Cannon",
+    "Detect",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 87,
+    "nature": 40.6,
+    "item": 79.7,
+    "pattern": 35.1,
+    "patternLabel": "CS + h"
    }
   },
   "baxcalibur": {
@@ -1517,10 +1517,10 @@
     "Swords Dance"
    ],
    "rates": {
-    "ability": 79.3,
-    "nature": 79.4,
+    "ability": 79.2,
+    "nature": 79.3,
     "item": 72.1,
-    "pattern": 19.8,
+    "pattern": 20,
     "patternLabel": "HAD + bs"
    }
   },
@@ -1544,10 +1544,10 @@
     "Will-O-Wisp"
    ],
    "rates": {
-    "ability": 54.5,
-    "nature": 32.1,
-    "item": 37.8,
-    "pattern": 26.4,
+    "ability": 54.7,
+    "nature": 31.7,
+    "item": 37.5,
+    "pattern": 26.2,
     "patternLabel": "AS + h"
    }
   },
@@ -1571,10 +1571,10 @@
     "Iron Head"
    ],
    "rates": {
-    "ability": 96.5,
-    "nature": 40.3,
-    "item": 40.2,
-    "pattern": 6.7,
+    "ability": 96.4,
+    "nature": 40.2,
+    "item": 40.3,
+    "pattern": 6.8,
     "patternLabel": "HB + d"
    }
   },
@@ -1599,7 +1599,7 @@
    ],
    "rates": {
     "ability": 89.7,
-    "nature": 46.3,
+    "nature": 46.5,
     "item": 22.8,
     "pattern": 29.1,
     "patternLabel": "AS + h"
@@ -1626,9 +1626,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 65.8,
-    "item": 50.1,
-    "pattern": 58.5,
+    "nature": 65.7,
+    "item": 49.9,
+    "pattern": 58.4,
     "patternLabel": "CS + h"
    }
   },
@@ -1652,10 +1652,10 @@
     "Iron Head"
    ],
    "rates": {
-    "ability": 57.2,
-    "nature": 63.1,
+    "ability": 58.1,
+    "nature": 63.6,
     "item": 99,
-    "pattern": 40.6,
+    "pattern": 40.2,
     "patternLabel": "HA + d"
    }
   },
@@ -1681,8 +1681,8 @@
    "rates": {
     "ability": 100,
     "nature": 55,
-    "item": 41.3,
-    "pattern": 50.7,
+    "item": 41.5,
+    "pattern": 50.6,
     "patternLabel": "CS + h"
    }
   },
@@ -1706,10 +1706,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 64.4,
-    "nature": 59.3,
-    "item": 69.3,
-    "pattern": 47.8,
+    "ability": 64.3,
+    "nature": 59.4,
+    "item": 69.4,
+    "pattern": 48,
     "patternLabel": "CS + h"
    }
   },
@@ -1735,8 +1735,8 @@
    "rates": {
     "ability": 84.1,
     "nature": 69.8,
-    "item": 21.7,
-    "pattern": 17.9,
+    "item": 21.6,
+    "pattern": 17.8,
     "patternLabel": "AS + h"
    }
   },
@@ -1757,14 +1757,41 @@
     "Expanding Force",
     "Protect",
     "Focus Blast",
-    "Speed Swap"
+    "Dazzling Gleam"
    ],
    "rates": {
-    "ability": 68.1,
-    "nature": 56,
-    "item": 69.7,
-    "pattern": 39.5,
+    "ability": 68,
+    "nature": 56.1,
+    "item": 69.6,
+    "pattern": 39.6,
     "patternLabel": "CS + h"
+   }
+  },
+  "meowscarada": {
+   "code": "0908-00",
+   "ja": "マスカーニャ",
+   "species": "Meowscarada",
+   "megaSpecies": null,
+   "ability": "Protean",
+   "nature": "Jolly",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Flower Trick",
+    "Triple Axel",
+    "Knock Off",
+    "U-turn"
+   ],
+   "rates": {
+    "ability": 89.3,
+    "nature": 50.9,
+    "item": 31,
+    "pattern": 48.8,
+    "patternLabel": "AS + h"
    }
   },
   "inteleon": {
@@ -1790,35 +1817,8 @@
     "ability": 97.2,
     "nature": 76.5,
     "item": 56.9,
-    "pattern": 70.2,
+    "pattern": 70.1,
     "patternLabel": "CS + h"
-   }
-  },
-  "meowscarada": {
-   "code": "0908-00",
-   "ja": "マスカーニャ",
-   "species": "Meowscarada",
-   "megaSpecies": null,
-   "ability": "Protean",
-   "nature": "Jolly",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Flower Trick",
-    "Triple Axel",
-    "Knock Off",
-    "U-turn"
-   ],
-   "rates": {
-    "ability": 89.2,
-    "nature": 50.9,
-    "item": 31.2,
-    "pattern": 48.9,
-    "patternLabel": "AS + h"
    }
   },
   "vivillon": {
@@ -1842,8 +1842,8 @@
    ],
    "rates": {
     "ability": 96.2,
-    "nature": 91.5,
-    "item": 72.4,
+    "nature": 91.4,
+    "item": 72.3,
     "pattern": 50.8,
     "patternLabel": "CS + h"
    }
@@ -1869,8 +1869,8 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 45.3,
-    "item": 26.5,
+    "nature": 45.1,
+    "item": 26.3,
     "pattern": 13.7,
     "patternLabel": "CS + h"
    }
@@ -1895,10 +1895,10 @@
     "Recover"
    ],
    "rates": {
-    "ability": 89.7,
-    "nature": 36.4,
-    "item": 82.1,
-    "pattern": 19.8,
+    "ability": 89.5,
+    "nature": 36.2,
+    "item": 82,
+    "pattern": 19.6,
     "patternLabel": "HBD"
    }
   },
@@ -1922,38 +1922,11 @@
     "Baton Pass"
    ],
    "rates": {
-    "ability": 98.3,
-    "nature": 43.1,
-    "item": 32.1,
+    "ability": 98.2,
+    "nature": 42.7,
+    "item": 32,
     "pattern": 6.2,
     "patternLabel": "CS + h"
-   }
-  },
-  "tsareena": {
-   "code": "0763-00",
-   "ja": "アマージョ",
-   "species": "Tsareena",
-   "megaSpecies": null,
-   "ability": "Queenly Majesty",
-   "nature": "Adamant",
-   "item": "Wide Lens",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Triple Axel",
-    "Power Whip",
-    "Protect",
-    "High Jump Kick"
-   ],
-   "rates": {
-    "ability": 99.1,
-    "nature": 56,
-    "item": 44.3,
-    "pattern": 31.8,
-    "patternLabel": "AS + h"
    }
   },
   "snorlax": {
@@ -1976,9 +1949,9 @@
     "Double-Edge"
    ],
    "rates": {
-    "ability": 91.8,
-    "nature": 40.5,
-    "item": 55.4,
+    "ability": 91.6,
+    "nature": 40.3,
+    "item": 55.5,
     "pattern": 20.5,
     "patternLabel": "HB + d"
    }
@@ -2004,10 +1977,37 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 43.8,
-    "item": 36.5,
-    "pattern": 15.1,
+    "nature": 43.7,
+    "item": 36.4,
+    "pattern": 15,
     "patternLabel": "HA + b"
+   }
+  },
+  "tsareena": {
+   "code": "0763-00",
+   "ja": "アマージョ",
+   "species": "Tsareena",
+   "megaSpecies": null,
+   "ability": "Queenly Majesty",
+   "nature": "Adamant",
+   "item": "Wide Lens",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Triple Axel",
+    "Power Whip",
+    "Protect",
+    "High Jump Kick"
+   ],
+   "rates": {
+    "ability": 99.1,
+    "nature": 55.9,
+    "item": 44.3,
+    "pattern": 31.7,
+    "patternLabel": "AS + h"
    }
   },
   "hippowdon": {
@@ -2032,37 +2032,10 @@
    ],
    "rates": {
     "ability": 98.1,
-    "nature": 44.1,
-    "item": 69.3,
-    "pattern": 18.1,
+    "nature": 43.8,
+    "item": 68.9,
+    "pattern": 17.8,
     "patternLabel": "HD + ab"
-   }
-  },
-  "scovillain": {
-   "code": "0952-00",
-   "ja": "スコヴィラン",
-   "species": "Scovillain",
-   "megaSpecies": "Scovillain-Mega",
-   "ability": "Moody",
-   "nature": "Bold",
-   "item": "Scovillainite",
-   "sp": {
-    "hp": 32,
-    "def": 19,
-    "spd": 15
-   },
-   "moves": [
-    "Rage Powder",
-    "Protect",
-    "Leech Seed",
-    "Flare Blitz"
-   ],
-   "rates": {
-    "ability": 79.4,
-    "nature": 40.8,
-    "item": 89,
-    "pattern": 20.3,
-    "patternLabel": "HB + d"
    }
   },
   "sceptile": {
@@ -2086,36 +2059,36 @@
    ],
    "rates": {
     "ability": 71.4,
-    "nature": 63.7,
-    "item": 87.8,
-    "pattern": 49,
+    "nature": 63.6,
+    "item": 87.9,
+    "pattern": 49.1,
     "patternLabel": "CS + h"
    }
   },
-  "oranguru": {
-   "code": "0765-00",
-   "ja": "ヤレユータン",
-   "species": "Oranguru",
-   "megaSpecies": null,
-   "ability": "Inner Focus",
-   "nature": "Relaxed",
-   "item": "Sitrus Berry",
+  "scovillain": {
+   "code": "0952-00",
+   "ja": "スコヴィラン",
+   "species": "Scovillain",
+   "megaSpecies": "Scovillain-Mega",
+   "ability": "Moody",
+   "nature": "Bold",
+   "item": "Scovillainite",
    "sp": {
     "hp": 32,
-    "def": 32,
-    "spd": 2
+    "def": 19,
+    "spd": 15
    },
    "moves": [
-    "Instruct",
-    "Trick Room",
+    "Rage Powder",
     "Protect",
-    "Psychic"
+    "Leech Seed",
+    "Flare Blitz"
    ],
    "rates": {
-    "ability": 68.4,
-    "nature": 37.9,
-    "item": 32.3,
-    "pattern": 19.2,
+    "ability": 79.2,
+    "nature": 40.5,
+    "item": 88.8,
+    "pattern": 20.2,
     "patternLabel": "HB + d"
    }
   },
@@ -2140,9 +2113,9 @@
    ],
    "rates": {
     "ability": 97.9,
-    "nature": 79.2,
-    "item": 34.2,
-    "pattern": 21.7,
+    "nature": 79.3,
+    "item": 34.1,
+    "pattern": 21.6,
     "patternLabel": "HA + d"
    }
   },
@@ -2166,11 +2139,38 @@
     "Protect"
    ],
    "rates": {
-    "ability": 50.8,
-    "nature": 76.6,
+    "ability": 50.7,
+    "nature": 76.5,
     "item": 98.8,
-    "pattern": 16,
+    "pattern": 16.1,
     "patternLabel": "HC + s"
+   }
+  },
+  "oranguru": {
+   "code": "0765-00",
+   "ja": "ヤレユータン",
+   "species": "Oranguru",
+   "megaSpecies": null,
+   "ability": "Inner Focus",
+   "nature": "Relaxed",
+   "item": "Sitrus Berry",
+   "sp": {
+    "hp": 32,
+    "def": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Instruct",
+    "Trick Room",
+    "Protect",
+    "Psychic"
+   ],
+   "rates": {
+    "ability": 68.3,
+    "nature": 37.5,
+    "item": 32.1,
+    "pattern": 19.2,
+    "patternLabel": "HB + d"
    }
   },
   "kleavor": {
@@ -2193,10 +2193,10 @@
     "Night Slash"
    ],
    "rates": {
-    "ability": 96.4,
-    "nature": 55.4,
-    "item": 33.6,
-    "pattern": 44.7,
+    "ability": 96.5,
+    "nature": 55.2,
+    "item": 33.5,
+    "pattern": 44.6,
     "patternLabel": "AS + h"
    }
   },
@@ -2221,9 +2221,9 @@
    ],
    "rates": {
     "ability": 91.5,
-    "nature": 51.8,
+    "nature": 52,
     "item": 61.8,
-    "pattern": 19.3,
+    "pattern": 19.4,
     "patternLabel": "AS + h"
    }
   },
@@ -2248,9 +2248,9 @@
    ],
    "rates": {
     "ability": 96.4,
-    "nature": 32.5,
-    "item": 56.9,
-    "pattern": 12.4,
+    "nature": 32.4,
+    "item": 56.7,
+    "pattern": 12.5,
     "patternLabel": "HA + d"
    }
   },
@@ -2274,38 +2274,11 @@
     "Trick Room"
    ],
    "rates": {
-    "ability": 97.6,
-    "nature": 30.9,
-    "item": 47.8,
+    "ability": 97.7,
+    "nature": 30.6,
+    "item": 47.9,
     "pattern": 8,
     "patternLabel": "HA + d"
-   }
-  },
-  "kangaskhan": {
-   "code": "0115-00",
-   "ja": "ガルーラ",
-   "species": "Kangaskhan",
-   "megaSpecies": "Kangaskhan-Mega",
-   "ability": "Scrappy",
-   "nature": "Adamant",
-   "item": "Kangaskhanite",
-   "sp": {
-    "hp": 32,
-    "atk": 32,
-    "def": 2
-   },
-   "moves": [
-    "Fake Out",
-    "Double-Edge",
-    "Last Resort",
-    "Sucker Punch"
-   ],
-   "rates": {
-    "ability": 93.7,
-    "nature": 58.6,
-    "item": 49.4,
-    "pattern": 19.3,
-    "patternLabel": "HA + b"
    }
   },
   "clefable": {
@@ -2329,37 +2302,37 @@
    ],
    "rates": {
     "ability": 65.6,
-    "nature": 48.3,
-    "item": 28.6,
+    "nature": 48.4,
+    "item": 28.5,
     "pattern": 17.1,
     "patternLabel": "HB + d"
    }
   },
-  "chandelure": {
-   "code": "0609-00",
-   "ja": "シャンデラ",
-   "species": "Chandelure",
-   "megaSpecies": "Chandelure-Mega",
-   "ability": "Flash Fire",
-   "nature": "Modest",
-   "item": "Chandelurite",
+  "kangaskhan": {
+   "code": "0115-00",
+   "ja": "ガルーラ",
+   "species": "Kangaskhan",
+   "megaSpecies": "Kangaskhan-Mega",
+   "ability": "Scrappy",
+   "nature": "Adamant",
+   "item": "Kangaskhanite",
    "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
+    "hp": 32,
+    "atk": 32,
+    "def": 2
    },
    "moves": [
-    "Shadow Ball",
-    "Heat Wave",
-    "Protect",
-    "Trick Room"
+    "Fake Out",
+    "Double-Edge",
+    "Last Resort",
+    "Sucker Punch"
    ],
    "rates": {
-    "ability": 81.3,
-    "nature": 55.5,
-    "item": 46.7,
-    "pattern": 24.9,
-    "patternLabel": "CS + h"
+    "ability": 93.6,
+    "nature": 58.8,
+    "item": 49.5,
+    "pattern": 19.2,
+    "patternLabel": "HA + b"
    }
   },
   "pawmot": {
@@ -2382,11 +2355,38 @@
     "Fake Out"
    ],
    "rates": {
-    "ability": 76.5,
-    "nature": 70.6,
-    "item": 63.7,
-    "pattern": 58.2,
+    "ability": 76.3,
+    "nature": 70.2,
+    "item": 63.3,
+    "pattern": 57.9,
     "patternLabel": "AS + h"
+   }
+  },
+  "chandelure": {
+   "code": "0609-00",
+   "ja": "シャンデラ",
+   "species": "Chandelure",
+   "megaSpecies": "Chandelure-Mega",
+   "ability": "Flash Fire",
+   "nature": "Modest",
+   "item": "Chandelurite",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Shadow Ball",
+    "Heat Wave",
+    "Protect",
+    "Trick Room"
+   ],
+   "rates": {
+    "ability": 81.1,
+    "nature": 55.7,
+    "item": 46.8,
+    "pattern": 25.1,
+    "patternLabel": "CS + h"
    }
   },
   "weavile": {
@@ -2410,9 +2410,9 @@
    ],
    "rates": {
     "ability": 59.6,
-    "nature": 79.1,
-    "item": 53.2,
-    "pattern": 49,
+    "nature": 78.7,
+    "item": 53.7,
+    "pattern": 49.3,
     "patternLabel": "AS + h"
    }
   },
@@ -2436,10 +2436,10 @@
     "Acrobatics"
    ],
    "rates": {
-    "ability": 83.3,
+    "ability": 83.2,
     "nature": 61.2,
-    "item": 24.8,
-    "pattern": 15,
+    "item": 24.7,
+    "pattern": 15.1,
     "patternLabel": "AS + h"
    }
   },
@@ -2464,9 +2464,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 61.1,
-    "item": 66.8,
-    "pattern": 35,
+    "nature": 60.9,
+    "item": 66.3,
+    "pattern": 34.7,
     "patternLabel": "CS + h"
    }
   },
@@ -2490,10 +2490,10 @@
     "Water Shuriken"
    ],
    "rates": {
-    "ability": 89.2,
-    "nature": 46.3,
-    "item": 55,
-    "pattern": 44.5,
+    "ability": 89.1,
+    "nature": 46.1,
+    "item": 54.9,
+    "pattern": 44.8,
     "patternLabel": "CS + h"
    }
   },
@@ -2517,10 +2517,10 @@
     "Sunny Day"
    ],
    "rates": {
-    "ability": 85.8,
-    "nature": 80.9,
+    "ability": 85.5,
+    "nature": 80.5,
     "item": 98.5,
-    "pattern": 66.4,
+    "pattern": 66.2,
     "patternLabel": "CS + h"
    }
   },
@@ -2544,11 +2544,38 @@
     "Barb Barrage"
    ],
    "rates": {
-    "ability": 49.9,
+    "ability": 50.1,
     "nature": 39.3,
-    "item": 46.8,
-    "pattern": 19.8,
+    "item": 46.5,
+    "pattern": 19.7,
     "patternLabel": "HD + b"
+   }
+  },
+  "goodrahisui": {
+   "code": "0706-01",
+   "ja": "ヌメルゴン (ヒスイ)",
+   "species": "Goodra-Hisui",
+   "megaSpecies": null,
+   "ability": "Shell Armor",
+   "nature": "Modest",
+   "item": "Leftovers",
+   "sp": {
+    "hp": 32,
+    "def": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Flash Cannon",
+    "Shelter",
+    "Protect",
+    "Flamethrower"
+   ],
+   "rates": {
+    "ability": 55.3,
+    "nature": 26.7,
+    "item": 53.6,
+    "pattern": 13.1,
+    "patternLabel": "HB + d"
    }
   },
   "empoleon": {
@@ -2572,37 +2599,10 @@
    ],
    "rates": {
     "ability": 97.5,
-    "nature": 59,
-    "item": 18.7,
+    "nature": 59.1,
+    "item": 18.8,
     "pattern": 18.9,
     "patternLabel": "HC + b"
-   }
-  },
-  "goodrahisui": {
-   "code": "0706-01",
-   "ja": "ヌメルゴン (ヒスイ)",
-   "species": "Goodra-Hisui",
-   "megaSpecies": null,
-   "ability": "Shell Armor",
-   "nature": "Modest",
-   "item": "Leftovers",
-   "sp": {
-    "hp": 32,
-    "def": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Flash Cannon",
-    "Shelter",
-    "Protect",
-    "Flamethrower"
-   ],
-   "rates": {
-    "ability": 55.4,
-    "nature": 27.1,
-    "item": 53.7,
-    "pattern": 12.9,
-    "patternLabel": "HB + d"
    }
   },
   "grapploct": {
@@ -2625,10 +2625,10 @@
     "Sucker Punch"
    ],
    "rates": {
-    "ability": 97.7,
-    "nature": 61.2,
-    "item": 37.2,
-    "pattern": 49.1,
+    "ability": 97.6,
+    "nature": 60.9,
+    "item": 37,
+    "pattern": 48.7,
     "patternLabel": "HA + d"
    }
   },
@@ -2653,37 +2653,10 @@
    ],
    "rates": {
     "ability": 98.2,
-    "nature": 36.3,
-    "item": 39.5,
-    "pattern": 28.8,
+    "nature": 36,
+    "item": 39.2,
+    "pattern": 28.7,
     "patternLabel": "HA + b"
-   }
-  },
-  "mamoswine": {
-   "code": "0473-00",
-   "ja": "マンムー",
-   "species": "Mamoswine",
-   "megaSpecies": null,
-   "ability": "Oblivious",
-   "nature": "Adamant",
-   "item": "Focus Sash",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Ice Shard",
-    "Protect",
-    "Icicle Crash",
-    "High Horsepower"
-   ],
-   "rates": {
-    "ability": 71.9,
-    "nature": 73.5,
-    "item": 48.3,
-    "pattern": 40.1,
-    "patternLabel": "AS + h"
    }
   },
   "cinderace": {
@@ -2707,9 +2680,36 @@
    ],
    "rates": {
     "ability": 95,
-    "nature": 65.2,
+    "nature": 65,
     "item": 25.4,
-    "pattern": 69.6,
+    "pattern": 69.5,
+    "patternLabel": "AS + h"
+   }
+  },
+  "mamoswine": {
+   "code": "0473-00",
+   "ja": "マンムー",
+   "species": "Mamoswine",
+   "megaSpecies": null,
+   "ability": "Oblivious",
+   "nature": "Adamant",
+   "item": "Focus Sash",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Ice Shard",
+    "Protect",
+    "Icicle Crash",
+    "High Horsepower"
+   ],
+   "rates": {
+    "ability": 71.7,
+    "nature": 73.3,
+    "item": 48.3,
+    "pattern": 40,
     "patternLabel": "AS + h"
    }
   },
@@ -2734,8 +2734,8 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 54,
-    "item": 20.5,
+    "nature": 53.6,
+    "item": 20.6,
     "pattern": 13.8,
     "patternLabel": "HA + d"
    }
@@ -2760,10 +2760,10 @@
     "Aqua Jet"
    ],
    "rates": {
-    "ability": 66.4,
-    "nature": 26.8,
-    "item": 81.6,
-    "pattern": 25.8,
+    "ability": 66.3,
+    "nature": 26.4,
+    "item": 81.3,
+    "pattern": 25.9,
     "patternLabel": "AS + h"
    }
   },
@@ -2788,10 +2788,10 @@
     "Substitute"
    ],
    "rates": {
-    "ability": 90.3,
-    "nature": 76,
-    "item": 55.2,
-    "pattern": 28.2,
+    "ability": 90.4,
+    "nature": 75.9,
+    "item": 55.1,
+    "pattern": 27.7,
     "patternLabel": "AS + hb"
    }
   },
@@ -2815,9 +2815,9 @@
     "Thunderbolt"
    ],
    "rates": {
-    "ability": 97.8,
-    "nature": 34.5,
-    "item": 26.3,
+    "ability": 97.7,
+    "nature": 34.7,
+    "item": 26.4,
     "pattern": 13.9,
     "patternLabel": "HC + d"
    }
@@ -2842,10 +2842,10 @@
     "Rock Slide"
    ],
    "rates": {
-    "ability": 70.2,
-    "nature": 47.5,
-    "item": 37.5,
-    "pattern": 35.2,
+    "ability": 69.6,
+    "nature": 47.1,
+    "item": 37.8,
+    "pattern": 34.7,
     "patternLabel": "HA + d"
    }
   },
@@ -2869,38 +2869,11 @@
     "Will-O-Wisp"
    ],
    "rates": {
-    "ability": 95.5,
+    "ability": 95.3,
     "nature": 46.2,
-    "item": 59.3,
-    "pattern": 4.6,
+    "item": 59.5,
+    "pattern": 4.7,
     "patternLabel": "HC + s"
-   }
-  },
-  "meowstic": {
-   "code": "0678-00",
-   "ja": "ニャオニクス (オス)",
-   "species": "Meowstic",
-   "megaSpecies": null,
-   "ability": "Prankster",
-   "nature": "Bold",
-   "item": "Light Clay",
-   "sp": {
-    "hp": 32,
-    "def": 24,
-    "spd": 10
-   },
-   "moves": [
-    "Expanding Force",
-    "Light Screen",
-    "Rain Dance",
-    "Reflect"
-   ],
-   "rates": {
-    "ability": 97.5,
-    "nature": 32.5,
-    "item": 18.6,
-    "pattern": 7.7,
-    "patternLabel": "HB + d"
    }
   },
   "spiritomb": {
@@ -2923,10 +2896,37 @@
     "Destiny Bond"
    ],
    "rates": {
-    "ability": 81.6,
-    "nature": 42.2,
-    "item": 36.7,
-    "pattern": 24,
+    "ability": 82.2,
+    "nature": 40.6,
+    "item": 39.2,
+    "pattern": 27.1,
+    "patternLabel": "HB + d"
+   }
+  },
+  "meowstic": {
+   "code": "0678-00",
+   "ja": "ニャオニクス (オス)",
+   "species": "Meowstic",
+   "megaSpecies": null,
+   "ability": "Prankster",
+   "nature": "Bold",
+   "item": "Light Clay",
+   "sp": {
+    "hp": 32,
+    "def": 24,
+    "spd": 10
+   },
+   "moves": [
+    "Expanding Force",
+    "Light Screen",
+    "Rain Dance",
+    "Reflect"
+   ],
+   "rates": {
+    "ability": 97.4,
+    "nature": 32.4,
+    "item": 18.6,
+    "pattern": 7.7,
     "patternLabel": "HB + d"
    }
   },
@@ -2950,9 +2950,9 @@
     "Protect"
    ],
    "rates": {
-    "ability": 49.4,
-    "nature": 53.7,
-    "item": 60.8,
+    "ability": 49.1,
+    "nature": 53.6,
+    "item": 60.9,
     "pattern": 34.9,
     "patternLabel": "AS + h"
    }
@@ -2977,91 +2977,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 57.9,
-    "nature": 80,
-    "item": 93.3,
-    "pattern": 51.9,
-    "patternLabel": "AS + h"
-   }
-  },
-  "heracross": {
-   "code": "0214-00",
-   "ja": "ヘラクロス",
-   "species": "Heracross",
-   "megaSpecies": "Heracross-Mega",
-   "ability": "Moxie",
-   "nature": "Jolly",
-   "item": "Heracronite",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Close Combat",
-    "Rock Blast",
-    "Bullet Seed",
-    "Detect"
-   ],
-   "rates": {
-    "ability": 85.5,
-    "nature": 51.6,
-    "item": 91.4,
-    "pattern": 57.4,
-    "patternLabel": "AS + h"
-   }
-  },
-  "samurotthisui": {
-   "code": "0503-01",
-   "ja": "ダイケンキ (ヒスイ)",
-   "species": "Samurott-Hisui",
-   "megaSpecies": null,
-   "ability": "Sharpness",
-   "nature": "Adamant",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Sacred Sword",
-    "Ceaseless Edge",
-    "Aqua Cutter",
-    "Sucker Punch"
-   ],
-   "rates": {
-    "ability": 98.6,
-    "nature": 66.3,
-    "item": 20.7,
-    "pattern": 38.7,
-    "patternLabel": "AS + h"
-   }
-  },
-  "tinkaton": {
-   "code": "0959-00",
-   "ja": "デカヌチャン",
-   "species": "Tinkaton",
-   "megaSpecies": null,
-   "ability": "Mold Breaker",
-   "nature": "Adamant",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Gigaton Hammer",
-    "Fake Out",
-    "Play Rough",
-    "Protect"
-   ],
-   "rates": {
-    "ability": 64.4,
-    "nature": 42.1,
-    "item": 15.1,
-    "pattern": 20.4,
+    "ability": 57.6,
+    "nature": 79.7,
+    "item": 93.4,
+    "pattern": 51.6,
     "patternLabel": "AS + h"
    }
   },
@@ -3086,10 +3005,91 @@
    ],
    "rates": {
     "ability": 82,
-    "nature": 38.7,
-    "item": 59.6,
-    "pattern": 24.2,
+    "nature": 38.6,
+    "item": 59.8,
+    "pattern": 24,
     "patternLabel": "HB + d"
+   }
+  },
+  "tinkaton": {
+   "code": "0959-00",
+   "ja": "デカヌチャン",
+   "species": "Tinkaton",
+   "megaSpecies": null,
+   "ability": "Mold Breaker",
+   "nature": "Adamant",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Gigaton Hammer",
+    "Fake Out",
+    "Play Rough",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 64.3,
+    "nature": 42,
+    "item": 15,
+    "pattern": 20.2,
+    "patternLabel": "AS + h"
+   }
+  },
+  "samurotthisui": {
+   "code": "0503-01",
+   "ja": "ダイケンキ (ヒスイ)",
+   "species": "Samurott-Hisui",
+   "megaSpecies": null,
+   "ability": "Sharpness",
+   "nature": "Adamant",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Sacred Sword",
+    "Ceaseless Edge",
+    "Aqua Cutter",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 98.5,
+    "nature": 65.7,
+    "item": 20.7,
+    "pattern": 38.4,
+    "patternLabel": "AS + h"
+   }
+  },
+  "heracross": {
+   "code": "0214-00",
+   "ja": "ヘラクロス",
+   "species": "Heracross",
+   "megaSpecies": "Heracross-Mega",
+   "ability": "Moxie",
+   "nature": "Jolly",
+   "item": "Heracronite",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Close Combat",
+    "Rock Blast",
+    "Bullet Seed",
+    "Detect"
+   ],
+   "rates": {
+    "ability": 85.2,
+    "nature": 50.8,
+    "item": 90.9,
+    "pattern": 56.7,
+    "patternLabel": "AS + h"
    }
   },
   "slowkinggalar": {
@@ -3112,10 +3112,10 @@
     "Psychic"
    ],
    "rates": {
-    "ability": 81,
+    "ability": 81.1,
     "nature": 33,
     "item": 33,
-    "pattern": 12.5,
+    "pattern": 12.4,
     "patternLabel": "HC + b"
    }
   },
@@ -3139,10 +3139,10 @@
     "Muddy Water"
    ],
    "rates": {
-    "ability": 93.7,
+    "ability": 93.5,
     "nature": 55.4,
-    "item": 28.3,
-    "pattern": 28.3,
+    "item": 28.1,
+    "pattern": 28.4,
     "patternLabel": "HC + d"
    }
   },
@@ -3166,10 +3166,10 @@
     "Weather Ball"
    ],
    "rates": {
-    "ability": 99.3,
-    "nature": 46.9,
+    "ability": 99.2,
+    "nature": 46.8,
     "item": 20.8,
-    "pattern": 34.5,
+    "pattern": 34.4,
     "patternLabel": "CS + h"
    }
   },
@@ -3193,38 +3193,11 @@
     "Discharge"
    ],
    "rates": {
-    "ability": 89.7,
-    "nature": 65.6,
-    "item": 22.8,
-    "pattern": 39.9,
+    "ability": 89.5,
+    "nature": 65.2,
+    "item": 22.7,
+    "pattern": 39.8,
     "patternLabel": "CS + h"
-   }
-  },
-  "alcremie": {
-   "code": "0869-00",
-   "ja": "マホイップ",
-   "species": "Alcremie",
-   "megaSpecies": null,
-   "ability": "Aroma Veil",
-   "nature": "Bold",
-   "item": "Sitrus Berry",
-   "sp": {
-    "hp": 32,
-    "def": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Decorate",
-    "Dazzling Gleam",
-    "Protect",
-    "Mystical Fire"
-   ],
-   "rates": {
-    "ability": 68.8,
-    "nature": 45.6,
-    "item": 20.8,
-    "pattern": 24.9,
-    "patternLabel": "HB + d"
    }
   },
   "klefki": {
@@ -3248,9 +3221,36 @@
    ],
    "rates": {
     "ability": 98.9,
-    "nature": 37.5,
-    "item": 41,
+    "nature": 38.1,
+    "item": 41.1,
     "pattern": 6.5,
+    "patternLabel": "HB + d"
+   }
+  },
+  "alcremie": {
+   "code": "0869-00",
+   "ja": "マホイップ",
+   "species": "Alcremie",
+   "megaSpecies": null,
+   "ability": "Aroma Veil",
+   "nature": "Bold",
+   "item": "Sitrus Berry",
+   "sp": {
+    "hp": 32,
+    "def": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Decorate",
+    "Dazzling Gleam",
+    "Protect",
+    "Helping Hand"
+   ],
+   "rates": {
+    "ability": 69.2,
+    "nature": 45.7,
+    "item": 21.1,
+    "pattern": 24.7,
     "patternLabel": "HB + d"
    }
   },
@@ -3276,8 +3276,8 @@
    "rates": {
     "ability": 100,
     "nature": 58.8,
-    "item": 76.9,
-    "pattern": 58.7,
+    "item": 76.7,
+    "pattern": 58.4,
     "patternLabel": "AS + h"
    }
   },
@@ -3301,10 +3301,10 @@
     "Ice Punch"
    ],
    "rates": {
-    "ability": 62.2,
-    "nature": 57.1,
-    "item": 64.3,
-    "pattern": 23.2,
+    "ability": 62.3,
+    "nature": 57,
+    "item": 64.2,
+    "pattern": 23.5,
     "patternLabel": "HA + b"
    }
   },
@@ -3314,7 +3314,7 @@
    "species": "Skarmory",
    "megaSpecies": "Skarmory-Mega",
    "ability": "Sturdy",
-   "nature": "Adamant",
+   "nature": "Jolly",
    "item": "Skarmorite",
    "sp": {
     "hp": 2,
@@ -3328,9 +3328,9 @@
     "Tailwind"
    ],
    "rates": {
-    "ability": 70,
-    "nature": 42.4,
-    "item": 82.6,
+    "ability": 70.3,
+    "nature": 42.8,
+    "item": 82.7,
     "pattern": 22.6,
     "patternLabel": "AS + h"
    }
@@ -3356,9 +3356,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 43.8,
-    "item": 81,
-    "pattern": 10.8,
+    "nature": 43.7,
+    "item": 81.1,
+    "pattern": 10.9,
     "patternLabel": "HC + b"
    }
   },
@@ -3382,10 +3382,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 97.7,
-    "nature": 37,
-    "item": 37.9,
-    "pattern": 22.1,
+    "ability": 97.8,
+    "nature": 36.8,
+    "item": 37.7,
+    "pattern": 22.3,
     "patternLabel": "CS + h"
    }
   },
@@ -3409,38 +3409,11 @@
     "Close Combat"
    ],
    "rates": {
-    "ability": 97.7,
-    "nature": 51.5,
-    "item": 79.1,
-    "pattern": 29.1,
+    "ability": 97.6,
+    "nature": 51.7,
+    "item": 78.8,
+    "pattern": 28.7,
     "patternLabel": "HA + d"
-   }
-  },
-  "azumarill": {
-   "code": "0184-00",
-   "ja": "マリルリ",
-   "species": "Azumarill",
-   "megaSpecies": null,
-   "ability": "Huge Power",
-   "nature": "Adamant",
-   "item": "Sitrus Berry",
-   "sp": {
-    "hp": 32,
-    "atk": 32,
-    "spe": 2
-   },
-   "moves": [
-    "Play Rough",
-    "Aqua Jet",
-    "Protect",
-    "Belly Drum"
-   ],
-   "rates": {
-    "ability": 82.5,
-    "nature": 62.7,
-    "item": 51.8,
-    "pattern": 18.1,
-    "patternLabel": "HA + s"
    }
   },
   "serperior": {
@@ -3464,10 +3437,37 @@
    ],
    "rates": {
     "ability": 98.7,
-    "nature": 57.3,
+    "nature": 56.7,
     "item": 22.7,
-    "pattern": 21.2,
+    "pattern": 21.7,
     "patternLabel": "CS + h"
+   }
+  },
+  "azumarill": {
+   "code": "0184-00",
+   "ja": "マリルリ",
+   "species": "Azumarill",
+   "megaSpecies": null,
+   "ability": "Huge Power",
+   "nature": "Adamant",
+   "item": "Sitrus Berry",
+   "sp": {
+    "hp": 32,
+    "atk": 32,
+    "spe": 2
+   },
+   "moves": [
+    "Play Rough",
+    "Aqua Jet",
+    "Protect",
+    "Belly Drum"
+   ],
+   "rates": {
+    "ability": 82.5,
+    "nature": 62.8,
+    "item": 51.6,
+    "pattern": 18.2,
+    "patternLabel": "HA + s"
    }
   },
   "audino": {
@@ -3490,38 +3490,11 @@
     "Protect"
    ],
    "rates": {
-    "ability": 68.8,
-    "nature": 50.4,
-    "item": 30.5,
-    "pattern": 22.9,
+    "ability": 67.9,
+    "nature": 49.4,
+    "item": 30.1,
+    "pattern": 22.3,
     "patternLabel": "HB + d"
-   }
-  },
-  "abomasnow": {
-   "code": "0460-00",
-   "ja": "ユキノオー",
-   "species": "Abomasnow",
-   "megaSpecies": "Abomasnow-Mega",
-   "ability": "Snow Warning",
-   "nature": "Quiet",
-   "item": "Abomasite",
-   "sp": {
-    "hp": 32,
-    "def": 2,
-    "spa": 32
-   },
-   "moves": [
-    "Blizzard",
-    "Protect",
-    "Earth Power",
-    "Giga Drain"
-   ],
-   "rates": {
-    "ability": 97.4,
-    "nature": 53.3,
-    "item": 75.9,
-    "pattern": 28.2,
-    "patternLabel": "HC + b"
    }
   },
   "skeledirge": {
@@ -3545,64 +3518,64 @@
    ],
    "rates": {
     "ability": 94.2,
-    "nature": 39.1,
-    "item": 25.8,
-    "pattern": 16.3,
+    "nature": 38.8,
+    "item": 26.1,
+    "pattern": 16.6,
     "patternLabel": "HC + d"
    }
   },
-  "slowbro": {
-   "code": "0080-00",
-   "ja": "ヤドラン",
-   "species": "Slowbro",
-   "megaSpecies": "Slowbro-Mega",
-   "ability": "Oblivious",
+  "abomasnow": {
+   "code": "0460-00",
+   "ja": "ユキノオー",
+   "species": "Abomasnow",
+   "megaSpecies": "Abomasnow-Mega",
+   "ability": "Snow Warning",
    "nature": "Quiet",
-   "item": "Slowbronite",
-   "sp": {
-    "hp": 32,
-    "spa": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Trick Room",
-    "Scald",
-    "Expanding Force",
-    "Slack Off"
-   ],
-   "rates": {
-    "ability": 48.6,
-    "nature": 30.3,
-    "item": 69.9,
-    "pattern": 12.8,
-    "patternLabel": "HC + d"
-   }
-  },
-  "ampharos": {
-   "code": "0181-00",
-   "ja": "デンリュウ",
-   "species": "Ampharos",
-   "megaSpecies": "Ampharos-Mega",
-   "ability": "Static",
-   "nature": "Quiet",
-   "item": "Ampharosite",
+   "item": "Abomasite",
    "sp": {
     "hp": 32,
     "def": 2,
     "spa": 32
    },
    "moves": [
-    "Dragon Pulse",
+    "Blizzard",
     "Protect",
-    "Thunderbolt",
-    "Parabolic Charge"
+    "Earth Power",
+    "Giga Drain"
    ],
    "rates": {
-    "ability": 87.7,
-    "nature": 57.1,
-    "item": 81,
-    "pattern": 38,
+    "ability": 97.3,
+    "nature": 53.4,
+    "item": 75.5,
+    "pattern": 28.2,
     "patternLabel": "HC + b"
+   }
+  },
+  "rhyperior": {
+   "code": "0464-00",
+   "ja": "ドサイドン",
+   "species": "Rhyperior",
+   "megaSpecies": null,
+   "ability": "Solid Rock",
+   "nature": "Brave",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Rock Slide",
+    "Protect",
+    "High Horsepower",
+    "Ice Punch"
+   ],
+   "rates": {
+    "ability": 56.6,
+    "nature": 46.4,
+    "item": 55.4,
+    "pattern": 16.3,
+    "patternLabel": "HA + d"
    }
   },
   "aggron": {
@@ -3626,10 +3599,64 @@
    ],
    "rates": {
     "ability": 59.7,
-    "nature": 26.7,
-    "item": 87.9,
-    "pattern": 23.3,
+    "nature": 26.3,
+    "item": 88,
+    "pattern": 23.4,
     "patternLabel": "HD + b"
+   }
+  },
+  "ampharos": {
+   "code": "0181-00",
+   "ja": "デンリュウ",
+   "species": "Ampharos",
+   "megaSpecies": "Ampharos-Mega",
+   "ability": "Static",
+   "nature": "Quiet",
+   "item": "Ampharosite",
+   "sp": {
+    "hp": 32,
+    "def": 2,
+    "spa": 32
+   },
+   "moves": [
+    "Dragon Pulse",
+    "Protect",
+    "Thunderbolt",
+    "Parabolic Charge"
+   ],
+   "rates": {
+    "ability": 87.7,
+    "nature": 56.7,
+    "item": 80.7,
+    "pattern": 38,
+    "patternLabel": "HC + b"
+   }
+  },
+  "slowbro": {
+   "code": "0080-00",
+   "ja": "ヤドラン",
+   "species": "Slowbro",
+   "megaSpecies": "Slowbro-Mega",
+   "ability": "Oblivious",
+   "nature": "Quiet",
+   "item": "Slowbronite",
+   "sp": {
+    "hp": 32,
+    "spa": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Trick Room",
+    "Scald",
+    "Expanding Force",
+    "Slack Off"
+   ],
+   "rates": {
+    "ability": 48.6,
+    "nature": 29.9,
+    "item": 69.9,
+    "pattern": 12.6,
+    "patternLabel": "HC + d"
    }
   },
   "toxtricity": {
@@ -3653,37 +3680,10 @@
    ],
    "rates": {
     "ability": 92.4,
-    "nature": 60.5,
-    "item": 35.3,
+    "nature": 60.6,
+    "item": 34.7,
     "pattern": 36.5,
     "patternLabel": "CS + h"
-   }
-  },
-  "rhyperior": {
-   "code": "0464-00",
-   "ja": "ドサイドン",
-   "species": "Rhyperior",
-   "megaSpecies": null,
-   "ability": "Solid Rock",
-   "nature": "Brave",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 32,
-    "atk": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Rock Slide",
-    "Protect",
-    "High Horsepower",
-    "Ice Punch"
-   ],
-   "rates": {
-    "ability": 55.6,
-    "nature": 45.8,
-    "item": 53.4,
-    "pattern": 16.6,
-    "patternLabel": "HA + d"
    }
   },
   "wyrdeer": {
@@ -3706,10 +3706,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 93.4,
+    "ability": 93.6,
     "nature": 26.2,
-    "item": 37.2,
-    "pattern": 17.5,
+    "item": 37.3,
+    "pattern": 17.4,
     "patternLabel": "HD + b"
    }
   },
@@ -3733,10 +3733,10 @@
     "High Horsepower"
    ],
    "rates": {
-    "ability": 80.8,
-    "nature": 37.7,
-    "item": 63.3,
-    "pattern": 22.7,
+    "ability": 80.4,
+    "nature": 37.6,
+    "item": 63.5,
+    "pattern": 22.6,
     "patternLabel": "HA + d"
    }
   },
@@ -3760,10 +3760,10 @@
     "Alluring Voice"
    ],
    "rates": {
-    "ability": 97.5,
-    "nature": 77.7,
-    "item": 93.5,
-    "pattern": 68.3,
+    "ability": 97.3,
+    "nature": 77.1,
+    "item": 93.4,
+    "pattern": 67.9,
     "patternLabel": "CS + h"
    }
   },
@@ -3787,10 +3787,10 @@
     "Ice Punch"
    ],
    "rates": {
-    "ability": 84,
-    "nature": 62.5,
-    "item": 69,
-    "pattern": 18.3,
+    "ability": 83.7,
+    "nature": 62.4,
+    "item": 69.5,
+    "pattern": 18.8,
     "patternLabel": "AS + h"
    }
   },
@@ -3814,10 +3814,10 @@
     "Solar Beam"
    ],
    "rates": {
-    "ability": 87.6,
-    "nature": 65.6,
+    "ability": 87.7,
+    "nature": 65.7,
     "item": 81.5,
-    "pattern": 40.4,
+    "pattern": 40.6,
     "patternLabel": "CS + h"
    }
   },
@@ -3842,10 +3842,64 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 47.8,
-    "item": 40.4,
+    "nature": 47.9,
+    "item": 40.3,
     "pattern": 38.7,
     "patternLabel": "HC + b"
+   }
+  },
+  "infernape": {
+   "code": "0392-00",
+   "ja": "ゴウカザル",
+   "species": "Infernape",
+   "megaSpecies": null,
+   "ability": "Iron Fist",
+   "nature": "Jolly",
+   "item": "Focus Sash",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Fake Out",
+    "Close Combat",
+    "Fire Punch",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 50.7,
+    "nature": 38.5,
+    "item": 47.6,
+    "pattern": 39.4,
+    "patternLabel": "AS + h"
+   }
+  },
+  "krookodile": {
+   "code": "0553-00",
+   "ja": "ワルビアル",
+   "species": "Krookodile",
+   "megaSpecies": null,
+   "ability": "Intimidate",
+   "nature": "Adamant",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Earthquake",
+    "Knock Off",
+    "Rock Slide",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 62.3,
+    "nature": 61.3,
+    "item": 31.3,
+    "pattern": 32.7,
+    "patternLabel": "AS + h"
    }
   },
   "glaceon": {
@@ -3869,65 +3923,11 @@
     "Protect"
    ],
    "rates": {
-    "ability": 81.3,
-    "nature": 64,
-    "item": 45.6,
-    "pattern": 16.7,
+    "ability": 81.2,
+    "nature": 63.7,
+    "item": 45.2,
+    "pattern": 16.3,
     "patternLabel": "HC + bs"
-   }
-  },
-  "krookodile": {
-   "code": "0553-00",
-   "ja": "ワルビアル",
-   "species": "Krookodile",
-   "megaSpecies": null,
-   "ability": "Intimidate",
-   "nature": "Adamant",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Earthquake",
-    "Knock Off",
-    "Rock Slide",
-    "Protect"
-   ],
-   "rates": {
-    "ability": 62.8,
-    "nature": 61.6,
-    "item": 31.7,
-    "pattern": 32.6,
-    "patternLabel": "AS + h"
-   }
-  },
-  "infernape": {
-   "code": "0392-00",
-   "ja": "ゴウカザル",
-   "species": "Infernape",
-   "megaSpecies": null,
-   "ability": "Iron Fist",
-   "nature": "Jolly",
-   "item": "Focus Sash",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Fake Out",
-    "Close Combat",
-    "Fire Punch",
-    "Protect"
-   ],
-   "rates": {
-    "ability": 50.4,
-    "nature": 38.6,
-    "item": 47.9,
-    "pattern": 39.4,
-    "patternLabel": "AS + h"
    }
   },
   "heliolisk": {
@@ -3950,10 +3950,10 @@
     "Volt Switch"
    ],
    "rates": {
-    "ability": 64.2,
-    "nature": 58.6,
-    "item": 22.2,
-    "pattern": 46.5,
+    "ability": 64.1,
+    "nature": 58.5,
+    "item": 21.7,
+    "pattern": 46.2,
     "patternLabel": "CS + h"
    }
   },
@@ -3977,10 +3977,10 @@
     "Thunderbolt"
    ],
    "rates": {
-    "ability": 95.3,
-    "nature": 73.4,
-    "item": 67.6,
-    "pattern": 48.5,
+    "ability": 94.8,
+    "nature": 73.3,
+    "item": 67.8,
+    "pattern": 48.3,
     "patternLabel": "CS + h"
    }
   },
@@ -4005,9 +4005,9 @@
    ],
    "rates": {
     "ability": 93.6,
-    "nature": 51.3,
-    "item": 24.4,
-    "pattern": 34.2,
+    "nature": 51.2,
+    "item": 24.2,
+    "pattern": 34.4,
     "patternLabel": "CS + h"
    }
   },
@@ -4032,9 +4032,9 @@
    ],
    "rates": {
     "ability": 82.1,
-    "nature": 52.7,
-    "item": 41.6,
-    "pattern": 17.4,
+    "nature": 53.2,
+    "item": 41.5,
+    "pattern": 17.8,
     "patternLabel": "HA + s"
    }
   },
@@ -4055,7 +4055,7 @@
    ],
    "rates": {
     "ability": 95.7,
-    "nature": 19.4,
+    "nature": 19.6,
     "item": 30.4,
     "pattern": 9.9,
     "patternLabel": "HS"
@@ -4081,10 +4081,10 @@
     "Drill Run"
    ],
    "rates": {
-    "ability": 72,
-    "nature": 76.6,
-    "item": 96.6,
-    "pattern": 31.4,
+    "ability": 72.2,
+    "nature": 76.9,
+    "item": 96.7,
+    "pattern": 31,
     "patternLabel": "AS + h"
    }
   },
@@ -4108,10 +4108,10 @@
     "Flamethrower"
    ],
    "rates": {
-    "ability": 73.3,
-    "nature": 63.9,
-    "item": 38.7,
-    "pattern": 31.4,
+    "ability": 72.7,
+    "nature": 63.6,
+    "item": 38.3,
+    "pattern": 30.7,
     "patternLabel": "HC + b"
    }
   },
@@ -4135,11 +4135,38 @@
     "Grassy Glide"
    ],
    "rates": {
-    "ability": 91.5,
-    "nature": 28.7,
+    "ability": 91.4,
+    "nature": 28.1,
     "item": 80.3,
-    "pattern": 6.9,
+    "pattern": 7,
     "patternLabel": "HD + b"
+   }
+  },
+  "runerigus": {
+   "code": "0867-00",
+   "ja": "デスバーン",
+   "species": "Runerigus",
+   "megaSpecies": null,
+   "ability": "Wandering Spirit",
+   "nature": "Impish",
+   "item": "Sitrus Berry",
+   "sp": {
+    "hp": 32,
+    "def": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Trick Room",
+    "Poltergeist",
+    "Earthquake",
+    "Will-O-Wisp"
+   ],
+   "rates": {
+    "ability": 100,
+    "nature": 36.8,
+    "item": 47,
+    "pattern": 13.8,
+    "patternLabel": "HB + d"
    }
   },
   "slowbrogalar": {
@@ -4163,7 +4190,7 @@
    ],
    "rates": {
     "ability": 84.1,
-    "nature": 44.3,
+    "nature": 44.8,
     "item": 56.4,
     "pattern": 26.2,
     "patternLabel": "HC + d"
@@ -4189,10 +4216,10 @@
     "Dragon Pulse"
    ],
    "rates": {
-    "ability": 85.1,
-    "nature": 40.2,
+    "ability": 84.5,
+    "nature": 39.9,
     "item": 71.3,
-    "pattern": 24.6,
+    "pattern": 25,
     "patternLabel": "HC + b"
    }
   },
@@ -4216,38 +4243,11 @@
     "Air Slash"
    ],
    "rates": {
-    "ability": 35.6,
-    "nature": 69.2,
-    "item": 48.9,
-    "pattern": 53.3,
+    "ability": 35.8,
+    "nature": 69.5,
+    "item": 49.1,
+    "pattern": 52.8,
     "patternLabel": "CS + h"
-   }
-  },
-  "runerigus": {
-   "code": "0867-00",
-   "ja": "デスバーン",
-   "species": "Runerigus",
-   "megaSpecies": null,
-   "ability": "Wandering Spirit",
-   "nature": "Impish",
-   "item": "Sitrus Berry",
-   "sp": {
-    "hp": 32,
-    "def": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Trick Room",
-    "Poltergeist",
-    "Earthquake",
-    "Will-O-Wisp"
-   ],
-   "rates": {
-    "ability": 100,
-    "nature": 34.3,
-    "item": 45.2,
-    "pattern": 14.5,
-    "patternLabel": "HB + d"
    }
   },
   "arboliva": {
@@ -4270,10 +4270,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 76.5,
-    "nature": 48.3,
-    "item": 27.2,
-    "pattern": 36.8,
+    "ability": 76.8,
+    "nature": 48,
+    "item": 26.8,
+    "pattern": 36.5,
     "patternLabel": "HC + b"
    }
   },
@@ -4298,9 +4298,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 74.1,
-    "item": 43.9,
-    "pattern": 30.8,
+    "nature": 73.4,
+    "item": 43.1,
+    "pattern": 30.9,
     "patternLabel": "AS + h"
    }
   },
@@ -4324,10 +4324,10 @@
     "Boomburst"
    ],
    "rates": {
-    "ability": 90.7,
-    "nature": 57.9,
+    "ability": 90.6,
+    "nature": 58.3,
     "item": 31,
-    "pattern": 29.9,
+    "pattern": 29.8,
     "patternLabel": "CS + h"
    }
   },
@@ -4351,38 +4351,11 @@
     "Mach Punch"
    ],
    "rates": {
-    "ability": 62.7,
-    "nature": 61,
-    "item": 48.6,
-    "pattern": 28,
+    "ability": 63.4,
+    "nature": 60.5,
+    "item": 48.5,
+    "pattern": 27.6,
     "patternLabel": "HA + d"
-   }
-  },
-  "medicham": {
-   "code": "0308-00",
-   "ja": "チャーレム",
-   "species": "Medicham",
-   "megaSpecies": "Medicham-Mega",
-   "ability": "Pure Power",
-   "nature": "Adamant",
-   "item": "Medichamite",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Close Combat",
-    "Fake Out",
-    "Psycho Cut",
-    "Ice Punch"
-   ],
-   "rates": {
-    "ability": 88.9,
-    "nature": 32.8,
-    "item": 38.9,
-    "pattern": 29.2,
-    "patternLabel": "AS + h"
    }
   },
   "vaporeon": {
@@ -4407,9 +4380,36 @@
    "rates": {
     "ability": 93.5,
     "nature": 38,
-    "item": 48.7,
+    "item": 48.5,
     "pattern": 10.8,
     "patternLabel": "HB + d"
+   }
+  },
+  "medicham": {
+   "code": "0308-00",
+   "ja": "チャーレム",
+   "species": "Medicham",
+   "megaSpecies": "Medicham-Mega",
+   "ability": "Pure Power",
+   "nature": "Adamant",
+   "item": "Medichamite",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Close Combat",
+    "Fake Out",
+    "Psycho Cut",
+    "Ice Punch"
+   ],
+   "rates": {
+    "ability": 88.7,
+    "nature": 32.9,
+    "item": 39,
+    "pattern": 29.1,
+    "patternLabel": "AS + h"
    }
   },
   "crabominable": {
@@ -4432,9 +4432,9 @@
     "Mach Punch"
    ],
    "rates": {
-    "ability": 65.1,
-    "nature": 75.5,
-    "item": 84.9,
+    "ability": 64.3,
+    "nature": 75.1,
+    "item": 85,
     "pattern": 33.7,
     "patternLabel": "HA + d"
    }
@@ -4460,9 +4460,9 @@
    ],
    "rates": {
     "ability": 73.5,
-    "nature": 51.8,
-    "item": 36.6,
-    "pattern": 33.8,
+    "nature": 51.9,
+    "item": 36.8,
+    "pattern": 34.2,
     "patternLabel": "CS + h"
    }
   },
@@ -4486,10 +4486,10 @@
     "Focus Blast"
    ],
    "rates": {
-    "ability": 75.2,
-    "nature": 55.6,
-    "item": 62.4,
-    "pattern": 27.5,
+    "ability": 75,
+    "nature": 55,
+    "item": 61.6,
+    "pattern": 27.3,
     "patternLabel": "HC + b"
    }
   },
@@ -4513,65 +4513,11 @@
     "Sucker Punch"
    ],
    "rates": {
-    "ability": 97.8,
-    "nature": 55.7,
-    "item": 45.7,
-    "pattern": 17.2,
+    "ability": 97.7,
+    "nature": 55.5,
+    "item": 44.9,
+    "pattern": 17.6,
     "patternLabel": "AS + h"
-   }
-  },
-  "aurorus": {
-   "code": "0699-00",
-   "ja": "アマルルガ",
-   "species": "Aurorus",
-   "megaSpecies": null,
-   "ability": "Snow Warning",
-   "nature": "Modest",
-   "item": "Focus Sash",
-   "sp": {
-    "hp": 32,
-    "def": 2,
-    "spa": 32
-   },
-   "moves": [
-    "Blizzard",
-    "Protect",
-    "Ancient Power",
-    "Freeze-Dry"
-   ],
-   "rates": {
-    "ability": 60.1,
-    "nature": 39,
-    "item": 20.9,
-    "pattern": 13.4,
-    "patternLabel": "HC + b"
-   }
-  },
-  "torterra": {
-   "code": "0389-00",
-   "ja": "ドダイトス",
-   "species": "Torterra",
-   "megaSpecies": null,
-   "ability": "Shell Armor",
-   "nature": "Adamant",
-   "item": "White Herb",
-   "sp": {
-    "hp": 32,
-    "atk": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Wood Hammer",
-    "Headlong Rush",
-    "Protect",
-    "Shell Smash"
-   ],
-   "rates": {
-    "ability": 77.8,
-    "nature": 51.4,
-    "item": 30.7,
-    "pattern": 10.8,
-    "patternLabel": "HA + d"
    }
   },
   "cofagrigus": {
@@ -4595,9 +4541,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 30.9,
-    "item": 32.7,
-    "pattern": 13.4,
+    "nature": 30.2,
+    "item": 32.1,
+    "pattern": 13.5,
     "patternLabel": "HD + b"
    }
   },
@@ -4621,11 +4567,65 @@
     "Toxic"
    ],
    "rates": {
-    "ability": 74.5,
-    "nature": 75.6,
-    "item": 69.1,
-    "pattern": 53.3,
+    "ability": 74.6,
+    "nature": 76,
+    "item": 69.4,
+    "pattern": 54.7,
     "patternLabel": "CS + h"
+   }
+  },
+  "aurorus": {
+   "code": "0699-00",
+   "ja": "アマルルガ",
+   "species": "Aurorus",
+   "megaSpecies": null,
+   "ability": "Snow Warning",
+   "nature": "Modest",
+   "item": "Focus Sash",
+   "sp": {
+    "hp": 32,
+    "def": 2,
+    "spa": 32
+   },
+   "moves": [
+    "Blizzard",
+    "Protect",
+    "Ancient Power",
+    "Freeze-Dry"
+   ],
+   "rates": {
+    "ability": 59.7,
+    "nature": 39.8,
+    "item": 20.6,
+    "pattern": 13.3,
+    "patternLabel": "HC + b"
+   }
+  },
+  "torterra": {
+   "code": "0389-00",
+   "ja": "ドダイトス",
+   "species": "Torterra",
+   "megaSpecies": null,
+   "ability": "Shell Armor",
+   "nature": "Adamant",
+   "item": "White Herb",
+   "sp": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Wood Hammer",
+    "Headlong Rush",
+    "Protect",
+    "Shell Smash"
+   ],
+   "rates": {
+    "ability": 77.6,
+    "nature": 50.5,
+    "item": 31.2,
+    "pattern": 10.9,
+    "patternLabel": "HA + d"
    }
   },
   "machamp": {
@@ -4649,9 +4649,9 @@
    ],
    "rates": {
     "ability": 90.5,
-    "nature": 47.2,
-    "item": 17.6,
-    "pattern": 23,
+    "nature": 47,
+    "item": 17.5,
+    "pattern": 22.9,
     "patternLabel": "HA + b"
    }
   },
@@ -4676,9 +4676,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 59.9,
-    "item": 33.8,
-    "pattern": 44.5,
+    "nature": 59.5,
+    "item": 33,
+    "pattern": 44,
     "patternLabel": "CS + h"
    }
   },
@@ -4702,10 +4702,10 @@
     "Fake Tears"
    ],
    "rates": {
-    "ability": 92.7,
+    "ability": 92.8,
     "nature": 34.9,
-    "item": 70.2,
-    "pattern": 19.8,
+    "item": 70.1,
+    "pattern": 20,
     "patternLabel": "AS + h"
    }
   },
@@ -4729,38 +4729,11 @@
     "Will-O-Wisp"
    ],
    "rates": {
-    "ability": 79.9,
-    "nature": 38.7,
+    "ability": 79.6,
+    "nature": 38.6,
     "item": 92.8,
-    "pattern": 17.7,
+    "pattern": 17.5,
     "patternLabel": "HA + d"
-   }
-  },
-  "typhlosion": {
-   "code": "0157-00",
-   "ja": "バクフーン",
-   "species": "Typhlosion",
-   "megaSpecies": null,
-   "ability": "Flash Fire",
-   "nature": "Modest",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Eruption",
-    "Protect",
-    "Scorching Sands",
-    "Heat Wave"
-   ],
-   "rates": {
-    "ability": 81.6,
-    "nature": 53.9,
-    "item": 43.2,
-    "pattern": 38.8,
-    "patternLabel": "CS + h"
    }
   },
   "mrmime": {
@@ -4784,37 +4757,10 @@
    ],
    "rates": {
     "ability": 53,
-    "nature": 29.7,
-    "item": 29.5,
+    "nature": 29.6,
+    "item": 29.2,
     "pattern": 15.5,
     "patternLabel": "HB + d"
-   }
-  },
-  "taurospaldeablaze": {
-   "code": "0128-02",
-   "ja": "ケンタロス:炎",
-   "species": "Tauros-Paldea-Blaze",
-   "megaSpecies": null,
-   "ability": "Intimidate",
-   "nature": "Adamant",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Raging Bull",
-    "Close Combat",
-    "Protect",
-    "Rock Slide"
-   ],
-   "rates": {
-    "ability": 54.8,
-    "nature": 46.5,
-    "item": 25.1,
-    "pattern": 29.8,
-    "patternLabel": "AS + h"
    }
   },
   "mrrime": {
@@ -4837,11 +4783,65 @@
     "Expanding Force"
    ],
    "rates": {
-    "ability": 65.8,
-    "nature": 27.9,
-    "item": 24.9,
-    "pattern": 9.1,
+    "ability": 65.4,
+    "nature": 28.1,
+    "item": 25.2,
+    "pattern": 9,
     "patternLabel": "HC + b"
+   }
+  },
+  "taurospaldeablaze": {
+   "code": "0128-02",
+   "ja": "ケンタロス:炎",
+   "species": "Tauros-Paldea-Blaze",
+   "megaSpecies": null,
+   "ability": "Intimidate",
+   "nature": "Adamant",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Raging Bull",
+    "Close Combat",
+    "Protect",
+    "Rock Slide"
+   ],
+   "rates": {
+    "ability": 54.7,
+    "nature": 46.7,
+    "item": 24.4,
+    "pattern": 29.4,
+    "patternLabel": "AS + h"
+   }
+  },
+  "typhlosion": {
+   "code": "0157-00",
+   "ja": "バクフーン",
+   "species": "Typhlosion",
+   "megaSpecies": null,
+   "ability": "Flash Fire",
+   "nature": "Modest",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Eruption",
+    "Protect",
+    "Scorching Sands",
+    "Heat Wave"
+   ],
+   "rates": {
+    "ability": 81.4,
+    "nature": 53.8,
+    "item": 42.9,
+    "pattern": 38.5,
+    "patternLabel": "CS + h"
    }
   },
   "scolipede": {
@@ -4864,10 +4864,10 @@
     "Swords Dance"
    ],
    "rates": {
-    "ability": 93.7,
-    "nature": 58.2,
+    "ability": 93.6,
+    "nature": 57.6,
     "item": 41.1,
-    "pattern": 19.7,
+    "pattern": 19.3,
     "patternLabel": "AS + h"
    }
   },
@@ -4891,11 +4891,38 @@
     "Detect"
    ],
    "rates": {
-    "ability": 95.6,
-    "nature": 55.5,
-    "item": 31,
-    "pattern": 34.6,
+    "ability": 95.2,
+    "nature": 54.7,
+    "item": 30.9,
+    "pattern": 34.4,
     "patternLabel": "AS + h"
+   }
+  },
+  "hydrapple": {
+   "code": "1019-00",
+   "ja": "カミツオロチ",
+   "species": "Hydrapple",
+   "megaSpecies": null,
+   "ability": "Regenerator",
+   "nature": "Quiet",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 32,
+    "spa": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Fickle Beam",
+    "Protect",
+    "Earth Power",
+    "Giga Drain"
+   ],
+   "rates": {
+    "ability": 65.9,
+    "nature": 47.8,
+    "item": 25.6,
+    "pattern": 24.8,
+    "patternLabel": "HC + d"
    }
   },
   "chimecho": {
@@ -4919,64 +4946,10 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 28.6,
-    "item": 88.6,
-    "pattern": 19.5,
+    "nature": 28,
+    "item": 87.6,
+    "pattern": 19,
     "patternLabel": "HC + b"
-   }
-  },
-  "hydrapple": {
-   "code": "1019-00",
-   "ja": "カミツオロチ",
-   "species": "Hydrapple",
-   "megaSpecies": null,
-   "ability": "Regenerator",
-   "nature": "Quiet",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 32,
-    "spa": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Fickle Beam",
-    "Protect",
-    "Earth Power",
-    "Giga Drain"
-   ],
-   "rates": {
-    "ability": 66.4,
-    "nature": 48.2,
-    "item": 25.8,
-    "pattern": 25.5,
-    "patternLabel": "HC + d"
-   }
-  },
-  "pikachu": {
-   "code": "0025-00",
-   "ja": "ピカチュウ",
-   "species": "Pikachu",
-   "megaSpecies": null,
-   "ability": "Lightning Rod",
-   "nature": "Jolly",
-   "item": "Light Ball",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Protect",
-    "Thunderbolt",
-    "Helping Hand",
-    "Rising Voltage"
-   ],
-   "rates": {
-    "ability": 90.3,
-    "nature": 31.6,
-    "item": 81.2,
-    "pattern": 17.7,
-    "patternLabel": "CS + h"
    }
   },
   "taurospaldeaaqua": {
@@ -4999,11 +4972,38 @@
     "Aqua Jet"
    ],
    "rates": {
-    "ability": 68.7,
-    "nature": 58.1,
-    "item": 26.8,
-    "pattern": 33.6,
+    "ability": 68,
+    "nature": 58,
+    "item": 25.8,
+    "pattern": 32.7,
     "patternLabel": "AS + h"
+   }
+  },
+  "pikachu": {
+   "code": "0025-00",
+   "ja": "ピカチュウ",
+   "species": "Pikachu",
+   "megaSpecies": null,
+   "ability": "Lightning Rod",
+   "nature": "Timid",
+   "item": "Light Ball",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Protect",
+    "Thunderbolt",
+    "Helping Hand",
+    "Rising Voltage"
+   ],
+   "rates": {
+    "ability": 89.8,
+    "nature": 32,
+    "item": 81.2,
+    "pattern": 18.6,
+    "patternLabel": "CS + h"
    }
   },
   "sharpedo": {
@@ -5027,9 +5027,9 @@
    ],
    "rates": {
     "ability": 96.1,
-    "nature": 71.6,
-    "item": 61.3,
-    "pattern": 52.7,
+    "nature": 71.2,
+    "item": 60.9,
+    "pattern": 52.3,
     "patternLabel": "AS + h"
    }
   },
@@ -5054,9 +5054,36 @@
    ],
    "rates": {
     "ability": 71.8,
-    "nature": 52,
-    "item": 33.8,
-    "pattern": 35.1,
+    "nature": 52.4,
+    "item": 34.1,
+    "pattern": 35,
+    "patternLabel": "AS + h"
+   }
+  },
+  "beartic": {
+   "code": "0614-00",
+   "ja": "ツンベアー",
+   "species": "Beartic",
+   "megaSpecies": null,
+   "ability": "Slush Rush",
+   "nature": "Adamant",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Icicle Crash",
+    "Protect",
+    "Close Combat",
+    "Rock Slide"
+   ],
+   "rates": {
+    "ability": 52.3,
+    "nature": 65.2,
+    "item": 37.7,
+    "pattern": 41.8,
     "patternLabel": "AS + h"
    }
   },
@@ -5082,64 +5109,10 @@
    ],
    "rates": {
     "ability": 92.6,
-    "nature": 38.4,
-    "item": 36.6,
-    "pattern": 6.1,
+    "nature": 38.2,
+    "item": 36.4,
+    "pattern": 5.8,
     "patternLabel": "HB + cd"
-   }
-  },
-  "beartic": {
-   "code": "0614-00",
-   "ja": "ツンベアー",
-   "species": "Beartic",
-   "megaSpecies": null,
-   "ability": "Slush Rush",
-   "nature": "Adamant",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Icicle Crash",
-    "Protect",
-    "Close Combat",
-    "Rock Slide"
-   ],
-   "rates": {
-    "ability": 52.8,
-    "nature": 64.9,
-    "item": 38.4,
-    "pattern": 42.4,
-    "patternLabel": "AS + h"
-   }
-  },
-  "victreebel": {
-   "code": "0071-00",
-   "ja": "ウツボット",
-   "species": "Victreebel",
-   "megaSpecies": "Victreebel-Mega",
-   "ability": "Chlorophyll",
-   "nature": "Modest",
-   "item": "Victreebelite",
-   "sp": {
-    "hp": 32,
-    "spa": 32,
-    "spe": 2
-   },
-   "moves": [
-    "Strength Sap",
-    "Sludge Bomb",
-    "Giga Drain",
-    "Protect"
-   ],
-   "rates": {
-    "ability": 95.7,
-    "nature": 26.6,
-    "item": 77.6,
-    "pattern": 13,
-    "patternLabel": "HC + s"
    }
   },
   "glalie": {
@@ -5163,64 +5136,37 @@
    ],
    "rates": {
     "ability": 60.5,
-    "nature": 43,
-    "item": 76.3,
+    "nature": 43.2,
+    "item": 76.6,
     "pattern": 38.1,
     "patternLabel": "AS + h"
    }
   },
-  "pidgeot": {
-   "code": "0018-00",
-   "ja": "ピジョット",
-   "species": "Pidgeot",
-   "megaSpecies": "Pidgeot-Mega",
-   "ability": "Big Pecks",
-   "nature": "Timid",
-   "item": "Pidgeotite",
+  "victreebel": {
+   "code": "0071-00",
+   "ja": "ウツボット",
+   "species": "Victreebel",
+   "megaSpecies": "Victreebel-Mega",
+   "ability": "Chlorophyll",
+   "nature": "Modest",
+   "item": "Victreebelite",
    "sp": {
-    "hp": 2,
+    "hp": 32,
     "spa": 32,
-    "spe": 32
+    "spe": 2
    },
    "moves": [
-    "Hurricane",
-    "Heat Wave",
-    "Protect",
-    "Tailwind"
+    "Strength Sap",
+    "Sludge Bomb",
+    "Giga Drain",
+    "Protect"
    ],
    "rates": {
-    "ability": 45.1,
-    "nature": 63.9,
-    "item": 90.5,
-    "pattern": 48.6,
-    "patternLabel": "CS + h"
-   }
-  },
-  "lycanroc": {
-   "code": "0745-00",
-   "ja": "ルガルガン (まひる)",
-   "species": "Lycanroc",
-   "megaSpecies": null,
-   "ability": "Sand Rush",
-   "nature": "Jolly",
-   "item": "Focus Sash",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Rock Slide",
-    "Close Combat",
-    "Protect",
-    "Accelerock"
-   ],
-   "rates": {
-    "ability": 84.3,
-    "nature": 55.9,
-    "item": 64.7,
-    "pattern": 46.2,
-    "patternLabel": "AS + h"
+    "ability": 95.6,
+    "nature": 26.9,
+    "item": 77.4,
+    "pattern": 12.8,
+    "patternLabel": "HC + s"
    }
   },
   "orthworm": {
@@ -5244,18 +5190,45 @@
    ],
    "rates": {
     "ability": 99.6,
-    "nature": 30.2,
-    "item": 58.1,
-    "pattern": 22.2,
+    "nature": 30.5,
+    "item": 57.9,
+    "pattern": 22.3,
     "patternLabel": "HD + b"
    }
   },
-  "morpeko": {
-   "code": "0877-00",
-   "ja": "モルペコ",
-   "species": "Morpeko",
+  "pidgeot": {
+   "code": "0018-00",
+   "ja": "ピジョット",
+   "species": "Pidgeot",
+   "megaSpecies": "Pidgeot-Mega",
+   "ability": "Big Pecks",
+   "nature": "Timid",
+   "item": "Pidgeotite",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Hurricane",
+    "Heat Wave",
+    "Protect",
+    "Tailwind"
+   ],
+   "rates": {
+    "ability": 44.5,
+    "nature": 63.9,
+    "item": 90.3,
+    "pattern": 48.2,
+    "patternLabel": "CS + h"
+   }
+  },
+  "lycanroc": {
+   "code": "0745-00",
+   "ja": "ルガルガン (まひる)",
+   "species": "Lycanroc",
    "megaSpecies": null,
-   "ability": "Hunger Switch",
+   "ability": "Sand Rush",
    "nature": "Jolly",
    "item": "Focus Sash",
    "sp": {
@@ -5264,16 +5237,16 @@
     "spe": 32
    },
    "moves": [
-    "Aura Wheel",
-    "Fake Out",
+    "Rock Slide",
+    "Close Combat",
     "Protect",
-    "Parting Shot"
+    "Accelerock"
    ],
    "rates": {
-    "ability": 100,
-    "nature": 47.8,
-    "item": 70.7,
-    "pattern": 57,
+    "ability": 84,
+    "nature": 55.3,
+    "item": 63.9,
+    "pattern": 45.7,
     "patternLabel": "AS + h"
    }
   },
@@ -5297,11 +5270,38 @@
     "Dazzling Gleam"
    ],
    "rates": {
-    "ability": 95.4,
-    "nature": 41.7,
-    "item": 31.9,
-    "pattern": 19.2,
+    "ability": 95.2,
+    "nature": 41.8,
+    "item": 31.1,
+    "pattern": 18.9,
     "patternLabel": "HC + b"
+   }
+  },
+  "morpeko": {
+   "code": "0877-00",
+   "ja": "モルペコ",
+   "species": "Morpeko",
+   "megaSpecies": null,
+   "ability": "Hunger Switch",
+   "nature": "Jolly",
+   "item": "Focus Sash",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Aura Wheel",
+    "Fake Out",
+    "Protect",
+    "Parting Shot"
+   ],
+   "rates": {
+    "ability": 100,
+    "nature": 47.7,
+    "item": 69.4,
+    "pattern": 56.3,
+    "patternLabel": "AS + h"
    }
   },
   "emboar": {
@@ -5324,10 +5324,10 @@
     "Drain Punch"
    ],
    "rates": {
-    "ability": 67.1,
-    "nature": 53.7,
-    "item": 59.8,
-    "pattern": 17.7,
+    "ability": 67.7,
+    "nature": 53.4,
+    "item": 60.5,
+    "pattern": 17.8,
     "patternLabel": "HA + d"
    }
   },
@@ -5351,38 +5351,11 @@
     "Head Smash"
    ],
    "rates": {
-    "ability": 91.9,
-    "nature": 59.6,
-    "item": 52,
-    "pattern": 18.6,
+    "ability": 92.2,
+    "nature": 60,
+    "item": 52.8,
+    "pattern": 19.3,
     "patternLabel": "HA + d"
-   }
-  },
-  "persianalola": {
-   "code": "0053-01",
-   "ja": "ペルシアン (アローラ)",
-   "species": "Persian-Alola",
-   "megaSpecies": null,
-   "ability": "Fur Coat",
-   "nature": "Timid",
-   "item": "Sitrus Berry",
-   "sp": {
-    "hp": 32,
-    "spd": 2,
-    "spe": 32
-   },
-   "moves": [
-    "Snarl",
-    "Parting Shot",
-    "Icy Wind",
-    "Taunt"
-   ],
-   "rates": {
-    "ability": 75,
-    "nature": 61.4,
-    "item": 20.4,
-    "pattern": 9.9,
-    "patternLabel": "HS + d"
    }
   },
   "zoroark": {
@@ -5406,10 +5379,37 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 42.2,
-    "item": 39.3,
-    "pattern": 46.1,
+    "nature": 42.4,
+    "item": 38.6,
+    "pattern": 45.3,
     "patternLabel": "CS + h"
+   }
+  },
+  "persianalola": {
+   "code": "0053-01",
+   "ja": "ペルシアン (アローラ)",
+   "species": "Persian-Alola",
+   "megaSpecies": null,
+   "ability": "Fur Coat",
+   "nature": "Timid",
+   "item": "Sitrus Berry",
+   "sp": {
+    "hp": 32,
+    "spd": 2,
+    "spe": 32
+   },
+   "moves": [
+    "Snarl",
+    "Parting Shot",
+    "Icy Wind",
+    "Taunt"
+   ],
+   "rates": {
+    "ability": 75,
+    "nature": 60.9,
+    "item": 20.2,
+    "pattern": 9.8,
+    "patternLabel": "HS + d"
    }
   },
   "trevenant": {
@@ -5432,10 +5432,10 @@
     "Poltergeist"
    ],
    "rates": {
-    "ability": 86.1,
+    "ability": 86,
     "nature": 20.5,
-    "item": 74.6,
-    "pattern": 12.8,
+    "item": 74.4,
+    "pattern": 12.5,
     "patternLabel": "HA + b"
    }
   },
@@ -5459,10 +5459,10 @@
     "Detect"
    ],
    "rates": {
-    "ability": 96.5,
-    "nature": 72.1,
-    "item": 28.4,
-    "pattern": 17.8,
+    "ability": 96.3,
+    "nature": 71.9,
+    "item": 28.2,
+    "pattern": 17.4,
     "patternLabel": "AS + h"
    }
   },
@@ -5487,9 +5487,9 @@
    ],
    "rates": {
     "ability": 74.1,
-    "nature": 37.6,
-    "item": 24.8,
-    "pattern": 7.2,
+    "nature": 37.4,
+    "item": 24.4,
+    "pattern": 7.1,
     "patternLabel": "HB + c"
    }
   },
@@ -5513,10 +5513,10 @@
     "Thunderbolt"
    ],
    "rates": {
-    "ability": 41.2,
-    "nature": 35.7,
-    "item": 33.7,
-    "pattern": 11.4,
+    "ability": 40.7,
+    "nature": 36.2,
+    "item": 33.2,
+    "pattern": 11.2,
     "patternLabel": "CD + h"
    }
   },
@@ -5541,118 +5541,10 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 46.8,
-    "item": 39,
-    "pattern": 34.1,
+    "nature": 48.3,
+    "item": 37.9,
+    "pattern": 32.6,
     "patternLabel": "CS + h"
-   }
-  },
-  "perrserker": {
-   "code": "0863-00",
-   "ja": "ニャイキング",
-   "species": "Perrserker",
-   "megaSpecies": null,
-   "ability": "Steely Spirit",
-   "nature": "Adamant",
-   "item": "Focus Sash",
-   "sp": {
-    "hp": 32,
-    "atk": 32,
-    "spd": 2
-   },
-   "moves": [
-    "Fake Out",
-    "Iron Head",
-    "Protect",
-    "Helping Hand"
-   ],
-   "rates": {
-    "ability": 77.8,
-    "nature": 35.4,
-    "item": 31.8,
-    "pattern": 22.9,
-    "patternLabel": "HA + d"
-   }
-  },
-  "pangoro": {
-   "code": "0675-00",
-   "ja": "ゴロンダ",
-   "species": "Pangoro",
-   "megaSpecies": null,
-   "ability": "Scrappy",
-   "nature": "Adamant",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 32,
-    "atk": 32,
-    "def": 2
-   },
-   "moves": [
-    "Darkest Lariat",
-    "Detect",
-    "Storm Throw",
-    "Knock Off"
-   ],
-   "rates": {
-    "ability": 71.1,
-    "nature": 48.2,
-    "item": 25.5,
-    "pattern": 18,
-    "patternLabel": "HA + b"
-   }
-  },
-  "garganacl": {
-   "code": "0934-00",
-   "ja": "キョジオーン",
-   "species": "Garganacl",
-   "megaSpecies": null,
-   "ability": "Purifying Salt",
-   "nature": "Careful",
-   "item": "Leftovers",
-   "sp": {
-    "hp": 32,
-    "def": 2,
-    "spd": 32
-   },
-   "moves": [
-    "Salt Cure",
-    "Wide Guard",
-    "Recover",
-    "Protect"
-   ],
-   "rates": {
-    "ability": 70.9,
-    "nature": 32.9,
-    "item": 43.4,
-    "pattern": 16.4,
-    "patternLabel": "HD + b"
-   }
-  },
-  "tyrantrum": {
-   "code": "0697-00",
-   "ja": "ガチゴラス",
-   "species": "Tyrantrum",
-   "megaSpecies": null,
-   "ability": "Strong Jaw",
-   "nature": "Adamant",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Head Smash",
-    "Protect",
-    "Rock Slide",
-    "Psychic Fangs"
-   ],
-   "rates": {
-    "ability": 50.1,
-    "nature": 44.6,
-    "item": 27.5,
-    "pattern": 22.3,
-    "patternLabel": "AS + h"
    }
   },
   "toucannon": {
@@ -5675,11 +5567,119 @@
     "Protect"
    ],
    "rates": {
-    "ability": 86.7,
-    "nature": 57.4,
-    "item": 27.9,
-    "pattern": 17.9,
+    "ability": 87,
+    "nature": 57.3,
+    "item": 27.8,
+    "pattern": 18,
     "patternLabel": "HA + d"
+   }
+  },
+  "perrserker": {
+   "code": "0863-00",
+   "ja": "ニャイキング",
+   "species": "Perrserker",
+   "megaSpecies": null,
+   "ability": "Steely Spirit",
+   "nature": "Adamant",
+   "item": "Focus Sash",
+   "sp": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   },
+   "moves": [
+    "Fake Out",
+    "Iron Head",
+    "Protect",
+    "Helping Hand"
+   ],
+   "rates": {
+    "ability": 78.1,
+    "nature": 35.6,
+    "item": 32.5,
+    "pattern": 23,
+    "patternLabel": "HA + d"
+   }
+  },
+  "tyrantrum": {
+   "code": "0697-00",
+   "ja": "ガチゴラス",
+   "species": "Tyrantrum",
+   "megaSpecies": null,
+   "ability": "Strong Jaw",
+   "nature": "Adamant",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Head Smash",
+    "Protect",
+    "Rock Slide",
+    "Psychic Fangs"
+   ],
+   "rates": {
+    "ability": 50.3,
+    "nature": 45.3,
+    "item": 27.8,
+    "pattern": 22.9,
+    "patternLabel": "AS + h"
+   }
+  },
+  "garganacl": {
+   "code": "0934-00",
+   "ja": "キョジオーン",
+   "species": "Garganacl",
+   "megaSpecies": null,
+   "ability": "Purifying Salt",
+   "nature": "Careful",
+   "item": "Leftovers",
+   "sp": {
+    "hp": 32,
+    "def": 2,
+    "spd": 32
+   },
+   "moves": [
+    "Salt Cure",
+    "Wide Guard",
+    "Recover",
+    "Protect"
+   ],
+   "rates": {
+    "ability": 71.4,
+    "nature": 32.5,
+    "item": 43.1,
+    "pattern": 16.1,
+    "patternLabel": "HD + b"
+   }
+  },
+  "pangoro": {
+   "code": "0675-00",
+   "ja": "ゴロンダ",
+   "species": "Pangoro",
+   "megaSpecies": null,
+   "ability": "Scrappy",
+   "nature": "Adamant",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 32,
+    "atk": 32,
+    "def": 2
+   },
+   "moves": [
+    "Darkest Lariat",
+    "Detect",
+    "Storm Throw",
+    "Knock Off"
+   ],
+   "rates": {
+    "ability": 70.5,
+    "nature": 48.1,
+    "item": 25.5,
+    "pattern": 17.8,
+    "patternLabel": "HA + b"
    }
   },
   "flapple": {
@@ -5702,10 +5702,10 @@
     "Sucker Punch"
    ],
    "rates": {
-    "ability": 90.7,
-    "nature": 58.4,
-    "item": 49.3,
-    "pattern": 24.7,
+    "ability": 90.9,
+    "nature": 58.5,
+    "item": 49.2,
+    "pattern": 25.3,
     "patternLabel": "AS + h"
    }
   },
@@ -5729,10 +5729,10 @@
     "String Shot"
    ],
    "rates": {
-    "ability": 91.9,
-    "nature": 35.5,
-    "item": 56.8,
-    "pattern": 7.4,
+    "ability": 91.6,
+    "nature": 34.9,
+    "item": 56.4,
+    "pattern": 7.1,
     "patternLabel": "CS + h"
    }
   },
@@ -5756,37 +5756,10 @@
     "Ice Fang"
    ],
    "rates": {
-    "ability": 87.6,
-    "nature": 37.6,
-    "item": 20.4,
-    "pattern": 7.7,
-    "patternLabel": "AS + h"
-   }
-  },
-  "falinks": {
-   "code": "0870-00",
-   "ja": "タイレーツ",
-   "species": "Falinks",
-   "megaSpecies": "Falinks-Mega",
-   "ability": "Defiant",
-   "nature": "Adamant",
-   "item": "Falinksite",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "No Retreat",
-    "Close Combat",
-    "Protect",
-    "Rock Slide"
-   ],
-   "rates": {
-    "ability": 93.3,
-    "nature": 53.4,
-    "item": 88.1,
-    "pattern": 13.5,
+    "ability": 86.8,
+    "nature": 37.3,
+    "item": 20.3,
+    "pattern": 8,
     "patternLabel": "AS + h"
    }
   },
@@ -5810,11 +5783,38 @@
     "Psychic"
    ],
    "rates": {
-    "ability": 67.8,
-    "nature": 30.9,
-    "item": 24.3,
-    "pattern": 11.9,
+    "ability": 67,
+    "nature": 30.6,
+    "item": 25.1,
+    "pattern": 12,
     "patternLabel": "HC + b"
+   }
+  },
+  "falinks": {
+   "code": "0870-00",
+   "ja": "タイレーツ",
+   "species": "Falinks",
+   "megaSpecies": "Falinks-Mega",
+   "ability": "Defiant",
+   "nature": "Adamant",
+   "item": "Falinksite",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "No Retreat",
+    "Close Combat",
+    "Protect",
+    "Rock Slide"
+   ],
+   "rates": {
+    "ability": 93.4,
+    "nature": 53.5,
+    "item": 88.4,
+    "pattern": 14.3,
+    "patternLabel": "AS + h"
    }
   },
   "avalugghisui": {
@@ -5837,10 +5837,10 @@
     "Body Press"
    ],
    "rates": {
-    "ability": 86,
-    "nature": 55.4,
-    "item": 30.6,
-    "pattern": 44.2,
+    "ability": 85.4,
+    "nature": 54.2,
+    "item": 30,
+    "pattern": 42.6,
     "patternLabel": "AB + h"
    }
   },
@@ -5864,10 +5864,37 @@
     "Protect"
    ],
    "rates": {
-    "ability": 76.5,
-    "nature": 65.3,
-    "item": 90.1,
-    "pattern": 38.4,
+    "ability": 76.6,
+    "nature": 65.7,
+    "item": 89.5,
+    "pattern": 37.3,
+    "patternLabel": "AS + h"
+   }
+  },
+  "barbaracle": {
+   "code": "0689-00",
+   "ja": "ガメノデス",
+   "species": "Barbaracle",
+   "megaSpecies": "Barbaracle-Mega",
+   "ability": "Tough Claws",
+   "nature": "Adamant",
+   "item": "Barbaracite",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Rock Slide",
+    "Protect",
+    "Shell Smash",
+    "Close Combat"
+   ],
+   "rates": {
+    "ability": 73.7,
+    "nature": 62.6,
+    "item": 69.3,
+    "pattern": 24.4,
     "patternLabel": "AS + h"
    }
   },
@@ -5891,38 +5918,11 @@
     "Quick Attack"
    ],
    "rates": {
-    "ability": 86.1,
-    "nature": 34.8,
-    "item": 24.8,
-    "pattern": 14.6,
+    "ability": 86.7,
+    "nature": 35.5,
+    "item": 24.7,
+    "pattern": 14.2,
     "patternLabel": "HA + b"
-   }
-  },
-  "barbaracle": {
-   "code": "0689-00",
-   "ja": "ガメノデス",
-   "species": "Barbaracle",
-   "megaSpecies": "Barbaracle-Mega",
-   "ability": "Tough Claws",
-   "nature": "Adamant",
-   "item": "Barbaracite",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Rock Slide",
-    "Shell Smash",
-    "Protect",
-    "Close Combat"
-   ],
-   "rates": {
-    "ability": 74.3,
-    "nature": 63.5,
-    "item": 69.3,
-    "pattern": 24.3,
-    "patternLabel": "AS + h"
    }
   },
   "roserade": {
@@ -5945,10 +5945,10 @@
     "Sleep Powder"
    ],
    "rates": {
-    "ability": 66.5,
-    "nature": 47,
-    "item": 22.6,
-    "pattern": 27.9,
+    "ability": 65.5,
+    "nature": 46.4,
+    "item": 21.9,
+    "pattern": 27.2,
     "patternLabel": "CS + h"
    }
   },
@@ -5972,10 +5972,10 @@
     "Strength Sap"
    ],
    "rates": {
-    "ability": 60.7,
-    "nature": 44.3,
-    "item": 38.9,
-    "pattern": 15.9,
+    "ability": 59.9,
+    "nature": 44,
+    "item": 39.1,
+    "pattern": 16.5,
     "patternLabel": "CS + h"
    }
   },
@@ -5996,13 +5996,13 @@
     "Body Press",
     "Wide Guard",
     "Metal Burst",
-    "Protect"
+    "Iron Defense"
    ],
    "rates": {
-    "ability": 62.7,
-    "nature": 34.7,
-    "item": 36.3,
-    "pattern": 24,
+    "ability": 63.8,
+    "nature": 35.9,
+    "item": 35.7,
+    "pattern": 23.6,
     "patternLabel": "HB + d"
    }
   },
@@ -6026,10 +6026,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 71.8,
-    "nature": 51,
-    "item": 43.5,
-    "pattern": 27.6,
+    "ability": 72.5,
+    "nature": 51.9,
+    "item": 42.9,
+    "pattern": 27.2,
     "patternLabel": "CS + h"
    }
   },
@@ -6053,10 +6053,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 99.3,
-    "nature": 64.6,
-    "item": 31.8,
-    "pattern": 32.8,
+    "ability": 99.2,
+    "nature": 64.9,
+    "item": 31.5,
+    "pattern": 32.5,
     "patternLabel": "AS + h"
    }
   },
@@ -6080,37 +6080,10 @@
     "U-turn"
    ],
    "rates": {
-    "ability": 82.3,
-    "nature": 78.2,
-    "item": 67.6,
-    "pattern": 42.9,
-    "patternLabel": "HS + a"
-   }
-  },
-  "squawkabillyyellow": {
-   "code": "0931-02",
-   "ja": "イキリンコ (イエロー)",
-   "species": "Squawkabilly-Yellow",
-   "megaSpecies": null,
-   "ability": "Intimidate",
-   "nature": "Jolly",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 32,
-    "atk": 2,
-    "spe": 32
-   },
-   "moves": [
-    "Parting Shot",
-    "Brave Bird",
-    "Tailwind",
-    "U-turn"
-   ],
-   "rates": {
-    "ability": 73.8,
-    "nature": 67.7,
-    "item": 66.5,
-    "pattern": 34.5,
+    "ability": 82.4,
+    "nature": 78.1,
+    "item": 66,
+    "pattern": 42,
     "patternLabel": "HS + a"
    }
   },
@@ -6134,11 +6107,38 @@
     "Sludge Bomb"
    ],
    "rates": {
-    "ability": 55.7,
-    "nature": 42.5,
-    "item": 14.9,
-    "pattern": 22.4,
+    "ability": 56.7,
+    "nature": 43.4,
+    "item": 15.3,
+    "pattern": 22.8,
     "patternLabel": "HC + d"
+   }
+  },
+  "squawkabillyyellow": {
+   "code": "0931-02",
+   "ja": "イキリンコ (イエロー)",
+   "species": "Squawkabilly-Yellow",
+   "megaSpecies": null,
+   "ability": "Intimidate",
+   "nature": "Jolly",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 32,
+    "atk": 2,
+    "spe": 32
+   },
+   "moves": [
+    "Parting Shot",
+    "Brave Bird",
+    "Tailwind",
+    "U-turn"
+   ],
+   "rates": {
+    "ability": 73.1,
+    "nature": 67.3,
+    "item": 65.6,
+    "pattern": 34.2,
+    "patternLabel": "HS + a"
    }
   },
   "sandaconda": {
@@ -6161,10 +6161,10 @@
     "Body Press"
    ],
    "rates": {
-    "ability": 54.3,
-    "nature": 26,
-    "item": 25,
-    "pattern": 9.5,
+    "ability": 53.3,
+    "nature": 25.2,
+    "item": 25.2,
+    "pattern": 9.3,
     "patternLabel": "HD + b"
    }
   },
@@ -6188,10 +6188,10 @@
     "Leaf Blade"
    ],
    "rates": {
-    "ability": 54.9,
-    "nature": 37.2,
-    "item": 56.3,
-    "pattern": 20.9,
+    "ability": 54,
+    "nature": 38.1,
+    "item": 57.3,
+    "pattern": 21.7,
     "patternLabel": "AS + h"
    }
   },
@@ -6215,10 +6215,10 @@
     "Power Whip"
    ],
    "rates": {
-    "ability": 70.1,
-    "nature": 22.6,
-    "item": 24.7,
-    "pattern": 17.2,
+    "ability": 70.7,
+    "nature": 21.8,
+    "item": 23.6,
+    "pattern": 16.5,
     "patternLabel": "HD + b"
    }
   },
@@ -6242,10 +6242,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 69,
+    "ability": 68.2,
     "nature": 50.5,
-    "item": 34.9,
-    "pattern": 26.2,
+    "item": 35,
+    "pattern": 25.8,
     "patternLabel": "AS + h"
    }
   },
@@ -6269,10 +6269,10 @@
     "Play Rough"
    ],
    "rates": {
-    "ability": 71,
-    "nature": 55,
-    "item": 13.8,
-    "pattern": 14.8,
+    "ability": 70.5,
+    "nature": 56.1,
+    "item": 14,
+    "pattern": 14.1,
     "patternLabel": "AS + d"
    }
   },
@@ -6296,11 +6296,38 @@
     "Parting Shot"
    ],
    "rates": {
-    "ability": 69.2,
+    "ability": 70.3,
     "nature": 33.5,
-    "item": 31.1,
-    "pattern": 10,
+    "item": 30.7,
+    "pattern": 9.8,
     "patternLabel": "CS + h"
+   }
+  },
+  "arbok": {
+   "code": "0024-00",
+   "ja": "アーボック",
+   "species": "Arbok",
+   "megaSpecies": null,
+   "ability": "Intimidate",
+   "nature": "Adamant",
+   "item": "Leftovers",
+   "sp": {
+    "hp": 2,
+    "atk": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Gunk Shot",
+    "Coil",
+    "Protect",
+    "Glare"
+   ],
+   "rates": {
+    "ability": 96.9,
+    "nature": 36.1,
+    "item": 12.5,
+    "pattern": 10.4,
+    "patternLabel": "AS + h"
    }
   },
   "passimian": {
@@ -6324,36 +6351,36 @@
    ],
    "rates": {
     "ability": 71.8,
-    "nature": 45.8,
-    "item": 18.5,
-    "pattern": 24.7,
+    "nature": 45.3,
+    "item": 18,
+    "pattern": 25.1,
     "patternLabel": "AS + h"
    }
   },
-  "arbok": {
-   "code": "0024-00",
-   "ja": "アーボック",
-   "species": "Arbok",
+  "gogoat": {
+   "code": "0673-00",
+   "ja": "ゴーゴート",
+   "species": "Gogoat",
    "megaSpecies": null,
-   "ability": "Intimidate",
+   "ability": "Grass Pelt",
    "nature": "Adamant",
-   "item": "Leftovers",
+   "item": "Grassy Seed",
    "sp": {
     "hp": 2,
     "atk": 32,
     "spe": 32
    },
    "moves": [
-    "Gunk Shot",
-    "Coil",
+    "Horn Leech",
+    "Milk Drink",
     "Protect",
-    "Glare"
+    "Rock Slide"
    ],
    "rates": {
-    "ability": 97,
-    "nature": 36.1,
-    "item": 13.2,
-    "pattern": 10.7,
+    "ability": 64.7,
+    "nature": 40,
+    "item": 18.7,
+    "pattern": 18.2,
     "patternLabel": "AS + h"
    }
   },
@@ -6378,37 +6405,10 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 59.9,
-    "item": 35.2,
-    "pattern": 19.9,
+    "nature": 60.8,
+    "item": 34.7,
+    "pattern": 19.8,
     "patternLabel": "CS + h"
-   }
-  },
-  "gogoat": {
-   "code": "0673-00",
-   "ja": "ゴーゴート",
-   "species": "Gogoat",
-   "megaSpecies": null,
-   "ability": "Grass Pelt",
-   "nature": "Adamant",
-   "item": "Grassy Seed",
-   "sp": {
-    "hp": 2,
-    "atk": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Horn Leech",
-    "Milk Drink",
-    "Protect",
-    "Rock Slide"
-   ],
-   "rates": {
-    "ability": 66.6,
-    "nature": 38.9,
-    "item": 18.7,
-    "pattern": 15.8,
-    "patternLabel": "AS + h"
    }
   },
   "rotomfan": {
@@ -6432,10 +6432,37 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 42.1,
-    "item": 17.4,
-    "pattern": 14.9,
+    "nature": 42,
+    "item": 17.2,
+    "pattern": 14.5,
     "patternLabel": "CS + d"
+   }
+  },
+  "dedenne": {
+   "code": "0702-00",
+   "ja": "デデンネ",
+   "species": "Dedenne",
+   "megaSpecies": null,
+   "ability": "Cheek Pouch",
+   "nature": "Timid",
+   "item": "Sitrus Berry",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Dazzling Gleam",
+    "Protect",
+    "Electroweb",
+    "Thunderbolt"
+   ],
+   "rates": {
+    "ability": 52,
+    "nature": 58,
+    "item": 37.2,
+    "pattern": 32.1,
+    "patternLabel": "CS + h"
    }
   },
   "avalugg": {
@@ -6458,38 +6485,11 @@
     "Iron Defense"
    ],
    "rates": {
-    "ability": 62.6,
-    "nature": 30.7,
-    "item": 26.6,
-    "pattern": 29.4,
+    "ability": 63.7,
+    "nature": 29.1,
+    "item": 27,
+    "pattern": 27.9,
     "patternLabel": "AB + h"
-   }
-  },
-  "dedenne": {
-   "code": "0702-00",
-   "ja": "デデンネ",
-   "species": "Dedenne",
-   "megaSpecies": null,
-   "ability": "Cheek Pouch",
-   "nature": "Timid",
-   "item": "Sitrus Berry",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Dazzling Gleam",
-    "Electroweb",
-    "Protect",
-    "Thunderbolt"
-   ],
-   "rates": {
-    "ability": 52.7,
-    "nature": 58.1,
-    "item": 37.2,
-    "pattern": 32,
-    "patternLabel": "CS + h"
    }
   },
   "ariados": {
@@ -6512,10 +6512,10 @@
     "First Impression"
    ],
    "rates": {
-    "ability": 59.8,
+    "ability": 59.6,
     "nature": 26.8,
-    "item": 29.8,
-    "pattern": 22.4,
+    "item": 29.3,
+    "pattern": 22.1,
     "patternLabel": "HB + d"
    }
   },
@@ -6539,10 +6539,10 @@
     "Leech Seed"
    ],
    "rates": {
-    "ability": 86.2,
-    "nature": 40.1,
-    "item": 37.4,
-    "pattern": 14.6,
+    "ability": 87,
+    "nature": 38.9,
+    "item": 36.9,
+    "pattern": 14.9,
     "patternLabel": "HC + d"
    }
   },
@@ -6563,13 +6563,13 @@
     "Fake Out",
     "Feint",
     "Taunt",
-    "Endeavor"
+    "Protect"
    ],
    "rates": {
-    "ability": 85.4,
-    "nature": 35.1,
-    "item": 44.8,
-    "pattern": 25.6,
+    "ability": 85.6,
+    "nature": 35.2,
+    "item": 43.5,
+    "pattern": 25.9,
     "patternLabel": "AS + h"
    }
   },
@@ -6593,10 +6593,10 @@
     "Iron Tail"
    ],
    "rates": {
-    "ability": 94.1,
-    "nature": 54.4,
-    "item": 36.5,
-    "pattern": 34.1,
+    "ability": 93.8,
+    "nature": 53.1,
+    "item": 35.4,
+    "pattern": 34.6,
     "patternLabel": "AS + h"
    }
   },
@@ -6617,13 +6617,13 @@
     "Body Press",
     "Explosion",
     "Protect",
-    "Stealth Rock"
+    "Lunge"
    ],
    "rates": {
-    "ability": 90,
-    "nature": 23.2,
-    "item": 25.5,
-    "pattern": 10.2,
+    "ability": 88.7,
+    "nature": 23,
+    "item": 25.1,
+    "pattern": 10.6,
     "patternLabel": "AB + h"
    }
   },
@@ -6644,13 +6644,13 @@
     "Explosion",
     "Gunk Shot",
     "Toxic Spikes",
-    "Rock Blast"
+    "Drain Punch"
    ],
    "rates": {
-    "ability": 53.3,
-    "nature": 51.6,
-    "item": 20.8,
-    "pattern": 21,
+    "ability": 49.7,
+    "nature": 48.3,
+    "item": 18.8,
+    "pattern": 20.6,
     "patternLabel": "HA + b"
    }
   },
@@ -6674,10 +6674,10 @@
     "Stockpile"
    ],
    "rates": {
-    "ability": 53.4,
-    "nature": 20.4,
-    "item": 59.3,
-    "pattern": 21.3,
+    "ability": 54.7,
+    "nature": 19.6,
+    "item": 57.1,
+    "pattern": 20.4,
     "patternLabel": "BD + h"
    }
   },
@@ -6702,9 +6702,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 48.8,
-    "item": 44,
-    "pattern": 30.4,
+    "nature": 48.6,
+    "item": 42.6,
+    "pattern": 29.7,
     "patternLabel": "CS + h"
    }
   },
@@ -6725,41 +6725,14 @@
     "Barb Barrage",
     "Liquidation",
     "Poison Jab",
-    "Minimize"
+    "Protect"
    ],
    "rates": {
-    "ability": 49.1,
-    "nature": 50.5,
-    "item": 17.6,
-    "pattern": 22.2,
+    "ability": 50,
+    "nature": 50.4,
+    "item": 18.4,
+    "pattern": 21.9,
     "patternLabel": "AS + h"
-   }
-  },
-  "castform": {
-   "code": "0351-00",
-   "ja": "ポワルン",
-   "species": "Castform",
-   "megaSpecies": null,
-   "ability": "Forecast",
-   "nature": "Modest",
-   "item": "Choice Scarf",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Weather Ball",
-    "Thunder",
-    "Protect",
-    "Solar Beam"
-   ],
-   "rates": {
-    "ability": 100,
-    "nature": 56.7,
-    "item": 30,
-    "pattern": 28.2,
-    "patternLabel": "CS + h"
    }
   },
   "furfrou": {
@@ -6783,10 +6756,37 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 21,
-    "item": 40.1,
-    "pattern": 12,
+    "nature": 19.9,
+    "item": 39.6,
+    "pattern": 11,
     "patternLabel": "HD + b"
+   }
+  },
+  "castform": {
+   "code": "0351-00",
+   "ja": "ポワルン",
+   "species": "Castform",
+   "megaSpecies": null,
+   "ability": "Forecast",
+   "nature": "Modest",
+   "item": "Choice Scarf",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Weather Ball",
+    "Thunder",
+    "Protect",
+    "Solar Beam"
+   ],
+   "rates": {
+    "ability": 100,
+    "nature": 55.4,
+    "item": 28.8,
+    "pattern": 28,
+    "patternLabel": "CS + h"
    }
   },
   "gourgeistsmall": {
@@ -6809,10 +6809,10 @@
     "Will-O-Wisp"
    ],
    "rates": {
-    "ability": 67.3,
-    "nature": 35.5,
-    "item": 47.7,
-    "pattern": 15.7,
+    "ability": 67.1,
+    "nature": 35,
+    "item": 47.1,
+    "pattern": 16,
     "patternLabel": "AS + h"
    }
   },
@@ -6836,10 +6836,10 @@
     "Body Slam"
    ],
    "rates": {
-    "ability": 58.7,
-    "nature": 44.2,
-    "item": 55.1,
-    "pattern": 27.8,
+    "ability": 57.4,
+    "nature": 43.6,
+    "item": 54.1,
+    "pattern": 27.5,
     "patternLabel": "AS + h"
    }
   },
@@ -6858,71 +6858,16 @@
    },
    "moves": [
     "Trick Room",
-    "Trick-or-Treat",
     "Will-O-Wisp",
+    "Trick-or-Treat",
     "Poltergeist"
    ],
    "rates": {
-    "ability": 49.4,
-    "nature": 32.7,
+    "ability": 49.3,
+    "nature": 32.1,
     "item": 30.4,
-    "pattern": 23.2,
+    "pattern": 23,
     "patternLabel": "HA + b"
-   }
-  },
-  "simipour": {
-   "code": "0516-00",
-   "ja": "ヒヤッキー",
-   "species": "Simipour",
-   "megaSpecies": null,
-   "ability": "Torrent",
-   "nature": "Modest",
-   "item": "Mystic Water",
-   "sp": {
-    "hp": 2,
-    "spa": 32,
-    "spe": 32
-   },
-   "moves": [
-    "Ice Beam",
-    "Scald",
-    "Protect",
-    "Surf"
-   ],
-   "rates": {
-    "ability": 85.5,
-    "nature": 34,
-    "item": 19.8,
-    "pattern": 28.3,
-    "patternLabel": "CS + h"
-   }
-  },
-  "samurott": {
-   "code": "0503-00",
-   "ja": "ダイケンキ",
-   "species": "Samurott",
-   "megaSpecies": null,
-   "ability": "Torrent",
-   "nature": "Modest",
-   "item": "Life Orb",
-   "sp": {
-    "hp": 11,
-    "def": 13,
-    "spa": 32,
-    "spd": 10
-   },
-   "moves": [
-    "Ice Beam",
-    "Hydro Cannon",
-    "Hydro Pump",
-    "Grass Knot"
-   ],
-   "rates": {
-    "ability": 69.6,
-    "nature": 36.1,
-    "item": 31.1,
-    "pattern": 44.3,
-    "patternLabel": "C + hbd"
    }
   },
   "simisear": {
@@ -6945,11 +6890,66 @@
     "Flamethrower"
    ],
    "rates": {
-    "ability": 87.8,
-    "nature": 29.3,
-    "item": 35.4,
-    "pattern": 34.7,
+    "ability": 88.8,
+    "nature": 29.1,
+    "item": 37.5,
+    "pattern": 39.5,
     "patternLabel": "CS + h"
+   }
+  },
+  "simipour": {
+   "code": "0516-00",
+   "ja": "ヒヤッキー",
+   "species": "Simipour",
+   "megaSpecies": null,
+   "ability": "Torrent",
+   "nature": "Modest",
+   "item": "Mystic Water",
+   "sp": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "moves": [
+    "Ice Beam",
+    "Scald",
+    "Protect",
+    "Surf"
+   ],
+   "rates": {
+    "ability": 85.8,
+    "nature": 34.6,
+    "item": 21,
+    "pattern": 27.8,
+    "patternLabel": "CS + h"
+   }
+  },
+  "samurott": {
+   "code": "0503-00",
+   "ja": "ダイケンキ",
+   "species": "Samurott",
+   "megaSpecies": null,
+   "ability": "Torrent",
+   "nature": "Modest",
+   "item": "Life Orb",
+   "sp": {
+    "hp": 11,
+    "def": 13,
+    "spa": 32,
+    "spd": 10
+   },
+   "moves": [
+    "Ice Beam",
+    "Hydro Cannon",
+    "Grass Knot",
+    "Hydro Pump"
+   ],
+   "rates": {
+    "ability": 68.9,
+    "nature": 37.7,
+    "item": 29.7,
+    "pattern": 44.6,
+    "patternLabel": "C + hbd"
    }
   },
   "taurospaldeacombat": {
@@ -6972,10 +6972,10 @@
     "Protect"
    ],
    "rates": {
-    "ability": 44,
-    "nature": 58.8,
-    "item": 24.5,
-    "pattern": 27,
+    "ability": 45.7,
+    "nature": 57.8,
+    "item": 23.6,
+    "pattern": 25.9,
     "patternLabel": "AS + h"
    }
   },
@@ -6999,10 +6999,10 @@
     "Taunt"
    ],
    "rates": {
-    "ability": 95.5,
-    "nature": 33.8,
-    "item": 42,
-    "pattern": 21.4,
+    "ability": 95.3,
+    "nature": 34.7,
+    "item": 41.1,
+    "pattern": 21.3,
     "patternLabel": "AS + h"
    }
   },
@@ -7027,9 +7027,9 @@
    ],
    "rates": {
     "ability": 100,
-    "nature": 24.9,
-    "item": 30.5,
-    "pattern": 8.1,
+    "nature": 24.5,
+    "item": 29.9,
+    "pattern": 7.9,
     "patternLabel": "HA + d"
    }
   },
@@ -7053,10 +7053,10 @@
     "Trick Room"
    ],
    "rates": {
-    "ability": 74.6,
-    "nature": 34.1,
-    "item": 33,
-    "pattern": 11.1,
+    "ability": 74.5,
+    "nature": 33.1,
+    "item": 32.1,
+    "pattern": 10.3,
     "patternLabel": "HS + a"
    }
   },
@@ -7066,7 +7066,7 @@
    "species": "Watchog",
    "megaSpecies": null,
    "ability": "Analytic",
-   "nature": "Naive",
+   "nature": "Brave",
    "item": "Choice Scarf",
    "sp": {
     "hp": 32,
@@ -7077,14 +7077,14 @@
    "moves": [
     "Giga Impact",
     "Super Fang",
-    "After You",
+    "Low Kick",
     "Ice Punch"
    ],
    "rates": {
-    "ability": 50.2,
-    "nature": 26.4,
-    "item": 29.2,
-    "pattern": 13.7,
+    "ability": 45.4,
+    "nature": 23,
+    "item": 24.8,
+    "pattern": 12.1,
     "patternLabel": "HA + bd"
    }
   }
