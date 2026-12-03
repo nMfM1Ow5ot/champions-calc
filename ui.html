@@ -3082,15 +3082,13 @@ window.addEventListener('storage', e => {
 function speedListHTML() {
   const entries = [];
   for (const side of ['mine', 'opps']) {
-    const tw = side === 'mine' ? !!state.side.mine.tailwind : !!state.side.opp.tailwind;
     (state[side] || []).forEach(spec => {
       if (!spec || !spec.species) return;
-      // 表の実数値と同じ補正 (こだわりスカーフ・くろいてっきゅう・まひ等) を dispStat で適用し、そこへおいかぜを掛ける
+      // 表の実数値と同じ補正 (おいかぜ・スカーフ・くろいてっきゅう・まひ等) を dispStat でそのまま適用する
       let v, cn = '';
       try {
         const raw = calcStats(spec);
         [v, cn] = dispStat(spec, 'spe', raw, side === 'mine' ? 'mine' : 'opp');
-        if (tw) v = v * 2;
       } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} return; }
       const eff = effSpecies(spec);
       const fnt = (spec.curHPPercent ?? 100) <= 0;
@@ -4811,7 +4809,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.25';
+const APP_VERSION = 'beta v0.3.26';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
