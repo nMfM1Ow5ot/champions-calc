@@ -109,7 +109,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .topbar .layoutsw button.on{background:rgba(33,150,243,.85); color:#fff; font-weight:700}
 :root[data-theme="light"] .topbar .layoutsw{border-color:rgba(0,0,0,.18)}
 /* 非表示にした要素 (hidden 属性)。表示に戻すには該当要素の hidden 属性を外す */
-.topbar [hidden]{display:none !important}
+.topbar [hidden], .tgl[hidden]{display:none !important}
 .focuswrap{display:inline-flex; align-items:center; gap:.45rem; align-self:center; margin:0 .8rem}
 .focuslab{font-size:.85rem; color:var(--label); white-space:nowrap}
 .focussw{display:flex; flex:none; border:1px solid rgba(255,255,255,.18); border-radius:999px; overflow:hidden}
@@ -1895,7 +1895,7 @@ function playerBar(side) {
   return `<div class="playerbar">
     <div class="playerinfo">
       <div class="username">${isOpp ? '相手' : '自分'}</div>
-      <div class="playeractions"><button class="tgl on" data-noop="1">AUTO</button></div>
+      <div class="playeractions"><button class="tgl on" data-noop="1" hidden>AUTO</button></div>
     </div>
     <div class="rack">${presetRental[side] ? `<button class="rentalbtn" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><span class="focussw" role="group" aria-label="フォーカス切り替え"><button type="button" data-focuspick="${side}:auto"${focusModeFor(side) === 'auto' ? ' class="on"' : ''}>自動</button><button type="button" data-focuspick="${side}:manual"${focusModeFor(side) === 'manual' ? ' class="on"' : ''}>手動</button></span></span>`}${rack}</div>
   </div>`;
@@ -2255,7 +2255,7 @@ function presetBox(side) {
   const impAll = ui.importingAll[side];
   return `<div class="presetbox">
     <div class="presethead">
-      <div class="part"><span class="ddlabel" style="margin:0">SET</span><button class="tgl on" data-noop="1">AUTO</button></div>
+      <div class="part"><span class="ddlabel" style="margin:0">SET</span><button class="tgl on" data-noop="1" hidden>AUTO</button></div>
       <div class="part">
         <button class="tgl" data-act="${side}:import">読み込み</button>
         <button class="tgl" data-act="${side}:importall">すべて読み込み</button>
