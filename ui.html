@@ -159,8 +159,22 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .terarow .sdd.teraoff{visibility:hidden; pointer-events:none; flex:0 1 10.5rem; min-width:0}
 .terarow .tgl[data-tera]{width:6rem; flex:none; text-align:center}
 .secondline{display:flex; align-items:center; gap:.8rem; margin-top:.5rem}
-.hpbar{width:10rem; height:.4rem; border-radius:1.5rem; background:rgba(255,255,255,.15); overflow:hidden; flex:none}
+.hpbar{width:10rem; height:.4rem; border-radius:1.5rem; background:rgba(255,255,255,.15); flex:none; position:relative}
 .hpbar i{display:block; height:100%; background:var(--blue); border-radius:1.5rem}
+/* HPバーのメモリ (10%刻み)。現在の刻みのメモリが浮き上がる */
+.hptick{position:absolute; top:50%; width:2px; height:.9rem; margin:-.45rem 0 0 -1px; background:rgba(255,255,255,.4); border-radius:1px; pointer-events:none; transition:transform .18s cubic-bezier(.2,.9,.3,1.5), background .18s}
+.hptick.lift{transform:translateY(-.3rem); background:#fff}
+/* HPバー上の透明なスライダー (つまみだけ見せる)。10%刻みにスナップする */
+.hpslide{position:absolute; left:-.5rem; top:-.7rem; width:calc(100% + 1rem); height:1.8rem; margin:0; background:transparent; -webkit-appearance:none; appearance:none; cursor:pointer}
+.hpslide::-webkit-slider-runnable-track{height:100%; background:transparent}
+.hpslide::-webkit-slider-thumb{-webkit-appearance:none; box-sizing:border-box; width:.9rem; height:.9rem; margin-top:.45rem; border-radius:50%; background:#fff; border:2px solid var(--blue)}
+.hpslide::-moz-range-track{height:100%; background:transparent; border:none}
+.hpslide::-moz-range-thumb{box-sizing:border-box; width:.9rem; height:.9rem; border-radius:50%; background:#fff; border:2px solid var(--blue)}
+.hpslide:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(33,150,243,.35)}
+.hpslide:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px rgba(33,150,243,.35)}
+:root[data-theme="light"] .hptick{background:rgba(0,0,0,.3)}
+:root[data-theme="light"] .hptick.lift{background:rgba(0,0,0,.7)}
+@media (prefers-reduced-motion: reduce){ .hptick{transition:none} }
 .statusbtn{display:flex; align-items:center; gap:.6rem; background:none; border:none; cursor:pointer; padding:0; font:inherit}
 .hpct{font-size:1rem; color:var(--ink)}
 .hpct input{width:3.4rem; background:none; border:none; outline:none; color:var(--ink); font:inherit; font-size:1rem; text-align:right; padding:0}
@@ -2322,13 +2336,20 @@ function pokeInfo(side) {
       <div class="firstline">${nameHTML}<span class="level">L50</span><span class="typesfield">${typeChips(spec)}</span><button class="tgl" data-poketetsu="${side}" title="ポケモン徹底攻略 (ポケ徹) でこのポケモンのページを開く">ポケ徹</button>${pokedbURL(spec) ? `<button class="tgl" data-pokedb="${side}" title="pokedb でこのポケモンのページを開く">pokedb</button>` : ''}</div>
       <div class="terarow"><button class="tgl${spec.dynamax ? ' on' : ''}" data-dynamax="${side}">ダイマックス</button><button class="tgl${spec.terastallized ? ' on' : ''}" data-tera="${side}">テラスタル</button>${teraDDHtml}<button class="tgl${spec.hand ? ' on' : ''}" data-hand="${side}" title="てだすけ (このポケモンの技の威力が1.5倍)">てだすけ</button>${statusDDHTML(side, spec)}</div>
       <div class="secondline">
-        <div class="hpbar"><i style="width:${hp}%"></i></div>
+        ${hpBarHTML(side, hp)}
         <span class="hpct"><input data-hpnum="${side}" type="number" min="0" max="100" value="${hp}">%</span>
         <button class="statusbtn" data-statusbtn="${side}">${statusBadgeHTML(spec)}</button>
       </div>
     </div>
     ${presetBox(side)}
   </div>`;
+}
+// HPバー: 10%刻みのスライダー + メモリ。現在の刻み (最寄りの10%) のメモリが浮き上がる
+function hpBarHTML(side, hp) {
+  const snap = Math.round(hp / 10) * 10;
+  const ticks = Array.from({ length: 11 }, (_, i) => `<span class="hptick${i * 10 === snap ? ' lift' : ''}" style="left:${i * 10}%"></span>`).join('');
+  const who = side === 'mine' ? '自分' : '相手';
+  return `<div class="hpbar"><i style="width:${hp}%"></i>${ticks}<input type="range" class="hpslide" data-hpslide="${side}" min="0" max="100" step="10" value="${snap}" aria-label="${who}のHP"></div>`;
 }
 function metaRow(side) {
   const spec = DS(side);
@@ -2893,6 +2914,18 @@ function layoutPresetPop() {
 // Store only committed text; search rendering never replaces the search input.
 document.addEventListener('input', e => {
   const t = e.target;
+  // HPスライダー: ドラッグ中は表示だけ更新し、離した時 (change) に計算を走らせる
+  if (t.matches && t.matches('[data-hpslide]')) {
+    const v = +t.value;
+    const bar = t.closest('.hpbar');
+    if (bar) {
+      bar.querySelector('i').style.width = v + '%';
+      bar.querySelectorAll('.hptick').forEach((tk, i) => tk.classList.toggle('lift', i * 10 === v));
+    }
+    const num = document.querySelector(`[data-hpnum="${t.dataset.hpslide}"]`);
+    if (num) num.value = v;
+    return;
+  }
   if (!presetTextAttr(t)) return;
   const session = presetImeSessions.get(t.closest('.presetwrap'));
   if (e.isComposing) return;
@@ -3330,6 +3363,16 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('[data-hpslide]')) {
+    const side = t.dataset.hpslide;
+    const spec = DS(side);
+    if (spec) {
+      spec.curHPPercent = Math.max(0, Math.min(100, +t.value));
+      if (spec.curHPPercent > 0) faintLock[side].delete(spec.species);
+    }
+    calcAll();
+    return;
+  }
   if (t.matches('[data-mspec]')) {
     const [sd, mi] = t.dataset.mspec.split(':');
     const spec = DS(sd);
