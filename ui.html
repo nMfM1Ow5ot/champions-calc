@@ -283,7 +283,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .sdd.bare .sdd-input{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare{flex:none}
 /* ---------- tables (PokeMoves + PokeStats) ---------- */
-.tables{display:flex; gap:1.2rem; margin-top:1.6rem; align-items:flex-start}
+.tables{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:1.2rem; margin-top:1.6rem; align-items:start}
+@media (max-width:1560px){ .tables{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)} }
 .sidecol{flex:1; min-width:0; display:flex; flex-direction:column; gap:.9rem}
 .sidefield-h{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); padding:0 1.2rem; margin-bottom:.3rem}
 .sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
@@ -388,7 +389,7 @@ html[data-layout="sp"] .combo{max-width:none}
 .jsonbox summary{font-family:'Work Sans',sans-serif; font-size:1rem; color:var(--dim); cursor:pointer}
 .jsonbox textarea{width:100%; min-height:6rem; background:rgba(255,255,255,.05); color:var(--ink); border:none; border-radius:.5rem; box-shadow:var(--dd-shadow); font:inherit; font-size:.9rem; padding:.6rem; margin-top:.6rem}
 .note{font-size:.85rem; color:var(--faint); line-height:1.6; margin-top:1rem}
-@media (max-width:640px){ .tables{flex-direction:column; align-items:stretch} .metarow{flex-direction:column} .presetbox{min-width:0; width:auto} .presethead{flex-wrap:wrap} }
+@media (max-width:640px){ .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch} .metarow{flex-direction:column} .presetbox{min-width:0; width:auto} .presethead{flex-wrap:wrap} }
 @media (max-width:1200px){ .firstline{flex-wrap:wrap; row-gap:.4rem} }
 
 /* ---------- 端末別レイアウト (data-layout は head のスクリプトが ?layout= か画面幅で決める) ---------- */
@@ -420,7 +421,7 @@ html[data-layout="sp"] .picon img{width:3.6rem; height:3.6rem}
 html[data-layout="sp"] .pokeinfo{gap:.8rem}
 html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:wrap}
 html[data-layout="sp"] .hpbar{width:7rem}
-html[data-layout="sp"] .tables{flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
+html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
 html[data-layout="sp"] .movesbox{padding:.7rem .7rem .9rem}
 html[data-layout="sp"] .movesgrid{grid-template-columns:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.95fr); column-gap:.6rem}
 html[data-layout="sp"] .statswrap{padding:0 .2rem}
@@ -2636,6 +2637,8 @@ function movesBox(side, res) {
   }).join('');
   return `<div class="movesbox"><div class="movesgrid">${head}${rows}</div></div>`;
 }
+// 型推定 (estimator) と連携した能力値の表示。一時的に無効化している (true で再有効)
+const ESTIMATE_DISPLAY = false;
 function statsGrid(side, statArr) {
   const spec = DS(side);
   const heads = STATJ.map(([k, en]) => {
@@ -2646,7 +2649,7 @@ function statsGrid(side, statArr) {
   const over = total > 66;
   const delta = total < 66 ? `<span class="delta">${66 - total}↓</span>` : over ? `<span class="delta over">${total - 66}↑</span>` : '';
   const evRow = STATJ.map(([k]) => {
-    const est = side === 'opps' ? spec.estSp?.[k] : null;
+    const est = side === 'opps' && ESTIMATE_DISPLAY ? spec.estSp?.[k] : null;
     if (est) {
       const txt = est[0] === est[1] ? String(est[0]) : `${est[0]}-${est[1]}`;
       return `<div class="evwrap"><input data-evest="${side}:${k}" class="estval estin" type="text" inputmode="numeric" style="${rangeFont(txt, 1, 3.6)}" title="推定 ${txt}（数値を入力して上書きできます）${spec.estMapProb != null ? `・最有力候補の確率 ${Math.round(spec.estMapProb * 100)}%` : ''}${movePredTitle(spec)}" value="${txt}"></div>`;
@@ -2655,7 +2658,7 @@ function statsGrid(side, statArr) {
   }).join('');
   const finals = STATJ.map(([k]) => {
     if (!statArr) return '<div class="finalstat">—</div>';
-    const est = side === 'opps' ? spec.estStat?.[k] : null;
+    const est = side === 'opps' && ESTIMATE_DISPLAY ? spec.estStat?.[k] : null;
     if (est) {
       // 推定値も通常表示と同じ補正 (ランク・道具・特性・天候など) を通す。
       // 推定の最大値を素の値として dispStat に渡し、補正後の実数値を表示する
@@ -4747,7 +4750,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.14';
+const APP_VERSION = 'beta v0.3.15';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
