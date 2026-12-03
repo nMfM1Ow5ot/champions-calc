@@ -197,8 +197,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 
 /* ---------- meta row (Ability / Nature / Item) ---------- */
 .metarow{display:flex; gap:1.2rem; margin:.3rem 1.2rem 0}
-.metastack{flex:1 1 16rem; min-width:14rem; max-width:24rem; align-self:center; display:flex; flex-direction:column; gap:.4rem}
-.metastack .dd, .metastack .sdd{width:100%}
+.metastack{flex:1 1 32rem; min-width:20rem; max-width:48rem; align-self:center; display:flex; flex-direction:column; gap:.4rem}
+.metaitem{display:flex; align-items:center; gap:.6rem; min-width:0}
+.metaitem .sdd, .metaitem .dd{flex:1; min-width:0; width:100%}
+.metalab{flex:none; width:3.4rem; font-size:.85rem; color:var(--label); white-space:nowrap}
 .metarow .col{flex:1; min-width:0}
 .oppinfo{font-size:.9rem; color:var(--dim); margin:.6rem 1.2rem 0; line-height:1.5; min-height:calc(.9rem * 1.5 * 2)}
 #capStatusText{font-size:1.15rem; color:var(--muted)}
@@ -2448,7 +2450,8 @@ function metaRow(side) {
     onPick: v => { spec.item = v || ''; spec.itemLost = false; if (side === 'opps') markCorrected(spec, '持ち物'); calcAll(); },
   });
   // 特性・性格・持ち物: 名前欄と SET 欄の間に縦に並べる (文言なし)
-  return `<div class="metastack">${ddHTML(`ability:${side}`)}${ddHTML(`nature:${side}`)}${ddHTML(`item:${side}`)}</div>`;
+  const item = (lab, key) => `<div class="metaitem"><span class="metalab">${lab}</span>${ddHTML(key)}</div>`;
+  return `<div class="metastack">${item('特性', `ability:${side}`)}${item('性格', `nature:${side}`)}${item('持ち物', `item:${side}`)}</div>`;
 }
 // 推定の周辺分布の首位 (MAP と食い違う場合のみ) の併記
 function marginalNoteHTML(spec) {
@@ -4836,7 +4839,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.31';
+const APP_VERSION = 'beta v0.3.32';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
