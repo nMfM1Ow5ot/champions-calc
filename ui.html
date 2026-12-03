@@ -361,9 +361,12 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .combo-sigma{color:var(--blue); font-weight:700}
 .combo-wrap{position:relative; display:inline-flex; align-items:center; gap:.4rem; flex-wrap:wrap}
 .combo-btn{font-size:.9rem; padding:.2rem .6rem; white-space:nowrap}
-.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; background:rgba(0,0,0,.975); border:1px solid var(--line, #3f3f46); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
+.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; max-height:60vh; overflow-y:auto; background:rgba(0,0,0,.975); border:1px solid var(--line, #3f3f46); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
 .combo-list.l{left:0} .combo-list.r{right:0}
-.combo-row{white-space:nowrap; padding:.25rem .15rem; border-bottom:1px solid rgba(255,255,255,.06)}
+.combo-row{display:flex; align-items:center; gap:.45rem; white-space:nowrap; padding:.3rem .15rem; border-bottom:1px solid rgba(255,255,255,.06); cursor:pointer}
+.combo-row input{width:16px; height:16px; margin:0; flex:none; accent-color:var(--blue)}
+.combo-row.off .combo-name{opacity:.6}
+.combo-na{color:#71717a}
 .combo-row:last-child{border-bottom:0}
 .combo-note,.combo-empty{font-size:.8rem; color:#9a9a9a; padding:.25rem .15rem}
 .mvchk{width:16px; height:16px; margin:0 .2rem; flex:none; accent-color:var(--blue); cursor:pointer}
@@ -2718,47 +2721,68 @@ function wallsOf(s) {
   const w = state.side[s] || {};
   return { isLightScreen: !!w.light, isReflect: !!w.reflect, isAuroraVeil: !!w.veil, isFriendGuard: !!w.guard, isSR: !!w.rock, spikes: w.spikes || 0, toxicSpikes: w.toxicSpikes || 0 };
 }
-function comboAttack(side) {
+function comboAttack(side, withRows) {
   const oppSide = side === 'mine' ? 'opps' : 'mine';
   const target = DS(oppSide);
   const picks = [];
+  let total = 0;
   state[side].forEach((spec, t) => (spec.moves || []).forEach((mv, mi) => {
-    if (mv && moveChecks[`${side}:${t}:${mi}`]) picks.push({ spec, mv, mi });
+    if (!mv) return;
+    total++;
+    if (moveChecks[`${side}:${t}:${mi}`]) picks.push({ spec, mv, mi });
   }));
-  const out = { n: picks.length, used: 0, zSkipped: 0 };
-  if (!picks.length) return out;
+  const out = { n: picks.length, total, used: 0, zSkipped: 0 };
+  if (!total) return out;
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return { ...out, error: true };
   const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
   const tgtSpec = withCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
+  const calc = (spec, mv, mi) => damageDistribution(spec, tgtSpec, mv, {
+    weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
+    atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
+    // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
+    gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
+    moveSpec: buildMoveSpecs(spec)[mv], crit: !!ui.crit[side],
+  });
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
-  const rows = [];
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
     if ((spec.curHPPercent ?? 100) <= 0) continue;
-    const d = damageDistribution(spec, tgtSpec, mv, {
-      weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
-      atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
-      // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
-      gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
-      moveSpec: buildMoveSpecs(spec)[mv], crit: !!ui.crit[side],
-    });
+    const d = calc(spec, mv, mi);
     if (!d || d.error || d.immune || d.status || !d.dist) continue;
     out.used++;
     mn += d.min; mx += d.max;
-    // 技ごとの内訳 (単独で打った場合のダメージと KO)
-    const pm = new Map(d.dist.values.map((v, i) => [v, d.dist.counts[i] / d.dist.total]));
-    rows.push({ name: `${ja('species', effSpecies(spec))}の${NAMES.moves[idOf(mv)] || mv}`, minPct: d.min / defMax * 100, maxPct: d.max / defMax * 100, kt: koTurns(pm, curHP) });
     const next = new Map();
     for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
     m = next;
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
+  // 一覧用: 登録済みの全技 (チェック有無に関係なく) を 1 ターン単独のダメージ/KO つきで返す
+  let rows = null;
+  if (withRows) {
+    rows = [];
+    state[side].forEach((spec, t) => (spec.moves || []).forEach((mv, mi) => {
+      if (!mv) return;
+      const row = {
+        key: `${side}:${t}:${mi}`, checked: !!moveChecks[`${side}:${t}:${mi}`],
+        name: `${ja('species', effSpecies(spec))}の${NAMES.moves[idOf(mv)] || mv}`,
+        zs: !!(spec.moveZ && spec.moveZ[mi]), dead: (spec.curHPPercent ?? 100) <= 0,
+        minPct: null, maxPct: null, kt: null,
+      };
+      if (!row.zs && !row.dead) {
+        const d = calc(spec, mv, mi);
+        if (d && !d.error && !d.immune && !d.status && d.dist) {
+          const pm = new Map(d.dist.values.map((v, i) => [v, d.dist.counts[i] / d.dist.total]));
+          row.minPct = d.min / defMax * 100; row.maxPct = d.max / defMax * 100; row.kt = koTurns(pm, curHP);
+        }
+      }
+      rows.push(row);
+    }));
+  }
   return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, dist: m, curHP, rows };
 }
-// 1ターン分の合計分布 m を毎ターン繰り返した時、残りHP以上になる最初のターン数と確率 (9HKO まで)
 function koTurns(m, hp) {
   let cur = new Map([[0, 1]]);
   for (let n = 1; n <= 9; n++) {
@@ -2784,15 +2808,22 @@ function koHTML(kt) {
   return `<span class="combo-ko"${c ? ` style="color:${c}"` : ''}>${txt}</span>`;
 }
 function comboBoxHTML(side) {
-  const r = comboAttack(side);
-  if (!r.n) return '';
-  const btn = `<button class="tgl combo-btn" data-combolist="${side}">選択技 (${r.n}) ▾</button>`;
+  const open = comboOpen[side];
+  const r = comboAttack(side, open);
+  if (!r.total) return '';
+  const btn = `<button class="tgl combo-btn${r.n ? ' on' : ''}" data-combolist="${side}">選択技 (${r.n}) ▾</button>`;
   let list = '';
-  if (comboOpen[side]) {
-    const body = r.rows.length
-      ? r.rows.map(row => `<div class="combo-row">${esc(row.name)}: ${fmtPct(row.minPct)} – ${fmtPct(row.maxPct)}% ${koHTML(row.kt)}</div>`).join('')
-      : '<div class="combo-empty">計算できる技がありません</div>';
-    const note = r.zSkipped ? `<div class="combo-note">Z技 ${r.zSkipped} 件は除外</div>` : '';
+  if (open) {
+    const body = r.rows && r.rows.length
+      ? r.rows.map(row => {
+          const dmg = row.zs ? '<span class="combo-na">Z技（合計対象外）</span>'
+            : row.dead ? '<span class="combo-na">ひんし</span>'
+            : row.minPct == null ? '<span class="combo-na">ダメージなし</span>'
+            : `<span class="combo-dmg">${fmtPct(row.minPct)} – ${fmtPct(row.maxPct)}%</span> ${koHTML(row.kt)}`;
+          return `<label class="combo-row${row.checked ? '' : ' off'}"><input type="checkbox" data-combochk="${esc(row.key)}"${row.checked ? ' checked' : ''}><span class="combo-name">${esc(row.name)}:</span> ${dmg}</label>`;
+        }).join('')
+      : '<div class="combo-empty">技が登録されていません</div>';
+    const note = r.zSkipped ? `<div class="combo-note">Z技 ${r.zSkipped} 件は合計から除外</div>` : '';
     list = `<div class="combo-list ${side === 'mine' ? 'l' : 'r'}">${body}${note}</div>`;
   }
   let sum = '';
@@ -3498,6 +3529,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('[data-combochk]')) { moveChecks[t.dataset.combochk] = t.checked; renderAll(); return; }
   if (t.matches('[data-mvchk]')) {
     moveChecks[t.dataset.mvchk] = t.checked;
     renderAll();
@@ -4703,7 +4735,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.9';
+const APP_VERSION = 'beta v0.3.10';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
