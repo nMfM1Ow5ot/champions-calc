@@ -2524,7 +2524,10 @@ function movesBox(side, res) {
     const zi = zInfoFor(spec, spec.moves[mi]);
     const zon = !!(spec.moveZ && spec.moveZ[mi]);
     const zja = zi && zi.name ? (NAMES.moves[idOf(zi.name)] || zi.name) : '';
-    const zBtn = zi ? `<span class="zwrap"><button class="tgl${zon ? ' on' : ''}" data-zmove="${side}:${mi}" title="${esc(zi.name ? 'Zワザ: ' + zja + ' (' + zi.name + ')' : 'Zワザ')}">Z</button>${zon && zi.fx ? `<span class="zfx">${esc(zi.fx)}</span>` : ''}</span>` : '';
+    // 合計用チェック: Z ボタン (zwrap) の直後に並べる。Z の無い技でも同じ位置 (右隣) に出す
+    const chkKey = `${side}:${state.sel[side]}:${mi}`;
+    const chk = `<input type="checkbox" class="mvchk" data-mvchk="${chkKey}" title="この技を合計ダメージに含める" aria-label="合計に含める"${moveChecks[chkKey] ? ' checked' : ''}${spec.moves[mi] ? '' : ' disabled'}>`;
+    const zBtn = zi ? `<span class="zwrap"><button class="tgl${zon ? ' on' : ''}" data-zmove="${side}:${mi}" title="${esc(zi.name ? 'Zワザ: ' + zja + ' (' + zi.name + ')' : 'Zワザ')}">Z</button>${chk}${zon && zi.fx ? `<span class="zfx">${esc(zi.fx)}</span>` : ''}</span>` : '';
     regDD(`move:${side}:${mi}`, {
       options: moveOptionsFor(spec), value: spec.moves[mi] || '', clearable: true, placeholder: '（技なし）',
       extra: (() => {
@@ -2611,7 +2614,7 @@ function movesBox(side, res) {
     else if (r && cr && !r.status && !r.immune && !r.error && (cr.lo < r.minPct - 0.05 || cr.hi > r.maxPct + 0.05)) {
       sub = `<span class="candsub" title="相手の型候補（事後確率 ${Math.round((lastCalc.candRanges.acc || 0) * 100)}% 分）を通じたダメージ範囲">候補 ${fmtPct(cr.lo)}–${fmtPct(cr.hi)}%</span>`;
     }
-    return `<div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn}<input type="checkbox" class="mvchk" data-mvchk="${side}:${state.sel[side]}:${mi}" title="この技を合計ダメージに含める" aria-label="合計に含める" ${moveChecks[`${side}:${state.sel[side]}:${mi}`] ? 'checked' : ''}${spec.moves[mi] ? '' : ' disabled'}></div>
+    return `<div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn || `<span class="zwrap">${chk}</span>`}</div>
       <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}</button>
       <span class="ko"${koStyle}>${ko}</span>`;
   }).join('');
@@ -4667,7 +4670,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.2';
+const APP_VERSION = 'beta v0.3.3';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
