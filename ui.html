@@ -356,14 +356,8 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .fieldcalc .fcombo{min-width:0}
 .fieldcalc .fcombo-l{justify-self:start}
 .fieldcalc .fcombo-r{justify-self:end}
-.combo{width:100%; max-width:22rem; box-sizing:border-box; padding:.45rem .7rem; border-radius:.6rem; background:rgba(255,255,255,.05); box-shadow:var(--dd-shadow)}
-.combo-h{font-size:.8rem; color:var(--label); letter-spacing:.03em}
-.combo-t{margin-left:.4rem; color:var(--ink)}
-.combo-v{display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .8rem; margin-top:.2rem; font-size:1rem; color:var(--ink)}
-.combo-k{font-size:.8rem; color:var(--label)}
-.combo-k b{font-size:1.05rem; color:var(--ink)}
-.combo-empty{font-size:.8rem; color:var(--label); margin-top:.2rem}
-.combo-note{font-size:.72rem; color:var(--label); margin-top:.2rem}
+.combo{font-size:1rem; color:var(--ink); white-space:nowrap}
+.combo-k{margin-left:.4rem; color:var(--label)}
 .mvchk{width:16px; height:16px; margin:0 .2rem; flex:none; accent-color:var(--blue); cursor:pointer}
 @media (max-width:640px){ .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)} .fieldcalc .fcombo-l, .fieldcalc .fcombo-r{justify-self:stretch} .combo{max-width:none} }
 html[data-layout="sp"] .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)}
@@ -2746,19 +2740,12 @@ function comboAttack(side) {
   for (const [k, p] of m) if (k >= curHP) koP += p;
   return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP };
 }
+// 合計の一文: 「min – max%  KO」。チェックが無い・計算できない時は何も出さない
 function comboBoxHTML(side) {
-  const oppSide = side === 'mine' ? 'opps' : 'mine';
-  const tgt = DS(oppSide);
-  const head = `<div class="combo-h">${side === 'mine' ? '自分の攻撃' : '相手の攻撃'}${tgt ? `<span class="combo-t">→ ${esc(ja('species', effSpecies(tgt)))}</span>` : ''}</div>`;
   const r = comboAttack(side);
-  if (!r.n) return `<div class="combo">${head}<div class="combo-empty">技にチェックを入れると合計を表示</div></div>`;
-  if (r.error) return `<div class="combo">${head}<div class="combo-empty">表示できません</div></div>`;
-  if (!r.used) return `<div class="combo">${head}<div class="combo-empty">計算できる技がありません</div></div>`;
-  const koTxt = r.koP >= 0.9999 ? '確定' : `${fmtPct(r.koP * 100)}%`;
-  const note = r.zSkipped ? `<div class="combo-note">Z技 ${r.zSkipped} 件は合計に含めていません</div>` : '';
-  return `<div class="combo">${head}
-    <div class="combo-v"><span>${fmtPct(r.minPct)}–${fmtPct(r.maxPct)}%</span><span class="combo-k">KO率 <b>${koTxt}</b></span></div>
-    <div class="combo-note">${r.used}技の合計 (1ターン)</div>${note}</div>`;
+  if (!r.used || r.error) return '';
+  const koTxt = r.koP >= 0.9999 ? '確定KO' : `${fmtPct(r.koP * 100)}% KO`;
+  return `<div class="combo"><span>${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%</span> <span class="combo-k">${koTxt}</span></div>`;
 }
 function renderField() {
   regDD('weather', {
@@ -4658,7 +4645,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3';
+const APP_VERSION = 'beta v0.3.1';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
