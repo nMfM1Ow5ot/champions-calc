@@ -359,6 +359,13 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .combo{font-size:1.05rem; color:var(--ink); white-space:nowrap}
 .combo-ko{margin-left:.4rem}
 .combo-sigma{color:var(--blue); font-weight:700}
+.combo-wrap{position:relative; display:inline-flex; align-items:center; gap:.4rem; flex-wrap:wrap}
+.combo-btn{font-size:.9rem; padding:.2rem .6rem; white-space:nowrap}
+.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; background:rgba(0,0,0,.975); border:1px solid var(--line, #3f3f46); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
+.combo-list.l{left:0} .combo-list.r{right:0}
+.combo-row{white-space:nowrap; padding:.25rem .15rem; border-bottom:1px solid rgba(255,255,255,.06)}
+.combo-row:last-child{border-bottom:0}
+.combo-note,.combo-empty{font-size:.8rem; color:#9a9a9a; padding:.25rem .15rem}
 .mvchk{width:16px; height:16px; margin:0 .2rem; flex:none; accent-color:var(--blue); cursor:pointer}
 @media (max-width:640px){ .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)} .fieldcalc .fcombo-l, .fieldcalc .fcombo-r{justify-self:stretch} .combo{max-width:none} }
 html[data-layout="sp"] .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)}
@@ -2726,6 +2733,7 @@ function comboAttack(side) {
   const tgtSpec = withCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
+  const rows = [];
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
     if ((spec.curHPPercent ?? 100) <= 0) continue;
@@ -2739,13 +2747,16 @@ function comboAttack(side) {
     if (!d || d.error || d.immune || d.status || !d.dist) continue;
     out.used++;
     mn += d.min; mx += d.max;
+    // 技ごとの内訳 (単独で打った場合のダメージと KO)
+    const pm = new Map(d.dist.values.map((v, i) => [v, d.dist.counts[i] / d.dist.total]));
+    rows.push({ name: `${ja('species', effSpecies(spec))}の${NAMES.moves[idOf(mv)] || mv}`, minPct: d.min / defMax * 100, maxPct: d.max / defMax * 100, kt: koTurns(pm, curHP) });
     const next = new Map();
     for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
     m = next;
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
-  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, dist: m, curHP };
+  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, dist: m, curHP, rows };
 }
 // 1ターン分の合計分布 m を毎ターン繰り返した時、残りHP以上になる最初のターン数と確率 (9HKO まで)
 function koTurns(m, hp) {
@@ -2762,19 +2773,34 @@ function koTurns(m, hp) {
 }
 // 合計の一文: ダメージ欄と同じ書式 (「min – max%」+ 「nHKO」/「x% nHKO」、色も同じ規則)。
 // チェックが無い・計算できない時は何も出さない
+// 開いている選択技一覧 (側ごと)。外側クリックで閉じる
+const comboOpen = { mine: false, opps: false };
+// KO 表示 (表と同じ書式・色): nHKO / x% nHKO
+function koHTML(kt) {
+  if (!kt) return '';
+  const sure = kt.p >= 0.9999;
+  const txt = sure ? `${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`;
+  const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[koColor(kt.n, sure)];
+  return `<span class="combo-ko"${c ? ` style="color:${c}"` : ''}>${txt}</span>`;
+}
 function comboBoxHTML(side) {
   const r = comboAttack(side);
-  if (!r.used || r.error) return '';
-  const dmg = `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%`;
-  const kt = koTurns(r.dist, r.curHP);
-  let ko = '', koStyle = '';
-  if (kt) {
-    const sure = kt.p >= 0.9999;
-    ko = sure ? `${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`;
-    const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[koColor(kt.n, sure)];
-    if (c) koStyle = ` style="color:${c}"`;
+  if (!r.n) return '';
+  const btn = `<button class="tgl combo-btn" data-combolist="${side}">選択技 (${r.n}) ▾</button>`;
+  let list = '';
+  if (comboOpen[side]) {
+    const body = r.rows.length
+      ? r.rows.map(row => `<div class="combo-row">${esc(row.name)}: ${fmtPct(row.minPct)} – ${fmtPct(row.maxPct)}% ${koHTML(row.kt)}</div>`).join('')
+      : '<div class="combo-empty">計算できる技がありません</div>';
+    const note = r.zSkipped ? `<div class="combo-note">Z技 ${r.zSkipped} 件は除外</div>` : '';
+    list = `<div class="combo-list ${side === 'mine' ? 'l' : 'r'}">${body}${note}</div>`;
   }
-  return `<div class="combo"><span><b class="combo-sigma">Σ</b> ${dmg}</span> <span class="combo-ko"${koStyle}>${ko}</span></div>`;
+  let sum = '';
+  if (r.used && !r.error) {
+    const dmg = `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%`;
+    sum = `<div class="combo"><span><b class="combo-sigma">Σ</b> ${dmg}</span> ${koHTML(koTurns(r.dist, r.curHP))}</div>`;
+  }
+  return `<div class="combo-wrap">${side === 'mine' ? sum + btn : btn + sum}${list}</div>`;
 }
 function renderField() {
   regDD('weather', {
@@ -3210,6 +3236,9 @@ document.addEventListener('mousedown', e => {
 });
 document.addEventListener('click', e => {
   const t = e.target;
+  const cb = t.closest?.('[data-combolist]');
+  if (cb) { const k = cb.dataset.combolist; const was = comboOpen[k]; comboOpen.mine = false; comboOpen.opps = false; comboOpen[k] = !was; renderAll(); return; }
+  if ((comboOpen.mine || comboOpen.opps) && !t.closest?.('.combo-wrap')) { comboOpen.mine = false; comboOpen.opps = false; renderAll(); return; }
   const protectedWrap = t.closest?.('.presetwrap');
   if (presetImeSessions.has(protectedWrap) && t.closest('button')) {
     e.preventDefault(); return;
@@ -4674,7 +4703,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.8';
+const APP_VERSION = 'beta v0.3.9';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
