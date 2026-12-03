@@ -283,7 +283,11 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .sdd.bare .sdd-input{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare{flex:none}
 /* ---------- tables (PokeMoves + PokeStats) ---------- */
-.tables{display:flex; gap:1.2rem; margin-top:1.6rem; align-items:center}
+.tables{display:flex; gap:1.2rem; margin-top:1.6rem; align-items:flex-start}
+.sidecol{flex:1; min-width:0; display:flex; flex-direction:column; gap:.9rem}
+.sidefield-h{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); padding:0 1.2rem; margin-bottom:.3rem}
+.sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
+.sidefield-chips .tgl{font-size:.78rem; padding:.22rem .5rem; text-transform:none; white-space:nowrap}
 .movesbox{flex:2; min-width:0; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1.2rem}
 .movesgrid{display:grid; grid-template-columns:minmax(15rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); column-gap:1rem; row-gap:.3rem; align-items:center}
 .mvcell{position:relative; display:flex; align-items:center; gap:.35rem; min-width:0}
@@ -2688,6 +2692,12 @@ function formePopHTML(side) {
   }).join('');
   return `<span class="formepop">${opts}</span>`;
 }
+// パネル右側の能力値ブロックの下に置く、その側の場チップ (自分の場 / 相手の場)
+function sideFieldBlock(side) {
+  const which = side === 'mine' ? 'mine' : 'opp';
+  const label = side === 'mine' ? '↑ 自分の場' : '↓ 相手の場';
+  return `<div class="sidefield"><div class="sidefield-h">${label}</div><div class="sidefield-chips">${sideChips(which)}</div></div>`;
+}
 function renderPanel(side) {
   if (!DS(side)) {
     return `<div class="playercalc">${playerBar(side)}<div class="oppinfo" style="margin-top:1.2rem">相手のチームはリセットされました。対戦が始まると自動で読み取ります。</div></div>`;
@@ -2699,7 +2709,7 @@ function renderPanel(side) {
     ${pokeInfo(side)}
     ${metaRow(side)}
     ${side === 'opps' ? oppInfoLine() : ''}
-    <div class="tables">${movesBox(side, res)}${statsGrid(side, statArr)}</div>
+    <div class="tables">${movesBox(side, res)}<div class="sidecol">${statsGrid(side, statArr)}${sideFieldBlock(side)}</div></div>
   </div>`;
 }
 
@@ -2846,7 +2856,6 @@ function renderField() {
   });
   // 縦に積む: 自分の場 (横いっぱい) / 天候・フィールド (横並び) / 相手の場 (横いっぱい)
   return `
-    <div class="frow"><div class="flabel">↑ 自分の場</div><div class="fchips">${sideChips('mine')}</div></div>
     <div class="frow frow-ctrl">
       <div class="fcombo fcombo-l">${comboBoxHTML('mine')}</div>
       <div class="fctr">
@@ -2854,8 +2863,7 @@ function renderField() {
         <div class="fpair"><div class="flabel">フィールド</div><div class="fcontrol">${ddHTML('terrain')}</div></div>
       </div>
       <div class="fcombo fcombo-r">${comboBoxHTML('opps')}</div>
-    </div>
-    <div class="frow"><div class="flabel">↓ 相手の場</div><div class="fchips">${sideChips('opp')}</div></div>`;
+    </div>`;
 }
 
 /* ---------- calc ---------- */
@@ -4735,7 +4743,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.11';
+const APP_VERSION = 'beta v0.3.12';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
