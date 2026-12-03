@@ -573,7 +573,7 @@ try {
     check('itemicon: own rack picons carry the held item icon at the corner', T.playerBar('mine').includes('class="pitem"') && T.playerBar('mine').includes('sprites/items/gardevoirite.png') && T.playerBar('mine').includes('sprites/items/rocky-helmet.png'));
     check('itemicon: opponent rack picons carry the item icon too', T.playerBar('opps').includes('class="pitem"'));
     check('itemicon: corner overlay CSS and the fallback chain are wired', html.includes('.picon .pitem{position:absolute') && html.includes('data-ispr') && html.includes('sprites/itemicons/'));
-    check('revline: current rev is shown in small text right under the title', html.includes('<div class="titlebox"><h1>チャンピオンズ ダメージ計算</h1><div class="revline" id="revLine"></div></div>') && html.includes('function fillRevLine') && html.includes("fetch('./ui_rev.txt'") && html.includes('.revline{font-size:1.36rem'));
+    check('revline: current rev is shown in small text right under the title', html.includes('<div class="titlebox"><h1>champions-calc</h1><div class="revline" id="revLine"></div></div>') && html.includes('function fillRevLine') && html.includes("fetch('./ui_rev.txt'") && html.includes('.revline{font-size:1.36rem'));
     {
       // rev 表示は ui_rev.txt の版数を出し、変更検知用の指紋
       // (ui_version.txt) は出さない
