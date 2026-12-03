@@ -365,9 +365,9 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .combo-sigma{color:var(--blue); font-weight:700}
 .combo-wrap{position:relative; display:inline-flex; align-items:center; gap:.4rem; flex-wrap:wrap}
 .combo-btn{font-size:.9rem; padding:.2rem .6rem; white-space:nowrap}
-.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; max-height:60vh; overflow-y:auto; background:rgba(0,0,0,.975); border:1px solid var(--line, #3f3f46); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
+.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; max-height:60vh; overflow-y:auto; background:var(--bg); border:1px solid rgba(127,127,127,.35); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
 .combo-list.l{left:0} .combo-list.r{right:0}
-.combo-row{display:flex; align-items:center; gap:.45rem; white-space:nowrap; padding:.3rem .15rem; border-bottom:1px solid rgba(255,255,255,.06); cursor:pointer}
+.combo-row{display:flex; align-items:center; gap:.45rem; white-space:nowrap; padding:.3rem .15rem; border-bottom:1px solid rgba(127,127,127,.2); cursor:pointer}
 .combo-row input{width:16px; height:16px; margin:0; flex:none; accent-color:var(--blue)}
 .combo-row.off .combo-name{opacity:.6}
 .combo-na{color:#71717a}
@@ -4747,7 +4747,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.13';
+const APP_VERSION = 'beta v0.3.14';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
