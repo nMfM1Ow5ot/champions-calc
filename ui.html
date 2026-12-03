@@ -2711,7 +2711,7 @@ function renderPanel(side) {
     ${playerBar(side)}
     ${pokeInfo(side)}
     ${metaRow(side)}
-    ${side === 'opps' ? oppInfoLine() : ''}
+    ${side === 'opps' && ESTIMATE_DISPLAY ? oppInfoLine() : ''}
     <div class="tables">${movesBox(side, res)}<div class="sidecol">${statsGrid(side, statArr)}${sideFieldBlock(side)}</div></div>
   </div>`;
 }
@@ -4750,7 +4750,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.15';
+const APP_VERSION = 'beta v0.3.16';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
