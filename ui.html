@@ -536,7 +536,7 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.25';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.29';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -2885,15 +2885,15 @@ function comboBoxHTML(side) {
 /* ---------- その他 (場の特殊効果): チェックボックス集 ---------- */
 // key は state.field のフラグ名。計算に反映するのは マジックルーム・ワンダールーム・じゅうりょく
 const OTHER_DEFS = [
-  ['trickRoom', 'トリックルーム', '同一優先度内で素早さが低い順に行動 (表示のみ・未計算)', false],
+  ['trickRoom', 'トリックルーム', '同一優先度内で素早さが低い順に行動 (素早さリストの並びを遅い順に反映)', false],
   ['wonderRoom', 'ワンダールーム', '防御と特防の実数値を入れ替える (計算に反映)', true],
   ['magicRoom', 'マジックルーム', '持ち物の効果を無効化する (計算に反映)', true],
   ['gravity', 'じゅうりょく', '命中率が5/3倍になり、浮いているポケモンが接地する (計算に反映)', true],
-  ['ionDeluge', 'プラズマシャワー', 'ノーマル技をでんきタイプに変える (表示のみ・未計算)', false],
-  ['mudSport', 'どろあそび', 'でんき技の威力を1/3にする (表示のみ・未計算)', false],
-  ['waterSport', 'みずあそび', 'ほのお技の威力を1/3にする (表示のみ・未計算)', false],
-  ['fairyLock', 'フェアリーロック', 'ポケモンの交代・逃走を制限する (表示のみ・未計算)', false],
-  ['celebrate', 'さわぐ', '場のポケモンが眠れなくなる (表示のみ・未計算)', false],
+  ['ionDeluge', 'プラズマシャワー', 'ノーマル技をでんきタイプに変える (計算に反映)', false],
+  ['mudSport', 'どろあそび', 'でんき技の威力を1/3にする (計算に反映)', false],
+  ['waterSport', 'みずあそび', 'ほのお技の威力を1/3にする (計算に反映)', false],
+  ['fairyLock', 'フェアリーロック', 'ポケモンの交代・逃走を制限する (ダメージ・素早さには影響なし)', false],
+  ['celebrate', 'さわぐ', '場のポケモンが眠れなくなる (ダメージ・素早さには影響なし)', false],
 ];
 function otherDDHTML() {
   const n = OTHER_DEFS.filter(d => state.field[d[0]]).length;
@@ -3119,7 +3119,8 @@ function speedListHTML() {
     });
   }
   if (!entries.length) return '<div class="sl-h">素早さ</div><div class="sl"><div class="sl-empty">未登録</div></div>';
-  entries.sort((a, b) => b.v - a.v);
+  const trick = !!state.field.trickRoom;
+  entries.sort((a, b) => trick ? a.v - b.v : b.v - a.v);
   const rows = [];
   for (const e of entries) {
     const last = rows[rows.length - 1];
@@ -3127,7 +3128,7 @@ function speedListHTML() {
     if (last && last.v === e.v) last.icos += ico;
     else rows.push({ v: e.v, cn: e.cn, icos: ico });
   }
-  return `<div class="sl-h">素早さ（速い順）</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
+  return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
   const ae = document.activeElement;
@@ -3211,6 +3212,7 @@ function computeCandRanges() {
 }
 
 function calcAll() {
+  setPseudoField({ ionDeluge: !!state.field.ionDeluge, mudSport: !!state.field.mudSport, waterSport: !!state.field.waterSport });
   ui.formePop = null;
   if (!DS('mine') || !DS('opps')) { lastCalc = null; renderAll(); return; }
   const atkSide = { isHelpingHand: !!DS('mine').hand, isSeeded: !!DS('opps').seedHeal };
@@ -4834,7 +4836,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.28';
+const APP_VERSION = 'beta v0.3.29';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {

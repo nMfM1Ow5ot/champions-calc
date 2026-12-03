@@ -27414,6 +27414,23 @@ function gmaxMoveFor(species, moveType) {
   }
   return g && g.type === moveType ? g.name : null;
 }
+// 場の補助効果 (どろあそび・みずあそび・プラズマシャワー)。ui が計算前に設定する
+let PSEUDO_FIELD = {};
+function setPseudoField(f) { PSEUDO_FIELD = f || {}; }
+// 補助効果による技の上書き (タイプ変更・威力 1/3)。Z・ダイマックス技には掛けない
+function pseudoOverrides(moveName, baseOv) {
+  const raw = gen.moves.get(String(moveName).toLowerCase().replace(/[^a-z0-9]/g, ""));
+  if (!raw || raw.category === "Status") return baseOv || null;
+  const ov = { ...(baseOv || {}) };
+  let type = ov.type || raw.type;
+  let bp = ov.basePower != null ? ov.basePower : raw.basePower;
+  if (PSEUDO_FIELD.ionDeluge && type === "Normal") type = "Electric";
+  if (PSEUDO_FIELD.mudSport && type === "Electric" && bp > 0) bp = Math.floor(bp / 3);
+  if (PSEUDO_FIELD.waterSport && type === "Fire" && bp > 0) bp = Math.floor(bp / 3);
+  if (type !== raw.type) ov.type = type;
+  if (bp !== raw.basePower) ov.basePower = bp;
+  return Object.keys(ov).length ? ov : null;
+}
 function buildMove(moveName, specValue, crit, zMode, atkSpec) {
   const effSp = atkSpec ? atkSpec.mega && atkSpec.megaSpecies ? atkSpec.megaSpecies : atkSpec.species : null;
   if (zMode) {
@@ -27431,15 +27448,16 @@ function buildMove(moveName, specValue, crit, zMode, atkSpec) {
   }
   const info = moveSpecInfo(moveName);
   let moveObj = null;
+  const pv = pseudoOverrides(moveName, null);
   if (info && specValue != null && Number.isFinite(+specValue)) {
     const v = Math.min(info.max, Math.max(info.min, Math.floor(+specValue)));
     if (info.kind === "hits") {
       moveObj = new import_calc.Move(gen, moveName, { hits: v });
     } else {
-      moveObj = new import_calc.Move(gen, moveName, { overrides: { basePower: 50 + 50 * v } });
+      moveObj = new import_calc.Move(gen, moveName, { overrides: { ...(pv || {}), basePower: 50 + 50 * v } });
     }
   }
-  if (!moveObj) moveObj = new import_calc.Move(gen, moveName);
+  if (!moveObj) moveObj = pv ? new import_calc.Move(gen, moveName, { overrides: pv }) : new import_calc.Move(gen, moveName);
   if (crit) moveObj.isCrit = true;
   return moveObj;
 }
@@ -29822,7 +29840,7 @@ export {
   activeSpecPatch,
   applySpecPatch,
   assumedSet,
-  calcMatchup, calcStats, calcSpeed,
+  calcMatchup, calcStats, setPseudoField, calcSpeed,
   convolveHitRolls,
   createEstimator,
   damageDistribution,
