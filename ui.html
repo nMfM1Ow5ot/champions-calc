@@ -2724,7 +2724,7 @@ function comboAttack(side) {
   if (!target || !defMax) return { ...out, error: true };
   const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
   const tgtSpec = withCurHP(target);
-  const defSide = { ...wallsOf(oppSide), isSeeded: !!target.seedDmg };
+  const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
@@ -4672,7 +4672,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.6';
+const APP_VERSION = 'beta v0.3.7';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
