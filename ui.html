@@ -4562,10 +4562,14 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // とする。表示は読み込み時点の ui_rev.txt で固定する (新しい版が同期
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
+// 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
+const APP_VERSION = 'beta v0.1';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
   if (uiRevText) return;
+  const revEl = document.getElementById('revLine');
+  if (revEl && !revEl.textContent) revEl.textContent = APP_VERSION;
   if (revFetchTries >= 300) {
     const el = document.getElementById('revLine');
     if (el && !el.textContent && uiVersionSeen) el.textContent = 'rev ' + uiVersionSeen;
@@ -4578,8 +4582,9 @@ async function fillRevLine() {
     const t = (await r.text()).trim();
     if (!t) return;
     uiRevText = t;
+    // 表示は版数 (APP_VERSION)。ビルド時刻 (ui_rev.txt) はマウスオーバーで見られる
     const el = document.getElementById('revLine');
-    if (el) el.textContent = 'rev ' + t;
+    if (el) { el.textContent = APP_VERSION; el.title = 'ビルド ' + t; }
   } catch (e) {}
 }
 fillRevLine();
