@@ -2775,6 +2775,8 @@ function comboAttack(side, withRows) {
     rows = [];
     state[side].forEach((spec, t) => (spec.moves || []).forEach((mv, mi) => {
       if (!mv) return;
+      // 一覧は攻撃技のみ (変化技は除外)
+      if ((moveData(mv) || {}).category === 'Status') return;
       const row = {
         key: `${side}:${t}:${mi}`, checked: !!moveChecks[`${side}:${t}:${mi}`],
         name: `${ja('species', effSpecies(spec))}の${NAMES.moves[idOf(mv)] || mv}`,
@@ -2783,6 +2785,8 @@ function comboAttack(side, withRows) {
       };
       if (!row.zs && !row.dead) {
         const d = calc(spec, mv, mi);
+        // 無効 (IMMUNE) でも攻撃技なので行は残し、無効と表示する
+        if (d && d.immune) row.immune = true;
         if (d && !d.error && !d.immune && !d.status && d.dist) {
           const pm = new Map(d.dist.values.map((v, i) => [v, d.dist.counts[i] / d.dist.total]));
           row.minPct = d.min / defMax * 100; row.maxPct = d.max / defMax * 100; row.kt = koTurns(pm, curHP);
@@ -2828,7 +2832,7 @@ function comboBoxHTML(side) {
       ? r.rows.map(row => {
           const dmg = row.zs ? '<span class="combo-na">Z技（合計対象外）</span>'
             : row.dead ? '<span class="combo-na">ひんし</span>'
-            : row.minPct == null ? '<span class="combo-na">ダメージなし</span>'
+            : row.minPct == null ? `<span class="combo-na">${row.immune ? '無効 (IMMUNE)' : 'ダメージなし'}</span>`
             : `<span class="combo-dmg">${fmtPct(row.minPct)} – ${fmtPct(row.maxPct)}%</span> ${koHTML(row.kt)}`;
           return `<label class="combo-row${row.checked ? '' : ' off'}"><input type="checkbox" data-combochk="${esc(row.key)}"${row.checked ? ' checked' : ''}><span class="combo-name">${esc(row.name)}:</span> ${dmg}</label>`;
         }).join('')
@@ -4743,7 +4747,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.12';
+const APP_VERSION = 'beta v0.3.13';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
