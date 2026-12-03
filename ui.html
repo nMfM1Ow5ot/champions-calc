@@ -350,7 +350,25 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 /* 天候・フィールドは横並び。場のチップは横いっぱいに広げ、縦の空きを減らす */
 /* 天候・フィールドは各プルダウンを従来の半分 (11rem) の幅にし、行の中央に寄せる。
    長い値は改行せず末尾を省略する */
-.fieldcalc .frow-ctrl{align-items:center; justify-content:center; gap:.6rem 2rem; flex-wrap:wrap; margin-top:.8rem}
+/* 行の左右は合計ダメージ表示 (左=自分の攻撃 / 右=相手の攻撃)、中央は天候・フィールド */
+.fieldcalc .frow-ctrl{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.8rem; margin-top:.8rem}
+.fieldcalc .fctr{display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem 2rem}
+.fieldcalc .fcombo{min-width:0}
+.fieldcalc .fcombo-l{justify-self:start}
+.fieldcalc .fcombo-r{justify-self:end}
+.combo{width:100%; max-width:22rem; box-sizing:border-box; padding:.45rem .7rem; border-radius:.6rem; background:rgba(255,255,255,.05); box-shadow:var(--dd-shadow)}
+.combo-h{font-size:.8rem; color:var(--label); letter-spacing:.03em}
+.combo-t{margin-left:.4rem; color:var(--ink)}
+.combo-v{display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .8rem; margin-top:.2rem; font-size:1rem; color:var(--ink)}
+.combo-k{font-size:.8rem; color:var(--label)}
+.combo-k b{font-size:1.05rem; color:var(--ink)}
+.combo-empty{font-size:.8rem; color:var(--label); margin-top:.2rem}
+.combo-note{font-size:.72rem; color:var(--label); margin-top:.2rem}
+.mvchk{width:16px; height:16px; margin:0 .2rem; flex:none; accent-color:var(--blue); cursor:pointer}
+@media (max-width:640px){ .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)} .fieldcalc .fcombo-l, .fieldcalc .fcombo-r{justify-self:stretch} .combo{max-width:none} }
+html[data-layout="sp"] .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)}
+html[data-layout="sp"] .fieldcalc .fcombo-l, html[data-layout="sp"] .fieldcalc .fcombo-r{justify-self:stretch}
+html[data-layout="sp"] .combo{max-width:none}
 .fieldcalc .fpair{display:flex; align-items:center; gap:.6rem; min-width:0}
 .fieldcalc .fpair .flabel{width:auto; padding-top:0; flex:none}
 .fieldcalc .fpair .fcontrol{flex:0 0 11rem; width:11rem; max-width:100%; min-width:0}
@@ -479,7 +497,7 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch } from './bundle.mjs';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -2599,7 +2617,7 @@ function movesBox(side, res) {
     else if (r && cr && !r.status && !r.immune && !r.error && (cr.lo < r.minPct - 0.05 || cr.hi > r.maxPct + 0.05)) {
       sub = `<span class="candsub" title="相手の型候補（事後確率 ${Math.round((lastCalc.candRanges.acc || 0) * 100)}% 分）を通じたダメージ範囲">候補 ${fmtPct(cr.lo)}–${fmtPct(cr.hi)}%</span>`;
     }
-    return `<div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn}</div>
+    return `<div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn}<input type="checkbox" class="mvchk" data-mvchk="${side}:${state.sel[side]}:${mi}" title="この技を合計ダメージに含める" aria-label="合計に含める" ${moveChecks[`${side}:${state.sel[side]}:${mi}`] ? 'checked' : ''}${spec.moves[mi] ? '' : ' disabled'}></div>
       <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}</button>
       <span class="ko"${koStyle}>${ko}</span>`;
   }).join('');
@@ -2686,6 +2704,62 @@ function sideChips(which) {
     + `<button class="tgl primary${sp ? ' on' : ''}" data-spikechip="${which}">まきびし${sp ? '×' + sp : ''}</button>`
     + `<button class="tgl primary${ts ? ' on' : ''}" data-toxicchip="${which}" title="どくびし (2層目で もうどく)">どくびし${ts ? '×' + ts : ''}</button>`;
 }
+// 技の合計 (集中攻撃): 技ごとのチェックで選んだ技を1ターンで全部打つ想定で合算する。
+// チェックは「チーム内の位置 (t) と技の位置 (mi)」で持つ。違うポケモンの技も混ぜられる。
+// 対象は各側で現在選択中のポケモン。Z技は未対応のため合計から除く (zSkipped で件数を返す)
+const moveChecks = {};
+function wallsOf(s) {
+  const w = state.side[s] || {};
+  return { isLightScreen: !!w.light, isReflect: !!w.reflect, isAuroraVeil: !!w.veil, isFriendGuard: !!w.guard, isSR: !!w.rock, spikes: w.spikes || 0, toxicSpikes: w.toxicSpikes || 0 };
+}
+function comboAttack(side) {
+  const oppSide = side === 'mine' ? 'opps' : 'mine';
+  const target = DS(oppSide);
+  const picks = [];
+  state[side].forEach((spec, t) => (spec.moves || []).forEach((mv, mi) => {
+    if (mv && moveChecks[`${side}:${t}:${mi}`]) picks.push({ spec, mv, mi });
+  }));
+  const out = { n: picks.length, used: 0, zSkipped: 0 };
+  if (!picks.length) return out;
+  const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
+  if (!target || !defMax) return { ...out, error: true };
+  const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
+  const tgtSpec = withCurHP(target);
+  const defSide = { ...wallsOf(oppSide), isSeeded: !!target.seedDmg };
+  let mn = 0, mx = 0, m = new Map([[0, 1]]);
+  for (const { spec, mv, mi } of picks) {
+    if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
+    if ((spec.curHPPercent ?? 100) <= 0) continue;
+    const d = damageDistribution(spec, tgtSpec, mv, {
+      weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
+      atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
+      moveSpec: buildMoveSpecs(spec)[mv], crit: !!ui.crit[side],
+    });
+    if (!d || d.error || d.immune || d.status || !d.dist) continue;
+    out.used++;
+    mn += d.min; mx += d.max;
+    const next = new Map();
+    for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
+    m = next;
+  }
+  let koP = 0;
+  for (const [k, p] of m) if (k >= curHP) koP += p;
+  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP };
+}
+function comboBoxHTML(side) {
+  const oppSide = side === 'mine' ? 'opps' : 'mine';
+  const tgt = DS(oppSide);
+  const head = `<div class="combo-h">${side === 'mine' ? '自分の攻撃' : '相手の攻撃'}${tgt ? `<span class="combo-t">→ ${esc(ja('species', effSpecies(tgt)))}</span>` : ''}</div>`;
+  const r = comboAttack(side);
+  if (!r.n) return `<div class="combo">${head}<div class="combo-empty">技にチェックを入れると合計を表示</div></div>`;
+  if (r.error) return `<div class="combo">${head}<div class="combo-empty">表示できません</div></div>`;
+  if (!r.used) return `<div class="combo">${head}<div class="combo-empty">計算できる技がありません</div></div>`;
+  const koTxt = r.koP >= 0.9999 ? '確定' : `${fmtPct(r.koP * 100)}%`;
+  const note = r.zSkipped ? `<div class="combo-note">Z技 ${r.zSkipped} 件は合計に含めていません</div>` : '';
+  return `<div class="combo">${head}
+    <div class="combo-v"><span>${fmtPct(r.minPct)}–${fmtPct(r.maxPct)}%</span><span class="combo-k">KO率 <b>${koTxt}</b></span></div>
+    <div class="combo-note">${r.used}技の合計 (1ターン)</div>${note}</div>`;
+}
 function renderField() {
   regDD('weather', {
     options: [{ v: '', l: 'なし' }, { v: 'Sun', l: 'はれ (Sun)' }, { v: 'Rain', l: 'あめ (Rain)' }, { v: 'Sand', l: 'すなあらし (Sand)' }, { v: 'Snow', l: 'ゆき (Snow)' }, { v: 'Harsh Sunshine', l: 'つよいひざし (Harsh Sunshine)' }, { v: 'Heavy Rain', l: 'つよいあめ (Heavy Rain)' }, { v: 'Strong Winds', l: 'らんきりゅう (Strong Winds)' }],
@@ -2701,8 +2775,12 @@ function renderField() {
   return `
     <div class="frow"><div class="flabel">↑ 自分の場</div><div class="fchips">${sideChips('mine')}</div></div>
     <div class="frow frow-ctrl">
-      <div class="fpair"><div class="flabel">天候</div><div class="fcontrol">${ddHTML('weather')}</div></div>
-      <div class="fpair"><div class="flabel">フィールド</div><div class="fcontrol">${ddHTML('terrain')}</div></div>
+      <div class="fcombo fcombo-l">${comboBoxHTML('mine')}</div>
+      <div class="fctr">
+        <div class="fpair"><div class="flabel">天候</div><div class="fcontrol">${ddHTML('weather')}</div></div>
+        <div class="fpair"><div class="flabel">フィールド</div><div class="fcontrol">${ddHTML('terrain')}</div></div>
+      </div>
+      <div class="fcombo fcombo-r">${comboBoxHTML('opps')}</div>
     </div>
     <div class="frow"><div class="flabel">↓ 相手の場</div><div class="fchips">${sideChips('opp')}</div></div>`;
 }
@@ -3375,6 +3453,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('[data-mvchk]')) {
+    moveChecks[t.dataset.mvchk] = t.checked;
+    renderAll();
+    return;
+  }
   if (t.matches('[data-hpslide]')) {
     const side = t.dataset.hpslide;
     const spec = DS(side);
@@ -4575,7 +4658,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.2.2';
+const APP_VERSION = 'beta v0.3';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
