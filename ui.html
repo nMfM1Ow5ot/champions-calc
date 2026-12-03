@@ -348,9 +348,14 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .fieldcalc .fcontrol{flex:1; min-width:0}
 .fieldcalc .fchips{flex:1; display:flex; flex-wrap:wrap; gap:.2rem}
 /* 天候・フィールドは横並び。場のチップは横いっぱいに広げ、縦の空きを減らす */
-.fieldcalc .frow-ctrl{align-items:center; gap:.6rem 1rem; flex-wrap:wrap}
-.fieldcalc .frow-ctrl .flabel{width:auto; padding-top:0}
-.fieldcalc .frow-ctrl .fcontrol{flex:1 1 9rem; min-width:0}
+/* 天候・フィールドは各プルダウンを従来の半分 (11rem) の幅にし、行の中央に寄せる。
+   長い値は改行せず末尾を省略する */
+.fieldcalc .frow-ctrl{align-items:center; justify-content:center; gap:.6rem 2rem; flex-wrap:wrap; margin-top:.8rem}
+.fieldcalc .fpair{display:flex; align-items:center; gap:.6rem; min-width:0}
+.fieldcalc .fpair .flabel{width:auto; padding-top:0; flex:none}
+.fieldcalc .fpair .fcontrol{flex:0 0 11rem; width:11rem; max-width:100%; min-width:0}
+.fieldcalc .fpair .sdd{width:100%; min-width:0}
+.fieldcalc .sdd-value{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
 .jsonbox{margin-top:1.4rem}
 .jsonbox summary{font-family:'Work Sans',sans-serif; font-size:1rem; color:var(--dim); cursor:pointer}
@@ -2696,8 +2701,8 @@ function renderField() {
   return `
     <div class="frow"><div class="flabel">↑ 自分の場</div><div class="fchips">${sideChips('mine')}</div></div>
     <div class="frow frow-ctrl">
-      <div class="flabel">天候</div><div class="fcontrol">${ddHTML('weather')}</div>
-      <div class="flabel">フィールド</div><div class="fcontrol">${ddHTML('terrain')}</div>
+      <div class="fpair"><div class="flabel">天候</div><div class="fcontrol">${ddHTML('weather')}</div></div>
+      <div class="fpair"><div class="flabel">フィールド</div><div class="fcontrol">${ddHTML('terrain')}</div></div>
     </div>
     <div class="frow"><div class="flabel">↓ 相手の場</div><div class="fchips">${sideChips('opp')}</div></div>`;
 }
@@ -4570,7 +4575,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.2.1';
+const APP_VERSION = 'beta v0.2.2';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
