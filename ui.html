@@ -85,7 +85,7 @@ html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:'Fira Code','Hiragino Kaku Gothic ProN','Noto Sans JP',monospace;
   min-height:100vh; display:flex; flex-direction:column}
-.wrap{width:100%; max-width:104rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
+.wrap{width:100%; max-width:124rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
 .topbar{display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin-bottom:1rem}
 .topbar h1{font-family:'Work Sans',sans-serif; font-size:1.5rem; margin:0; color:#fff; font-weight:700}
 .titlebox{display:flex; flex-direction:row; align-items:baseline; gap:.6rem; flex-wrap:wrap}
@@ -197,6 +197,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 
 /* ---------- meta row (Ability / Nature / Item) ---------- */
 .metarow{display:flex; gap:1.2rem; margin:.3rem 1.2rem 0}
+.metastack{flex:1 1 16rem; min-width:14rem; max-width:24rem; align-self:center; display:flex; flex-direction:column; gap:.4rem}
+.metastack .dd, .metastack .sdd{width:100%}
 .metarow .col{flex:1; min-width:0}
 .oppinfo{font-size:.9rem; color:var(--dim); margin:.6rem 1.2rem 0; line-height:1.5; min-height:calc(.9rem * 1.5 * 2)}
 #capStatusText{font-size:1.15rem; color:var(--muted)}
@@ -282,8 +284,35 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .sdd.bare .sdd-value{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare .sdd-input{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare{flex:none}
+/* ---------- 素早さリスト (左の余白・全体は中央寄せ) ---------- */
+.arena{display:grid; grid-template-columns:13rem minmax(0,1fr); column-gap:1rem; align-items:start}
+.arenamain{grid-column:2; min-width:0}
+.speedlist{grid-column:1; grid-row:1; justify-self:end; width:13rem; position:sticky; top:1rem}
+.sl-h{font-family:'Work Sans',sans-serif; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); margin:.4rem 0 .4rem .3rem}
+.sl{background:var(--panel); border-radius:.9rem; padding:.35rem; display:flex; flex-direction:column; gap:.2rem}
+.sl-row{display:flex; align-items:center; justify-content:space-between; gap:.3rem; padding:.2rem .35rem; border-radius:.5rem}
+.sl-row:nth-child(odd){background:rgba(127,127,127,.06)}
+.sl-icos{display:flex; flex-wrap:wrap; gap:.3rem; flex:none}
+.sl-ico{width:2.1rem; height:2.1rem; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:rgba(127,127,127,.12); flex:none; overflow:hidden}
+.sl-ico.mine{box-shadow:inset 0 0 0 2px var(--blue)}
+.sl-ico.opps{box-shadow:inset 0 0 0 2px #e2574c}
+.sl-ico.fnt{opacity:.4}
+.sl-img{width:100%; height:100%; object-fit:contain; display:block}
+.sl-spd{font-family:ui-monospace,Menlo,monospace; font-size:.95rem; font-weight:600; color:var(--ink); margin-left:auto; min-width:3ch; text-align:right}
+.sl-empty{font-size:.8rem; color:var(--faint); padding:.4rem}
+.sl-spd.pos{color:var(--green)} .sl-spd.neg{color:var(--red)}
+@media (max-width:900px){ .arena{grid-template-columns:minmax(0,1fr)} .arenamain,.speedlist{grid-column:1} .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static} }
+html[data-layout="sp"] .arena{grid-template-columns:minmax(0,1fr)}
+html[data-layout="sp"] .arenamain,html[data-layout="sp"] .speedlist{grid-column:1}
+html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static}
+
 /* ---------- tables (PokeMoves + PokeStats) ---------- */
-.tables{display:flex; gap:1.2rem; margin-top:1.6rem; align-items:center}
+.tables{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:1.2rem; margin-top:1.6rem; align-items:start}
+@media (max-width:1560px){ .tables{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)} }
+.sidecol{flex:1; min-width:0; display:flex; flex-direction:column; gap:.9rem}
+.sidefield-h{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); padding:0 1.2rem; margin-bottom:.3rem}
+.sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
+.sidefield-chips .tgl{font-size:.78rem; padding:.22rem .5rem; text-transform:none; white-space:nowrap}
 .movesbox{flex:2; min-width:0; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1.2rem}
 .movesgrid{display:grid; grid-template-columns:minmax(15rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); column-gap:1rem; row-gap:.3rem; align-items:center}
 .mvcell{position:relative; display:flex; align-items:center; gap:.35rem; min-width:0}
@@ -361,9 +390,9 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .combo-sigma{color:var(--blue); font-weight:700}
 .combo-wrap{position:relative; display:inline-flex; align-items:center; gap:.4rem; flex-wrap:wrap}
 .combo-btn{font-size:.9rem; padding:.2rem .6rem; white-space:nowrap}
-.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; max-height:60vh; overflow-y:auto; background:rgba(0,0,0,.975); border:1px solid var(--line, #3f3f46); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
+.combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; max-height:60vh; overflow-y:auto; background:var(--bg); border:1px solid rgba(127,127,127,.35); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
 .combo-list.l{left:0} .combo-list.r{right:0}
-.combo-row{display:flex; align-items:center; gap:.45rem; white-space:nowrap; padding:.3rem .15rem; border-bottom:1px solid rgba(255,255,255,.06); cursor:pointer}
+.combo-row{display:flex; align-items:center; gap:.45rem; white-space:nowrap; padding:.3rem .15rem; border-bottom:1px solid rgba(127,127,127,.2); cursor:pointer}
 .combo-row input{width:16px; height:16px; margin:0; flex:none; accent-color:var(--blue)}
 .combo-row.off .combo-name{opacity:.6}
 .combo-na{color:#71717a}
@@ -384,7 +413,7 @@ html[data-layout="sp"] .combo{max-width:none}
 .jsonbox summary{font-family:'Work Sans',sans-serif; font-size:1rem; color:var(--dim); cursor:pointer}
 .jsonbox textarea{width:100%; min-height:6rem; background:rgba(255,255,255,.05); color:var(--ink); border:none; border-radius:.5rem; box-shadow:var(--dd-shadow); font:inherit; font-size:.9rem; padding:.6rem; margin-top:.6rem}
 .note{font-size:.85rem; color:var(--faint); line-height:1.6; margin-top:1rem}
-@media (max-width:640px){ .tables{flex-direction:column; align-items:stretch} .metarow{flex-direction:column} .presetbox{min-width:0; width:auto} .presethead{flex-wrap:wrap} }
+@media (max-width:640px){ .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch} .metarow{flex-direction:column} .presetbox{min-width:0; width:auto} .presethead{flex-wrap:wrap} }
 @media (max-width:1200px){ .firstline{flex-wrap:wrap; row-gap:.4rem} }
 
 /* ---------- 端末別レイアウト (data-layout は head のスクリプトが ?layout= か画面幅で決める) ---------- */
@@ -416,7 +445,7 @@ html[data-layout="sp"] .picon img{width:3.6rem; height:3.6rem}
 html[data-layout="sp"] .pokeinfo{gap:.8rem}
 html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:wrap}
 html[data-layout="sp"] .hpbar{width:7rem}
-html[data-layout="sp"] .tables{flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
+html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
 html[data-layout="sp"] .movesbox{padding:.7rem .7rem .9rem}
 html[data-layout="sp"] .movesgrid{grid-template-columns:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.95fr); column-gap:.6rem}
 html[data-layout="sp"] .statswrap{padding:0 .2rem}
@@ -456,9 +485,14 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" title="ライトモードに切り替え">☀️ ライト</button>
   </div>
   <script>(function(){var btn=document.getElementById('themeToggle');if(!btn)return;function render(){var light=document.documentElement.getAttribute('data-theme')==='light';btn.textContent=light?'🌙 ダーク':'☀️ ライト';btn.setAttribute('aria-pressed',light?'true':'false');btn.title=light?'ダークモードに切り替え':'ライトモードに切り替え';}btn.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('champions-calc-theme',next);}catch(e){}render();});render();})();</script>
-  <section id="playerMine"></section>
-  <section id="fieldbar" class="fieldcalc"></section>
-  <section id="playerOpp"></section>
+  <div class="arena">
+    <aside class="speedlist" id="speedList" aria-label="素早さリスト"></aside>
+    <div class="arenamain">
+      <section id="playerMine"></section>
+      <section id="fieldbar" class="fieldcalc"></section>
+      <section id="playerOpp"></section>
+    </div>
+  </div>
   <div class="jsonbox">
     <details>
       <summary>状態JSONを貼り付け（reader の state.json と同じ形式）</summary>
@@ -502,7 +536,7 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.30';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -865,7 +899,7 @@ function confirmNewBattle() {
 // さいきのいのり (Revival Blessing) の使用回数 (側ごと)。使われた直後の復活 (HP約50%) だけロックを解除する
 const revivalPending = { mine: 0, opps: 0 };
 let lastStateJson = '';
-const ui = { importing: {}, importingAll: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
+const ui = { importing: {}, importingAll: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
 const presetImeSessions = new Map();
 const presetTextAttrs = ['data-presetsearch', 'data-presetname', 'data-presetrename', 'data-presettoken'];
 const presetActionNotice = { mine: '', opps: '' };
@@ -1883,6 +1917,8 @@ function dispStat(spec, key, raw, sideKey) {
   if (key === 'spd' && state.field.weather === 'Sand' && effTypes.includes('Rock')) pushMod(6144);
   if (key === 'atk' && (ab === 'Huge Power' || ab === 'Pure Power')) pushMod(8192);
   else if (key === 'atk' && ab === 'Gorilla Tactics') pushMod(6144);
+  // こんじょう: 状態異常中は攻撃 1.5 倍 (実数値に反映)
+  if (key === 'atk' && ab === 'Guts' && spec.status) pushMod(6144);
   if (key === 'def' && ab === 'Fur Coat') pushMod(8192);
   if (key === 'spd' && ab === 'Ice Scales') pushMod(8192);
   const itm = spec.itemLost ? '' : spec.item;
@@ -1892,6 +1928,8 @@ function dispStat(spec, key, raw, sideKey) {
   if (modChain !== 4096) { const x = v * modChain / 4096; v = (x % 1 > 0.5) ? Math.ceil(x) : Math.floor(x); }
   if (key === 'spe') {
     if (itm === 'Choice Scarf') v = Math.floor(v * 1.5);
+    // くろいてっきゅう: 素早さが半分 (実数値・素早さリストに反映)
+    if (itm === 'Iron Ball') v = Math.floor(v * 0.5);
     // 天候・フィールドで素早さが上がる特性 (ダメージ計算側では自動で
     // 効いているため、実数値の表示にも合わせる)
     const w = state.field.weather;
@@ -2321,6 +2359,7 @@ function pokeInfo(side) {
   const spec = DS(side);
   const eff = effSpecies(spec);
   const sd = speciesData(spec);
+  const metaHTML = metaRow(side);
   let nameHTML;
   if (side === 'opps') {
     regDD('species:opps', {
@@ -2374,6 +2413,7 @@ function pokeInfo(side) {
         <button class="statusbtn" data-statusbtn="${side}">${statusBadgeHTML(spec)}</button>
       </div>
     </div>
+    ${metaHTML}
     ${presetBox(side)}
   </div>`;
 }
@@ -2407,11 +2447,8 @@ function metaRow(side) {
     highlight: corr('持ち物'),
     onPick: v => { spec.item = v || ''; spec.itemLost = false; if (side === 'opps') markCorrected(spec, '持ち物'); calcAll(); },
   });
-  return `<div class="metarow">
-    <div class="col"><div class="ddlabel">特性</div>${ddHTML(`ability:${side}`)}</div>
-    <div class="col"><div class="ddlabel">性格</div>${ddHTML(`nature:${side}`)}</div>
-    <div class="col"><div class="ddlabel">持ち物</div>${ddHTML(`item:${side}`)}</div>
-  </div>`;
+  // 特性・性格・持ち物: 名前欄と SET 欄の間に縦に並べる (文言なし)
+  return `<div class="metastack">${ddHTML(`ability:${side}`)}${ddHTML(`nature:${side}`)}${ddHTML(`item:${side}`)}</div>`;
 }
 // 推定の周辺分布の首位 (MAP と食い違う場合のみ) の併記
 function marginalNoteHTML(spec) {
@@ -2632,6 +2669,8 @@ function movesBox(side, res) {
   }).join('');
   return `<div class="movesbox"><div class="movesgrid">${head}${rows}</div></div>`;
 }
+// 型推定 (estimator) と連携した能力値の表示。一時的に無効化している (true で再有効)
+const ESTIMATE_DISPLAY = false;
 function statsGrid(side, statArr) {
   const spec = DS(side);
   const heads = STATJ.map(([k, en]) => {
@@ -2642,7 +2681,7 @@ function statsGrid(side, statArr) {
   const over = total > 66;
   const delta = total < 66 ? `<span class="delta">${66 - total}↓</span>` : over ? `<span class="delta over">${total - 66}↑</span>` : '';
   const evRow = STATJ.map(([k]) => {
-    const est = side === 'opps' ? spec.estSp?.[k] : null;
+    const est = side === 'opps' && ESTIMATE_DISPLAY ? spec.estSp?.[k] : null;
     if (est) {
       const txt = est[0] === est[1] ? String(est[0]) : `${est[0]}-${est[1]}`;
       return `<div class="evwrap"><input data-evest="${side}:${k}" class="estval estin" type="text" inputmode="numeric" style="${rangeFont(txt, 1, 3.6)}" title="推定 ${txt}（数値を入力して上書きできます）${spec.estMapProb != null ? `・最有力候補の確率 ${Math.round(spec.estMapProb * 100)}%` : ''}${movePredTitle(spec)}" value="${txt}"></div>`;
@@ -2651,7 +2690,7 @@ function statsGrid(side, statArr) {
   }).join('');
   const finals = STATJ.map(([k]) => {
     if (!statArr) return '<div class="finalstat">—</div>';
-    const est = side === 'opps' ? spec.estStat?.[k] : null;
+    const est = side === 'opps' && ESTIMATE_DISPLAY ? spec.estStat?.[k] : null;
     if (est) {
       // 推定値も通常表示と同じ補正 (ランク・道具・特性・天候など) を通す。
       // 推定の最大値を素の値として dispStat に渡し、補正後の実数値を表示する
@@ -2688,6 +2727,12 @@ function formePopHTML(side) {
   }).join('');
   return `<span class="formepop">${opts}</span>`;
 }
+// パネル右側の能力値ブロックの下に置く、その側の場チップ (自分の場 / 相手の場)
+function sideFieldBlock(side) {
+  const which = side === 'mine' ? 'mine' : 'opp';
+  const label = side === 'mine' ? '↑ 自分の場' : '↓ 相手の場';
+  return `<div class="sidefield"><div class="sidefield-h">${label}</div><div class="sidefield-chips">${sideChips(which)}</div></div>`;
+}
 function renderPanel(side) {
   if (!DS(side)) {
     return `<div class="playercalc">${playerBar(side)}<div class="oppinfo" style="margin-top:1.2rem">相手のチームはリセットされました。対戦が始まると自動で読み取ります。</div></div>`;
@@ -2697,9 +2742,8 @@ function renderPanel(side) {
   return `<div class="playercalc">
     ${playerBar(side)}
     ${pokeInfo(side)}
-    ${metaRow(side)}
-    ${side === 'opps' ? oppInfoLine() : ''}
-    <div class="tables">${movesBox(side, res)}${statsGrid(side, statArr)}</div>
+    ${side === 'opps' && ESTIMATE_DISPLAY ? oppInfoLine() : ''}
+    <div class="tables">${movesBox(side, res)}<div class="sidecol">${statsGrid(side, statArr)}${sideFieldBlock(side)}</div></div>
   </div>`;
 }
 
@@ -2740,6 +2784,7 @@ function comboAttack(side, withRows) {
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const calc = (spec, mv, mi) => damageDistribution(spec, tgtSpec, mv, {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
+    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
     // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
@@ -2765,6 +2810,8 @@ function comboAttack(side, withRows) {
     rows = [];
     state[side].forEach((spec, t) => (spec.moves || []).forEach((mv, mi) => {
       if (!mv) return;
+      // 一覧は攻撃技のみ (変化技は除外)
+      if ((moveData(mv) || {}).category === 'Status') return;
       const row = {
         key: `${side}:${t}:${mi}`, checked: !!moveChecks[`${side}:${t}:${mi}`],
         name: `${ja('species', effSpecies(spec))}の${NAMES.moves[idOf(mv)] || mv}`,
@@ -2773,6 +2820,8 @@ function comboAttack(side, withRows) {
       };
       if (!row.zs && !row.dead) {
         const d = calc(spec, mv, mi);
+        // 無効 (IMMUNE) でも攻撃技なので行は残し、無効と表示する
+        if (d && d.immune) row.immune = true;
         if (d && !d.error && !d.immune && !d.status && d.dist) {
           const pm = new Map(d.dist.values.map((v, i) => [v, d.dist.counts[i] / d.dist.total]));
           row.minPct = d.min / defMax * 100; row.maxPct = d.max / defMax * 100; row.kt = koTurns(pm, curHP);
@@ -2818,7 +2867,7 @@ function comboBoxHTML(side) {
       ? r.rows.map(row => {
           const dmg = row.zs ? '<span class="combo-na">Z技（合計対象外）</span>'
             : row.dead ? '<span class="combo-na">ひんし</span>'
-            : row.minPct == null ? '<span class="combo-na">ダメージなし</span>'
+            : row.minPct == null ? `<span class="combo-na">${row.immune ? '無効 (IMMUNE)' : 'ダメージなし'}</span>`
             : `<span class="combo-dmg">${fmtPct(row.minPct)} – ${fmtPct(row.maxPct)}%</span> ${koHTML(row.kt)}`;
           return `<label class="combo-row${row.checked ? '' : ' off'}"><input type="checkbox" data-combochk="${esc(row.key)}"${row.checked ? ' checked' : ''}><span class="combo-name">${esc(row.name)}:</span> ${dmg}</label>`;
         }).join('')
@@ -2833,6 +2882,24 @@ function comboBoxHTML(side) {
   }
   return `<div class="combo-wrap">${side === 'mine' ? sum + btn : btn + sum}${list}</div>`;
 }
+/* ---------- その他 (場の特殊効果): チェックボックス集 ---------- */
+// key は state.field のフラグ名。計算に反映するのは マジックルーム・ワンダールーム・じゅうりょく
+const OTHER_DEFS = [
+  ['trickRoom', 'トリックルーム', '同一優先度内で素早さが低い順に行動 (素早さリストの並びを遅い順に反映)', false],
+  ['wonderRoom', 'ワンダールーム', '防御と特防の実数値を入れ替える (計算に反映)', true],
+  ['magicRoom', 'マジックルーム', '持ち物の効果を無効化する (計算に反映)', true],
+  ['gravity', 'じゅうりょく', '命中率が5/3倍になり、浮いているポケモンが接地する (計算に反映)', true],
+  ['ionDeluge', 'プラズマシャワー', 'ノーマル技をでんきタイプに変える (計算に反映)', false],
+  ['mudSport', 'どろあそび', 'でんき技の威力を約1/3 (×1352/4096) にする (計算に反映)', false],
+  ['waterSport', 'みずあそび', 'ほのお技の威力を約1/3 (×1352/4096) にする (計算に反映)', false],
+  ['fairyLock', 'フェアリーロック', 'ポケモンの交代・逃走を制限する (ダメージ・素早さには影響なし)', false],
+  ['celebrate', 'さわぐ', '場のポケモンが眠れなくなる (ダメージ・素早さには影響なし)', false],
+];
+function otherDDHTML() {
+  const n = OTHER_DEFS.filter(d => state.field[d[0]]).length;
+  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
+  return `<span class="statuswrap"><button class="tgl${n ? ' on' : ''}" data-othertgl="1">その他 (${n})</button>${pop}</span>`;
+}
 function renderField() {
   regDD('weather', {
     options: [{ v: '', l: 'なし' }, { v: 'Sun', l: 'はれ (Sun)' }, { v: 'Rain', l: 'あめ (Rain)' }, { v: 'Sand', l: 'すなあらし (Sand)' }, { v: 'Snow', l: 'ゆき (Snow)' }, { v: 'Harsh Sunshine', l: 'つよいひざし (Harsh Sunshine)' }, { v: 'Heavy Rain', l: 'つよいあめ (Heavy Rain)' }, { v: 'Strong Winds', l: 'らんきりゅう (Strong Winds)' }],
@@ -2846,16 +2913,15 @@ function renderField() {
   });
   // 縦に積む: 自分の場 (横いっぱい) / 天候・フィールド (横並び) / 相手の場 (横いっぱい)
   return `
-    <div class="frow"><div class="flabel">↑ 自分の場</div><div class="fchips">${sideChips('mine')}</div></div>
     <div class="frow frow-ctrl">
       <div class="fcombo fcombo-l">${comboBoxHTML('mine')}</div>
       <div class="fctr">
         <div class="fpair"><div class="flabel">天候</div><div class="fcontrol">${ddHTML('weather')}</div></div>
         <div class="fpair"><div class="flabel">フィールド</div><div class="fcontrol">${ddHTML('terrain')}</div></div>
+        <div class="fpair"><div class="flabel">その他</div>${otherDDHTML()}</div>
       </div>
       <div class="fcombo fcombo-r">${comboBoxHTML('opps')}</div>
-    </div>
-    <div class="frow"><div class="flabel">↓ 相手の場</div><div class="fchips">${sideChips('opp')}</div></div>`;
+    </div>`;
 }
 
 /* ---------- calc ---------- */
@@ -3034,6 +3100,36 @@ window.addEventListener('blur', () => {
 window.addEventListener('storage', e => {
   if ((e.key === PRESET_STORE_KEY || e.key === null) && ui.presetPop) renderAll();
 });
+/* ---------- 素早さリスト (両サイドの全員・速い順・同速は横並び) ---------- */
+function speedListHTML() {
+  const entries = [];
+  for (const side of ['mine', 'opps']) {
+    (state[side] || []).forEach(spec => {
+      if (!spec || !spec.species) return;
+      // 表の実数値と同じ補正 (おいかぜ・スカーフ・くろいてっきゅう・まひ等) を dispStat でそのまま適用する
+      let v, cn = '';
+      try {
+        const raw = calcStats(spec);
+        [v, cn] = dispStat(spec, 'spe', raw, side === 'mine' ? 'mine' : 'opp');
+      } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} return; }
+      const eff = effSpecies(spec);
+      const fnt = (spec.curHPPercent ?? 100) <= 0;
+      const img = spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, 'sl-img');
+      entries.push({ side, v, cn, fnt, title: ja('species', eff), img });
+    });
+  }
+  if (!entries.length) return '<div class="sl-h">素早さ</div><div class="sl"><div class="sl-empty">未登録</div></div>';
+  const trick = !!state.field.trickRoom;
+  entries.sort((a, b) => trick ? a.v - b.v : b.v - a.v);
+  const rows = [];
+  for (const e of entries) {
+    const last = rows[rows.length - 1];
+    const ico = `<span class="sl-ico ${e.side}${e.fnt ? ' fnt' : ''}" title="${esc(e.title)}">${e.img}</span>`;
+    if (last && last.v === e.v) last.icos += ico;
+    else rows.push({ v: e.v, cn: e.cn, icos: ico });
+  }
+  return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
+}
 function renderAll() {
   const ae = document.activeElement;
   for (const [wrap, session] of presetImeSessions) {
@@ -3050,6 +3146,7 @@ function renderAll() {
   closeStPop();
   renderPanelProtected(document.getElementById('playerMine'), 'mine');
   document.getElementById('fieldbar').innerHTML = renderField();
+  try { document.getElementById('speedList').innerHTML = speedListHTML(); } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} }
   renderPanelProtected(document.getElementById('playerOpp'), 'opps');
   if (!protectedFocus && attr && ui.presetPop === focusSide) {
     const root = document.getElementById(focusSide === 'mine' ? 'playerMine' : 'playerOpp');
@@ -3115,6 +3212,7 @@ function computeCandRanges() {
 }
 
 function calcAll() {
+  setPseudoField({ ionDeluge: !!state.field.ionDeluge, mudSport: !!state.field.mudSport, waterSport: !!state.field.waterSport });
   ui.formePop = null;
   if (!DS('mine') || !DS('opps')) { lastCalc = null; renderAll(); return; }
   const atkSide = { isHelpingHand: !!DS('mine').hand, isSeeded: !!DS('opps').seedHeal };
@@ -3139,7 +3237,7 @@ function calcAll() {
     // kochance が defender.curHP() 基準で計算する。両方向とも同じ前提。
     mine: [withCurHP(DS('mine'))], opps: [withCurHP(DS('opps'))],
     fieldAbilities,
-    field: { weather: state.field.weather, terrain: state.field.terrain, attackerSide: atkSide, defenderSide: defSide, oppAttackerSide: oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
+    field: { weather: state.field.weather, terrain: state.field.terrain, magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity, attackerSide: atkSide, defenderSide: defSide, oppAttackerSide: oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
     crit: { mine: [ui.crit.mine], opps: [ui.crit.opps] },
     singleMoves,
     moveSpecs: { mine: [buildMoveSpecs(DS('mine'))], opps: [buildMoveSpecs(DS('opps'))] },
@@ -3267,6 +3365,8 @@ document.addEventListener('mousedown', e => {
 });
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest?.('[data-othertgl]')) { ui.otherPop = !ui.otherPop; renderAll(); return; }
+  if (ui.otherPop && !t.closest?.('.otherpop') && !t.closest?.('[data-othertgl]')) { ui.otherPop = false; renderAll(); return; }
   const cb = t.closest?.('[data-combolist]');
   if (cb) { const k = cb.dataset.combolist; const was = comboOpen[k]; comboOpen.mine = false; comboOpen.opps = false; comboOpen[k] = !was; renderAll(); return; }
   if ((comboOpen.mine || comboOpen.opps) && !t.closest?.('.combo-wrap')) { comboOpen.mine = false; comboOpen.opps = false; renderAll(); return; }
@@ -3529,6 +3629,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('[data-otherchk]')) { state.field[t.dataset.otherchk] = t.checked; calcAll(); return; }
   if (t.matches('[data-combochk]')) { moveChecks[t.dataset.combochk] = t.checked; renderAll(); return; }
   if (t.matches('[data-mvchk]')) {
     moveChecks[t.dataset.mvchk] = t.checked;
@@ -4735,7 +4836,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.11';
+const APP_VERSION = 'beta v0.3.30';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {

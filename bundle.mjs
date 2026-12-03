@@ -23980,7 +23980,11 @@ var require_gen56 = __commonJS({
       if (!resistedKnockOffDamage && hit > 1 && !defender.hasAbility("Sticky Hold")) {
         resistedKnockOffDamage = true;
       }
-      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special" || attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical") {
+      if (attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical") {
+        bpMods.push(8192);
+        desc.attackerAbility = attacker.ability;
+      } else 
+      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special") {
         bpMods.push(6144);
         desc.attackerAbility = attacker.ability;
       } else if (attacker.hasAbility("Analytic") && (turnOrder !== "first" || attacker.abilityOn)) {
@@ -25003,7 +25007,11 @@ var require_gen789 = __commonJS({
           desc.terrain = field.terrain;
         }
       }
-      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special" || attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical" || attacker.hasAbility("Mega Launcher") && move.flags.pulse || attacker.hasAbility("Strong Jaw") && move.flags.bite || attacker.hasAbility("Steely Spirit") && move.hasType("Steel") || attacker.hasAbility("Sharpness") && move.flags.slicing) {
+      if (attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical") {
+        bpMods.push(8192);
+        desc.attackerAbility = attacker.ability;
+      } else 
+      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special" || attacker.hasAbility("Mega Launcher") && move.flags.pulse || attacker.hasAbility("Strong Jaw") && move.flags.bite || attacker.hasAbility("Steely Spirit") && move.hasType("Steel") || attacker.hasAbility("Sharpness") && move.flags.slicing) {
         bpMods.push(6144);
         desc.attackerAbility = attacker.ability;
       }
@@ -26331,6 +26339,14 @@ function toPokemon(spec) {
   });
   return p;
 }
+// 1 体ぶんの素早さ (計算と同じ toPokemon / boostedSpe を使う。素早さリスト用)
+// 1 体ぶんの生の実数値 (補正前。表示側で道具・特性などを適用する)
+function calcStats(spec) {
+  return { ...toPokemon(spec).stats };
+}
+function calcSpeed(spec, tailwind) {
+  return boostedSpe(toPokemon(spec), !!tailwind);
+}
 function boostedSpe(p, tailwind) {
   let v = p.stats.spe;
   const b = p.boosts && p.boosts.spe || 0;
@@ -26994,6 +27010,7 @@ function calcMatchup(state, names) {
     gameType: "doubles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
     attackerSide: state.field.attackerSide || {},
     defenderSide: state.field.defenderSide || {}
   });
@@ -27001,6 +27018,7 @@ function calcMatchup(state, names) {
     gameType: "doubles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
     attackerSide: state.field.oppAttackerSide || {},
     defenderSide: state.field.oppDefenderSide || {}
   });
@@ -27008,6 +27026,7 @@ function calcMatchup(state, names) {
     gameType: "Singles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
     attackerSide: state.field.attackerSide || {},
     defenderSide: state.field.defenderSide || {}
   });
@@ -27015,6 +27034,7 @@ function calcMatchup(state, names) {
     gameType: "Singles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
     attackerSide: state.field.oppAttackerSide || {},
     defenderSide: state.field.oppDefenderSide || {}
   });
@@ -27394,6 +27414,28 @@ function gmaxMoveFor(species, moveType) {
   }
   return g && g.type === moveType ? g.name : null;
 }
+// 場の補助効果 (どろあそび・みずあそび・プラズマシャワー)。ui が計算前に設定する
+let PSEUDO_FIELD = {};
+function setPseudoField(f) { PSEUDO_FIELD = f || {}; }
+// Showdown の chainModify([1352, 4096]) と同じ丸め: 基本威力に 1352/4096 を掛ける (約 0.33)
+function pseudoChainBP(bp) {
+  const mod = Math.trunc(1352 * 4096 / 4096);
+  return Math.trunc((Math.trunc(bp * mod) + 2048 - 1) / 4096);
+}
+// 補助効果による技の上書き (タイプ変更・基本威力 約0.33 倍)。Z・ダイマックス技には掛けない
+function pseudoOverrides(moveName, baseOv) {
+  const raw = gen.moves.get(String(moveName).toLowerCase().replace(/[^a-z0-9]/g, ""));
+  if (!raw || raw.category === "Status") return baseOv || null;
+  const ov = { ...(baseOv || {}) };
+  let type = ov.type || raw.type;
+  let bp = ov.basePower != null ? ov.basePower : raw.basePower;
+  if (PSEUDO_FIELD.ionDeluge && type === "Normal") type = "Electric";
+  if (PSEUDO_FIELD.mudSport && type === "Electric" && bp > 0) bp = pseudoChainBP(bp);
+  if (PSEUDO_FIELD.waterSport && type === "Fire" && bp > 0) bp = pseudoChainBP(bp);
+  if (type !== raw.type) ov.type = type;
+  if (bp !== raw.basePower) ov.basePower = bp;
+  return Object.keys(ov).length ? ov : null;
+}
 function buildMove(moveName, specValue, crit, zMode, atkSpec) {
   const effSp = atkSpec ? atkSpec.mega && atkSpec.megaSpecies ? atkSpec.megaSpecies : atkSpec.species : null;
   if (zMode) {
@@ -27411,15 +27453,16 @@ function buildMove(moveName, specValue, crit, zMode, atkSpec) {
   }
   const info = moveSpecInfo(moveName);
   let moveObj = null;
+  const pv = pseudoOverrides(moveName, null);
   if (info && specValue != null && Number.isFinite(+specValue)) {
     const v = Math.min(info.max, Math.max(info.min, Math.floor(+specValue)));
     if (info.kind === "hits") {
       moveObj = new import_calc.Move(gen, moveName, { hits: v });
     } else {
-      moveObj = new import_calc.Move(gen, moveName, { overrides: { basePower: 50 + 50 * v } });
+      moveObj = new import_calc.Move(gen, moveName, { overrides: { ...(pv || {}), basePower: 50 + 50 * v } });
     }
   }
-  if (!moveObj) moveObj = new import_calc.Move(gen, moveName);
+  if (!moveObj) moveObj = pv ? new import_calc.Move(gen, moveName, { overrides: pv }) : new import_calc.Move(gen, moveName);
   if (crit) moveObj.isCrit = true;
   return moveObj;
 }
@@ -27450,6 +27493,7 @@ function damageDistribution(atkSpec, defSpec, moveName, opts = {}) {
     gameType: opts.gameType || "Doubles",
     weather: opts.weather || void 0,
     terrain: opts.terrain || void 0,
+    isMagicRoom: !!opts.magicRoom, isWonderRoom: !!opts.wonderRoom, isGravity: !!opts.gravity,
     attackerSide: opts.atkSide || {},
     defenderSide: opts.defSide || {}
   });
@@ -27477,6 +27521,7 @@ function damageRolls(atkSpec, defSpec, moveName, opts = {}) {
     gameType: opts.gameType || "Doubles",
     weather: opts.weather || void 0,
     terrain: opts.terrain || void 0,
+    isMagicRoom: !!opts.magicRoom, isWonderRoom: !!opts.wonderRoom, isGravity: !!opts.gravity,
     attackerSide: opts.atkSide || {},
     defenderSide: opts.defSide || {}
   });
@@ -29800,7 +29845,7 @@ export {
   activeSpecPatch,
   applySpecPatch,
   assumedSet,
-  calcMatchup,
+  calcMatchup, calcStats, setPseudoField, calcSpeed,
   convolveHitRolls,
   createEstimator,
   damageDistribution,
