@@ -300,6 +300,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .sl-img{width:100%; height:100%; object-fit:contain; display:block}
 .sl-spd{font-family:ui-monospace,Menlo,monospace; font-size:.95rem; font-weight:600; color:var(--ink); margin-left:auto; min-width:3ch; text-align:right}
 .sl-empty{font-size:.8rem; color:var(--faint); padding:.4rem}
+.sl-spd.pos{color:var(--green)} .sl-spd.neg{color:var(--red)}
 @media (max-width:900px){ .arena{grid-template-columns:minmax(0,1fr)} .arenamain,.speedlist{grid-column:1} .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static} }
 html[data-layout="sp"] .arena{grid-template-columns:minmax(0,1fr)}
 html[data-layout="sp"] .arenamain,html[data-layout="sp"] .speedlist{grid-column:1}
@@ -535,7 +536,7 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcSpeed, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.21';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.25';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -3084,12 +3085,17 @@ function speedListHTML() {
     const tw = side === 'mine' ? !!state.side.mine.tailwind : !!state.side.opp.tailwind;
     (state[side] || []).forEach(spec => {
       if (!spec || !spec.species) return;
-      let v;
-      try { v = calcSpeed(spec, tw); } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} return; }
+      // 表の実数値と同じ補正 (こだわりスカーフ・くろいてっきゅう・まひ等) を dispStat で適用し、そこへおいかぜを掛ける
+      let v, cn = '';
+      try {
+        const raw = calcStats(spec);
+        [v, cn] = dispStat(spec, 'spe', raw, side === 'mine' ? 'mine' : 'opp');
+        if (tw) v = v * 2;
+      } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} return; }
       const eff = effSpecies(spec);
       const fnt = (spec.curHPPercent ?? 100) <= 0;
       const img = spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, 'sl-img');
-      entries.push({ side, v, fnt, title: ja('species', eff), img });
+      entries.push({ side, v, cn, fnt, title: ja('species', eff), img });
     });
   }
   if (!entries.length) return '<div class="sl-h">素早さ</div><div class="sl"><div class="sl-empty">未登録</div></div>';
@@ -3099,9 +3105,9 @@ function speedListHTML() {
     const last = rows[rows.length - 1];
     const ico = `<span class="sl-ico ${e.side}${e.fnt ? ' fnt' : ''}" title="${esc(e.title)}">${e.img}</span>`;
     if (last && last.v === e.v) last.icos += ico;
-    else rows.push({ v: e.v, icos: ico });
+    else rows.push({ v: e.v, cn: e.cn, icos: ico });
   }
-  return `<div class="sl-h">素早さ（速い順）</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd">${r.v}</span></div>`).join('')}</div>`;
+  return `<div class="sl-h">素早さ（速い順）</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
   const ae = document.activeElement;
@@ -4805,7 +4811,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.24';
+const APP_VERSION = 'beta v0.3.25';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
