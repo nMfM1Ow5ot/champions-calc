@@ -26372,7 +26372,8 @@ var ABILITY_IMMUNE = [
   [["Volt Absorb", "Lightning Rod", "Motor Drive"], "Electric"],
   [["Sap Sipper"], "Grass"]
 ];
-function effectiveMoveType(atkP, moveObj) {
+const WEATHER_BALL_TYPE = { Sun: "Fire", "Harsh Sunshine": "Fire", Rain: "Water", "Heavy Rain": "Water", Sand: "Rock", Snow: "Ice" };
+function effectiveMoveType(atkP, moveObj, weather) {
   let t = moveObj.type;
   const ab = atkP.ability;
   if (ab === "Normalize") t = "Normal";
@@ -26383,10 +26384,12 @@ function effectiveMoveType(atkP, moveObj) {
     else if (ab === "Galvanize") t = "Electric";
   }
   if (ab === "Liquid Voice" && (moveObj.flags || {}).sound) t = "Water";
+  // ウェザーボール: 天候でタイプが変わる (晴れ=ほのお, 雨=みず, 砂=いわ, 雪=こおり)
+  if (moveObj.name === "Weather Ball" && WEATHER_BALL_TYPE[weather]) t = WEATHER_BALL_TYPE[weather];
   return t;
 }
-function isImmune(atkP, defP, moveObj) {
-  const effType = effectiveMoveType(atkP, moveObj);
+function isImmune(atkP, defP, moveObj, weather) {
+  const effType = effectiveMoveType(atkP, moveObj, weather);
   if (TYPE_IMMUNE[effType] && defP.types.some((t) => TYPE_IMMUNE[effType].includes(t))) return true;
   const breaker = ["Mold Breaker", "Teravolt", "Turboblaze"].includes(atkP.ability);
   if (!breaker) {
@@ -26931,7 +26934,7 @@ function calcDirection(attackers, defenders, atkSpecs, defSpecs, field, critFlag
           row.vs.push({ status: true });
           continue;
         }
-        if (isImmune(attackers[i], defenders[j], moveObj)) {
+        if (isImmune(attackers[i], defenders[j], moveObj, useField.weather)) {
           row.vs.push({ min: 0, max: 0, minPct: 0, maxPct: 0, ko: "", immune: true });
           continue;
         }
@@ -27451,7 +27454,7 @@ function damageDistribution(atkSpec, defSpec, moveName, opts = {}) {
     defenderSide: opts.defSide || {}
   });
   if (moveObj.category === "Status") return { status: true };
-  if (isImmune(atk, def, moveObj)) return { immune: true };
+  if (isImmune(atk, def, moveObj, field.weather)) return { immune: true };
   try {
     const r = (0, import_calc.calculate)(gen, atk, def, moveObj, field);
     const d = r.damage;
@@ -27478,7 +27481,7 @@ function damageRolls(atkSpec, defSpec, moveName, opts = {}) {
     defenderSide: opts.defSide || {}
   });
   if (moveObj.category === "Status") return { rolls: [], status: true };
-  if (isImmune(atk, def, moveObj)) return { rolls: [0], immune: true };
+  if (isImmune(atk, def, moveObj, field.weather)) return { rolls: [0], immune: true };
   try {
     const r = (0, import_calc.calculate)(gen, atk, def, moveObj, field);
     const d = r.damage;
