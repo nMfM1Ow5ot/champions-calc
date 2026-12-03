@@ -23980,7 +23980,11 @@ var require_gen56 = __commonJS({
       if (!resistedKnockOffDamage && hit > 1 && !defender.hasAbility("Sticky Hold")) {
         resistedKnockOffDamage = true;
       }
-      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special" || attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical") {
+      if (attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical") {
+        bpMods.push(8192);
+        desc.attackerAbility = attacker.ability;
+      } else 
+      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special") {
         bpMods.push(6144);
         desc.attackerAbility = attacker.ability;
       } else if (attacker.hasAbility("Analytic") && (turnOrder !== "first" || attacker.abilityOn)) {
@@ -25003,7 +25007,11 @@ var require_gen789 = __commonJS({
           desc.terrain = field.terrain;
         }
       }
-      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special" || attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical" || attacker.hasAbility("Mega Launcher") && move.flags.pulse || attacker.hasAbility("Strong Jaw") && move.flags.bite || attacker.hasAbility("Steely Spirit") && move.hasType("Steel") || attacker.hasAbility("Sharpness") && move.flags.slicing) {
+      if (attacker.hasAbility("Toxic Boost") && attacker.hasStatus("psn", "tox") && move.category === "Physical") {
+        bpMods.push(8192);
+        desc.attackerAbility = attacker.ability;
+      } else 
+      if (attacker.hasAbility("Technician") && basePower <= 60 || attacker.hasAbility("Flare Boost") && attacker.hasStatus("brn") && move.category === "Special" || attacker.hasAbility("Mega Launcher") && move.flags.pulse || attacker.hasAbility("Strong Jaw") && move.flags.bite || attacker.hasAbility("Steely Spirit") && move.hasType("Steel") || attacker.hasAbility("Sharpness") && move.flags.slicing) {
         bpMods.push(6144);
         desc.attackerAbility = attacker.ability;
       }
