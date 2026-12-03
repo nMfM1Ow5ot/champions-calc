@@ -2732,6 +2732,8 @@ function comboAttack(side) {
     const d = damageDistribution(spec, tgtSpec, mv, {
       weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
       atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
+      // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
+      gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
       moveSpec: buildMoveSpecs(spec)[mv], crit: !!ui.crit[side],
     });
     if (!d || d.error || d.immune || d.status || !d.dist) continue;
@@ -4672,7 +4674,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.7';
+const APP_VERSION = 'beta v0.3.8';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
