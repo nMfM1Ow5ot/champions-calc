@@ -108,6 +108,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .topbar .layoutsw button:hover{background:rgba(33,150,243,.15); color:var(--ink)}
 .topbar .layoutsw button.on{background:rgba(33,150,243,.85); color:#fff; font-weight:700}
 :root[data-theme="light"] .topbar .layoutsw{border-color:rgba(0,0,0,.18)}
+/* 非表示にした要素 (hidden 属性)。表示に戻すには該当要素の hidden 属性を外す */
+.topbar [hidden]{display:none !important}
 .focuswrap{display:inline-flex; align-items:center; gap:.45rem; align-self:center; margin:0 .8rem}
 .focuslab{font-size:.85rem; color:var(--label); white-space:nowrap}
 .focussw{display:flex; flex:none; border:1px solid rgba(255,255,255,.18); border-radius:999px; overflow:hidden}
@@ -393,8 +395,8 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
       <button data-capture="status">ステータス画面を撮影</button><span id="capStatusText"></span>
       <span id="camstat"></span>
     </div>
-    <div class="specsw"><label for="specSel">仕様</label><select id="specSel" title="適用する仕様 (バランス調整のバージョン)。現行仕様がデフォルトです"><option value="">現行仕様</option></select></div>
-    <div class="layoutsw" role="group" aria-label="ページレイアウト切り替え">
+    <div class="specsw" hidden><label for="specSel">仕様</label><select id="specSel" title="適用する仕様 (バランス調整のバージョン)。現行仕様がデフォルトです"><option value="">現行仕様</option></select></div>
+    <div class="layoutsw" hidden role="group" aria-label="ページレイアウト切り替え">
       <button type="button" data-layoutpick="sp">スマホ用</button>
       <button type="button" data-layoutpick="tablet">iPad用</button>
       <button type="button" data-layoutpick="pc">PC用</button>
