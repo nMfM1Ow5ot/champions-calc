@@ -282,6 +282,27 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .sdd.bare .sdd-value{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare .sdd-input{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare{flex:none}
+/* ---------- 素早さリスト (左の余白・全体は中央寄せ) ---------- */
+.arena{display:grid; grid-template-columns:13rem minmax(0,1fr) 13rem; column-gap:1rem; align-items:start}
+.arenamain{grid-column:2; min-width:0}
+.speedlist{grid-column:1; grid-row:1; justify-self:end; width:13rem; position:sticky; top:1rem}
+.sl-h{font-family:'Work Sans',sans-serif; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); margin:.4rem 0 .4rem .3rem}
+.sl{background:var(--panel); border-radius:.9rem; padding:.35rem; display:flex; flex-direction:column; gap:.2rem}
+.sl-row{display:flex; align-items:center; gap:.3rem; padding:.2rem .35rem; border-radius:.5rem}
+.sl-row:nth-child(odd){background:rgba(127,127,127,.06)}
+.sl-icos{display:flex; flex-wrap:wrap; gap:.3rem; flex:none}
+.sl-ico{width:2.1rem; height:2.1rem; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:rgba(127,127,127,.12); flex:none; overflow:hidden}
+.sl-ico.mine{box-shadow:inset 0 0 0 2px var(--blue)}
+.sl-ico.opps{box-shadow:inset 0 0 0 2px #e2574c}
+.sl-ico.fnt{opacity:.4}
+.sl-img{width:100%; height:100%; object-fit:contain; display:block}
+.sl-spd{font-family:ui-monospace,Menlo,monospace; font-size:.95rem; font-weight:600; color:var(--ink); margin-left:.4rem; min-width:3ch}
+.sl-empty{font-size:.8rem; color:var(--faint); padding:.4rem}
+@media (max-width:900px){ .arena{grid-template-columns:minmax(0,1fr)} .arenamain,.speedlist{grid-column:1} .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static} }
+html[data-layout="sp"] .arena{grid-template-columns:minmax(0,1fr)}
+html[data-layout="sp"] .arenamain,html[data-layout="sp"] .speedlist{grid-column:1}
+html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static}
+
 /* ---------- tables (PokeMoves + PokeStats) ---------- */
 .tables{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:1.2rem; margin-top:1.6rem; align-items:start}
 @media (max-width:1560px){ .tables{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)} }
@@ -461,9 +482,14 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" title="ライトモードに切り替え">☀️ ライト</button>
   </div>
   <script>(function(){var btn=document.getElementById('themeToggle');if(!btn)return;function render(){var light=document.documentElement.getAttribute('data-theme')==='light';btn.textContent=light?'🌙 ダーク':'☀️ ライト';btn.setAttribute('aria-pressed',light?'true':'false');btn.title=light?'ダークモードに切り替え':'ライトモードに切り替え';}btn.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('champions-calc-theme',next);}catch(e){}render();});render();})();</script>
-  <section id="playerMine"></section>
-  <section id="fieldbar" class="fieldcalc"></section>
-  <section id="playerOpp"></section>
+  <div class="arena">
+    <aside class="speedlist" id="speedList" aria-label="素早さリスト"></aside>
+    <div class="arenamain">
+      <section id="playerMine"></section>
+      <section id="fieldbar" class="fieldcalc"></section>
+      <section id="playerOpp"></section>
+    </div>
+  </div>
   <div class="jsonbox">
     <details>
       <summary>状態JSONを貼り付け（reader の state.json と同じ形式）</summary>
@@ -507,7 +533,7 @@ html[data-layout="sp"] .sdd-control .spreadtgl, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcSpeed, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -3051,6 +3077,31 @@ window.addEventListener('blur', () => {
 window.addEventListener('storage', e => {
   if ((e.key === PRESET_STORE_KEY || e.key === null) && ui.presetPop) renderAll();
 });
+/* ---------- 素早さリスト (両サイドの全員・速い順・同速は横並び) ---------- */
+function speedListHTML() {
+  const entries = [];
+  for (const side of ['mine', 'opps']) {
+    const tw = side === 'mine' ? !!state.side.mine.tailwind : !!state.side.opp.tailwind;
+    (state[side] || []).forEach(spec => {
+      if (!spec || !spec.species) return;
+      const v = calcSpeed(spec, tw);
+      const eff = effSpecies(spec);
+      const fnt = (spec.curHPPercent ?? 100) <= 0;
+      const img = spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, 'sl-img');
+      entries.push({ side, v, fnt, title: ja('species', eff), img });
+    });
+  }
+  if (!entries.length) return '<div class="sl-h">素早さ</div><div class="sl"><div class="sl-empty">未登録</div></div>';
+  entries.sort((a, b) => b.v - a.v);
+  const rows = [];
+  for (const e of entries) {
+    const last = rows[rows.length - 1];
+    const ico = `<span class="sl-ico ${e.side}${e.fnt ? ' fnt' : ''}" title="${esc(e.title)}">${e.img}</span>`;
+    if (last && last.v === e.v) last.icos += ico;
+    else rows.push({ v: e.v, icos: ico });
+  }
+  return `<div class="sl-h">素早さ（速い順）</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd">${r.v}</span></div>`).join('')}</div>`;
+}
 function renderAll() {
   const ae = document.activeElement;
   for (const [wrap, session] of presetImeSessions) {
@@ -3067,6 +3118,7 @@ function renderAll() {
   closeStPop();
   renderPanelProtected(document.getElementById('playerMine'), 'mine');
   document.getElementById('fieldbar').innerHTML = renderField();
+  document.getElementById('speedList').innerHTML = speedListHTML();
   renderPanelProtected(document.getElementById('playerOpp'), 'opps');
   if (!protectedFocus && attr && ui.presetPop === focusSide) {
     const root = document.getElementById(focusSide === 'mine' ? 'playerMine' : 'playerOpp');
@@ -4752,7 +4804,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.19';
+const APP_VERSION = 'beta v0.3.20';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {

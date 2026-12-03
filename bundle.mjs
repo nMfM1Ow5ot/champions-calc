@@ -26339,6 +26339,10 @@ function toPokemon(spec) {
   });
   return p;
 }
+// 1 体ぶんの素早さ (計算と同じ toPokemon / boostedSpe を使う。素早さリスト用)
+function calcSpeed(spec, tailwind) {
+  return boostedSpe(toPokemon(spec), !!tailwind);
+}
 function boostedSpe(p, tailwind) {
   let v = p.stats.spe;
   const b = p.boosts && p.boosts.spe || 0;
@@ -29808,7 +29812,7 @@ export {
   activeSpecPatch,
   applySpecPatch,
   assumedSet,
-  calcMatchup,
+  calcMatchup, calcSpeed,
   convolveHitRolls,
   createEstimator,
   damageDistribution,
