@@ -585,7 +585,7 @@ try {
       };
       await T.fillRevLine();
       globalThis.fetch = origFetch2;
-      check('revline: displays the ui_rev.txt value, not the version fingerprint', globalThis.document.getElementById('revLine').textContent === 'beta v0.3.27' && T.uiRevText === '20990101_0000');
+      check('revline: displays the ui_rev.txt value, not the version fingerprint', globalThis.document.getElementById('revLine').textContent === 'beta v0.3.28' && T.uiRevText === '20990101_0000');
     }
     // --- プリセット欄の改善 (レギュレーション記録/絞り込み・名前変更・アイコン・下書き保持) ---
     T.savePreset('mine', 'レギュテスト');
