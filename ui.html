@@ -1928,6 +1928,8 @@ function dispStat(spec, key, raw, sideKey) {
   if (modChain !== 4096) { const x = v * modChain / 4096; v = (x % 1 > 0.5) ? Math.ceil(x) : Math.floor(x); }
   if (key === 'spe') {
     if (itm === 'Choice Scarf') v = Math.floor(v * 1.5);
+    // くろいてっきゅう: 素早さが半分 (実数値・素早さリストに反映)
+    if (itm === 'Iron Ball') v = Math.floor(v * 0.5);
     // 天候・フィールドで素早さが上がる特性 (ダメージ計算側では自動で
     // 効いているため、実数値の表示にも合わせる)
     const w = state.field.weather;
@@ -4809,7 +4811,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.26';
+const APP_VERSION = 'beta v0.3.27';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
