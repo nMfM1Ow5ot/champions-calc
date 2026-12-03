@@ -27417,7 +27417,12 @@ function gmaxMoveFor(species, moveType) {
 // 場の補助効果 (どろあそび・みずあそび・プラズマシャワー)。ui が計算前に設定する
 let PSEUDO_FIELD = {};
 function setPseudoField(f) { PSEUDO_FIELD = f || {}; }
-// 補助効果による技の上書き (タイプ変更・威力 1/3)。Z・ダイマックス技には掛けない
+// Showdown の chainModify([1352, 4096]) と同じ丸め: 基本威力に 1352/4096 を掛ける (約 0.33)
+function pseudoChainBP(bp) {
+  const mod = Math.trunc(1352 * 4096 / 4096);
+  return Math.trunc((Math.trunc(bp * mod) + 2048 - 1) / 4096);
+}
+// 補助効果による技の上書き (タイプ変更・基本威力 約0.33 倍)。Z・ダイマックス技には掛けない
 function pseudoOverrides(moveName, baseOv) {
   const raw = gen.moves.get(String(moveName).toLowerCase().replace(/[^a-z0-9]/g, ""));
   if (!raw || raw.category === "Status") return baseOv || null;
@@ -27425,8 +27430,8 @@ function pseudoOverrides(moveName, baseOv) {
   let type = ov.type || raw.type;
   let bp = ov.basePower != null ? ov.basePower : raw.basePower;
   if (PSEUDO_FIELD.ionDeluge && type === "Normal") type = "Electric";
-  if (PSEUDO_FIELD.mudSport && type === "Electric" && bp > 0) bp = Math.floor(bp / 3);
-  if (PSEUDO_FIELD.waterSport && type === "Fire" && bp > 0) bp = Math.floor(bp / 3);
+  if (PSEUDO_FIELD.mudSport && type === "Electric" && bp > 0) bp = pseudoChainBP(bp);
+  if (PSEUDO_FIELD.waterSport && type === "Fire" && bp > 0) bp = pseudoChainBP(bp);
   if (type !== raw.type) ov.type = type;
   if (bp !== raw.basePower) ov.basePower = bp;
   return Object.keys(ov).length ? ov : null;
