@@ -330,7 +330,10 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
 .sidefield-chips .tgl{font-size:.78rem; padding:.22rem .5rem; text-transform:none; white-space:nowrap}
 .movesbox{flex:2; min-width:0; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1.2rem}
-.movesgrid{--mvcols:minmax(15rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); --mvgap:1rem; display:flex; flex-direction:column; gap:.3rem}
+.efko{justify-self:center; text-align:center; line-height:1.2; font-size:1rem; white-space:nowrap}
+.efko small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
+.efko.dim{color:var(--label); font-size:.95rem}
+.movesgrid{--mvcols:minmax(15rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr); --mvgap:1rem; display:flex; flex-direction:column; gap:.3rem}
 .mvrow{display:grid; grid-template-columns:var(--mvcols); column-gap:var(--mvgap); align-items:center; position:relative}
 .mvrow[data-mvrow]{cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-x}
 .mvrow.dragging{z-index:3; cursor:grabbing; box-shadow:0 4px 12px rgba(0,0,0,.45); border-radius:.6rem}
@@ -447,7 +450,7 @@ html[data-layout="tablet"]{font-size:12.5px}
 html[data-layout="tablet"] .wrap{padding:1rem 1rem 1.4rem}
 html[data-layout="tablet"] .tables{gap:.8rem}
 html[data-layout="tablet"] .movesbox{padding:.8rem .8rem 1rem}
-html[data-layout="tablet"] .movesgrid{--mvcols:minmax(11rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); --mvgap:.7rem}
+html[data-layout="tablet"] .movesgrid{--mvcols:minmax(11rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr); --mvgap:.7rem}
 html[data-layout="tablet"] .statswrap{padding:0 .4rem}
 html[data-layout="tablet"] .statsgrid{column-gap:.5rem}
 /* スマホ用: 技表と能力表を縦積みにし、タップしやすい大きさに寄せる */
@@ -467,7 +470,7 @@ html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:
 html[data-layout="sp"] .hpbar{width:7rem}
 html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
 html[data-layout="sp"] .movesbox{padding:.7rem .7rem .9rem}
-html[data-layout="sp"] .movesgrid{--mvcols:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.95fr); --mvgap:.6rem}
+html[data-layout="sp"] .movesgrid{--mvcols:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.9fr) minmax(0,.9fr); --mvgap:.5rem}
 html[data-layout="sp"] .statswrap{padding:0 .2rem}
 html[data-layout="sp"] .statsgrid{column-gap:.4rem}
 html[data-layout="sp"] .bstbtn{width:1.9rem; height:1.9rem}
@@ -2757,7 +2760,8 @@ function movesBox(side, res) {
   const megaSuffix = spec.mega && spec.megaSpecies ? (spec.megaSpecies.match(/-(X|Y|Z)$/)?.[1] || '') : '';
   const head = `<div class="mvhead">技${canMega ? ` <button class="tgl${spec.mega ? ' on' : ''}" data-mega="${side}">メガ${megaSuffix}</button>` : ' <button class="tgl megares" style="visibility:hidden" aria-hidden="true" tabindex="-1">メガ</button>'}</div>
     <div class="mvhead mid">ダメージ <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}">CRIT</button></div>
-    <div class="mvhead mid">KO %</div>`;
+    <div class="mvhead mid">KO %</div>
+    <div class="mvhead mid">実質KO</div>`;
   const rows = [0, 1, 2, 3].map(mi => {
     const zi = zInfoFor(spec, spec.moves[mi]);
     const zon = !!(spec.moveZ && spec.moveZ[mi]);
@@ -2852,10 +2856,12 @@ function movesBox(side, res) {
     else if (r && cr && !r.status && !r.immune && !r.error && (cr.lo < r.minPct - 0.05 || cr.hi > r.maxPct + 0.05)) {
       sub = `<span class="candsub" title="相手の型候補（事後確率 ${Math.round((lastCalc.candRanges.acc || 0) * 100)}% 分）を通じたダメージ範囲">候補 ${fmtPct(cr.lo)}–${fmtPct(cr.hi)}%</span>`;
     }
-    // 1行 (技名・ダメージ・KO率) を1つのまとまりとして扱い、行ごとドラッグで並べ替える
+    // 実質KO: 命中・急所・乱数を込めた累積KO確率 (Z技は通常の KO 表示と同じく対象外)
+    const effCell = zon ? '<span class="efko dim">N/A</span>' : effKOCellHTML(side, spec, spec.moves[mi], r);
+    // 1行 (技名・ダメージ・KO率・実質KO) を1つのまとまりとして扱い、行ごとドラッグで並べ替える
     return `<div class="mvrow" data-mvrow="${side}:${mi}"><div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn || `<span class="zwrap">${chk}</span>`}</div>
       <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}</button>
-      <span class="ko"${koStyle}>${ko}</span></div>`;
+      <span class="ko"${koStyle}>${ko}</span>${effCell}</div>`;
   }).join('');
   return `<div class="movesbox"><div class="movesgrid"><div class="mvrow mvrowhead">${head}</div>${rows}</div></div>`;
 }
@@ -3038,6 +3044,106 @@ function koTurns(m, hp) {
 // 開いている選択技一覧 (側ごと)。外側クリックで閉じる
 const comboOpen = { mine: false, opps: false };
 // KO 表示 (表と同じ書式・色): nHKO / x% nHKO
+/* ---------- 実質KO (命中・回避・急所・乱数をすべて込めた、使用回数ごとの累積KO確率) ----------
+   1回の使用ごとに「ミス / 通常ダメージ / 急所ダメージ」のどれかが起きるとして、
+   残りHPの減り方を使用回数ごとに畳み込む。KO の定義は既存の KO % と同じ (残りHP以上のダメージ)。
+   命中・急所の値は data/move_accuracy.json (Showdown の move データ由来) を使う */
+let MOVE_ACC = null;
+const CRIT_RATIOS = [1 / 24, 1 / 8, 1 / 2, 1];
+const EFF_KO_MAX_USES = 8;
+function stageMul(s) { s = Math.max(-6, Math.min(6, s)); return s >= 0 ? (3 + s) / 3 : 3 / (3 - s); }
+function moveAccOf(mv) { return MOVE_ACC ? (MOVE_ACC[String(mv).toLowerCase().replace(/[^a-z0-9]/g, '')] || {}) : null; }
+function abilityOfSpec(spec) { return spec.mega && spec.megaAbility ? spec.megaAbility : spec.ability; }
+// 1回の使用が命中する確率 (命中率・命中/回避ランク・特性・持ち物・天候・重力)
+function effHitChance(spec, mv, target) {
+  const ma = moveAccOf(mv) || {};
+  const md = moveData(mv) || {};
+  const ab = abilityOfSpec(spec), tab = abilityOfSpec(target);
+  if (ab === 'No Guard' || tab === 'No Guard') return 1;
+  const w = state.field.weather;
+  let base = (ma.acc === undefined || ma.acc === true) ? 1 : ma.acc / 100;
+  if (mv === 'Thunder' || mv === 'Hurricane') {
+    if (w === 'Rain' || w === 'Heavy Rain') return 1;
+    if (w === 'Sun' || w === 'Harsh Sunshine') base = 0.5;
+  }
+  if (mv === 'Blizzard' && w === 'Snow') return 1;
+  let m = 1;
+  if (ab === 'Compound Eyes') m *= 1.3;
+  if (ab === 'Hustle' && md.category === 'Physical') m *= 0.8;
+  if (spec.item === 'Wide Lens') m *= 1.1;
+  if (target.item === 'Bright Powder' || target.item === 'Lax Incense') m *= 0.9;
+  const stage = (spec.boosts?.acc || 0) - (target.boosts?.eva || 0);
+  let p = base * m * stageMul(stage);
+  if (state.field.gravity) p *= 5 / 3;
+  return Math.min(1, p);
+}
+// 1回の使用で急所になる確率 (急所ランク・特性・持ち物・急所無効特性)
+function effCritChance(side, spec, mv, target) {
+  const ma = moveAccOf(mv) || {};
+  const tab = abilityOfSpec(target);
+  if (tab === 'Battle Armor' || tab === 'Shell Armor') return 0;
+  if (ui.crit[side] || ma.willCrit) return 1;
+  const ab = abilityOfSpec(spec);
+  const rank = (ma.crit || 1) - 1 + (spec.item === 'Scope Lens' || spec.item === 'Razor Claw' ? 1 : 0) + (ab === 'Super Luck' ? 1 : 0);
+  return CRIT_RATIOS[Math.min(3, Math.max(0, rank))];
+}
+// 使用回数ごとの累積KO確率 (cum[n-1] = n回以内にKOしている確率)。純粋関数
+function koCumulative(dN, dC, h, c, curHP, maxUses = EFF_KO_MAX_USES) {
+  const per = new Map();
+  const add = (k, p) => { if (p > 0) per.set(k, (per.get(k) || 0) + p); };
+  add(0, 1 - h);
+  dN.values.forEach((v, i) => add(v, h * (1 - c) * dN.counts[i] / dN.total));
+  dC.values.forEach((v, i) => add(v, h * c * dC.counts[i] / dC.total));
+  const cum = [];
+  let m = new Map([[0, 1]]);
+  for (let n = 1; n <= maxUses; n++) {
+    const next = new Map();
+    for (const [base, p] of m) {
+      if (base >= curHP) { next.set(base, (next.get(base) || 0) + p); continue; }
+      for (const [v, q] of per) { const k = Math.min(curHP, base + v); next.set(k, (next.get(k) || 0) + p * q); }
+    }
+    m = next;
+    let ko = 0; for (const [k, p] of m) if (k >= curHP) ko += p;
+    cum.push(ko);
+  }
+  return cum;
+}
+// 技1本の実質KO: { n: KOに必要な使用回数 (累積50%以上になる最初の回数), p: その時点の累積確率, cum }
+function effectiveKOFor(side, spec, mv) {
+  if (!MOVE_ACC || !mv) return null;
+  const oppSide = side === 'mine' ? 'opps' : 'mine';
+  const target = DS(oppSide);
+  const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
+  if (!target || !defMax) return null;
+  const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
+  const tgtSpec = withCurHP(target);
+  const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
+  const opts = {
+    weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
+    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
+    atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
+    gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
+    moveSpec: buildMoveSpecs(spec)[mv],
+  };
+  const dN = damageDistribution(spec, tgtSpec, mv, { ...opts, crit: false });
+  const dC = damageDistribution(spec, tgtSpec, mv, { ...opts, crit: true });
+  if (!dN || dN.error || dN.immune || dN.status || !dN.dist || !dC || !dC.dist) return null;
+  const h = effHitChance(spec, mv, target);
+  const c = effCritChance(side, spec, mv, target);
+  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP);
+  const idx = cum.findIndex(x => x >= 0.5);
+  return idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
+}
+function effKOCellHTML(side, spec, mv, r) {
+  if (r && r.status) return '<span class="efko dim">N/A</span>';
+  if (r && r.immune) return '<span class="efko dim">IMMUNE</span>';
+  if (!MOVE_ACC) return '<span class="efko dim" title="技の命中データを読み込み中、または未取得">—</span>';
+  const ef = mv ? effectiveKOFor(side, spec, mv) : null;
+  if (!ef) return '<span class="efko dim">—</span>';
+  const tip = ef.cum.map((x, i) => `${i + 1}回: ${(x * 100).toFixed(1)}%`).join(' / ');
+  const top = ef.n ? `${ef.n}HKO` : '50%未満';
+  return `<span class="efko" title="累積KO確率 ${esc(tip)}"><span class="efko-n">${top}</span><small>${(ef.p * 100).toFixed(1)}%</small></span>`;
+}
 function koHTML(kt) {
   if (!kt) return '';
   const sure = kt.p >= 0.9999;
@@ -5026,7 +5132,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.38';
+const APP_VERSION = 'beta v0.3.39';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
@@ -5051,6 +5157,13 @@ async function fillRevLine() {
   } catch (e) {}
 }
 fillRevLine();
+const LOADER_MOVE_ACC = regDataLoader('move_accuracy', '技の命中・急所データ', false, async () => {
+  const r = await fetch('./data/move_accuracy.json');
+  const j = await r.json();
+  if (!j || typeof j !== 'object' || !Object.keys(j).length) throw new Error('move_accuracy: bad shape');
+  MOVE_ACC = j;
+  if (lastCalc) renderAll();
+});
 const LOADER_ITEMS_JA = regDataLoader('items_ja', '持ち物名', true, async () => {
   const { json: ij, source } = await fetchCriticalJson('data/items_ja.json');
   if (!ij || typeof ij !== 'object' || !Object.keys(ij).length) throw new Error('items_ja: bad shape');
