@@ -2761,7 +2761,7 @@ function movesBox(side, res) {
   const head = `<div class="mvhead">技${canMega ? ` <button class="tgl${spec.mega ? ' on' : ''}" data-mega="${side}">メガ${megaSuffix}</button>` : ' <button class="tgl megares" style="visibility:hidden" aria-hidden="true" tabindex="-1">メガ</button>'}</div>
     <div class="mvhead mid">ダメージ <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}">CRIT</button></div>
     <div class="mvhead mid">KO %</div>
-    <div class="mvhead mid">実質KO</div>`;
+    <div class="mvhead mid">実質KO率</div>`;
   const rows = [0, 1, 2, 3].map(mi => {
     const zi = zInfoFor(spec, spec.moves[mi]);
     const zon = !!(spec.moveZ && spec.moveZ[mi]);
@@ -5132,7 +5132,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.39';
+const APP_VERSION = 'beta v0.3.40';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
@@ -5255,6 +5255,7 @@ const LOADER_POKEDB = regDataLoader('pokedb_parsed', '使用率分布', true, as
       if (vg && vg.species) VGC_SETS = vg;
     } catch (e) { /* vgcpastes sets optional */ } })(),
     runDataLoader(LOADER_VGC_CORPUS),
+    runDataLoader(LOADER_MOVE_ACC),
     (async () => { try {
       const cd = await (await fetch('./data/champions_dex.json')).json();
       CHAMP = { species: new Set(cd.species || []), items: new Set(cd.items || []), moves: new Set(cd.moves || []) };
