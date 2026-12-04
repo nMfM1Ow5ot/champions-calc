@@ -153,6 +153,11 @@ body{margin:0;background:var(--bg);color:var(--ink);
 /* ---------- PokeInfo ---------- */
 .pokeinfo{display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.8rem}
 .piconbox{width:4rem; height:4rem; flex:none}
+/* 名前ラベルをスプライトの上に置く列 */
+.piconcol{display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; flex:none}
+.piconcol .playerinfo{min-width:0}
+/* 技・ダメージの右側: 6体アイコン (と プリセット/フォーカス) を名前ブロックの右横に、左寄せで置く */
+.pokeinfo > .rack{justify-content:flex-start; flex:0 1 auto; align-self:flex-start; min-width:0; margin-top:.2rem}
 .piconbox img{width:4rem; height:4rem; object-fit:contain}
 .infomain{flex:999 1 26rem; min-width:0}
 .firstline{display:flex; align-items:center; gap:.8rem}
@@ -2017,7 +2022,7 @@ function statusDDHTML(side, spec) {
 }
 
 /* ---------- panel parts (1 vs 1, Showdex PlayerCalc structure) ---------- */
-function playerBar(side) {
+function playerRackHTML(side) {
   const isOpp = side === 'opps';
   const specs = state[side];
   const rack = specs.map((spec, i) => {
@@ -2025,13 +2030,18 @@ function playerBar(side) {
     const eff = effSpecies(spec);
     return `<button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button>`;
   }).join('');
-  return `<div class="playerbar">
-    <div class="playerinfo">
+  return `<div class="rack">${presetRental[side] ? `<button class="rentalbtn" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><button type="button" class="tgl${focusModeFor(side) === 'auto' ? ' on' : ''}" data-focuspick="${side}:${focusModeFor(side) === 'auto' ? 'manual' : 'auto'}" title="フォーカス: ON=自動 / OFF=手動">自動</button></span>`}${rack}</div>`;
+}
+// 名前ラベル (自分/相手 + 入れ替えボタン + 操作)。パネルのスプライトの上に置く
+function playerInfoHTML(side) {
+  const isOpp = side === 'opps';
+  return `<div class="playerinfo">
       <div class="username">${isOpp ? '相手' : '自分'}<button type="button" class="swapteams" data-swapteams="1" title="自分と相手のチームを入れ替える" aria-label="自分と相手のチームを入れ替える"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button></div>
       <div class="playeractions"><button class="tgl on" data-noop="1" hidden>AUTO</button></div>
-    </div>
-    <div class="rack">${presetRental[side] ? `<button class="rentalbtn" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><button type="button" class="tgl${focusModeFor(side) === 'auto' ? ' on' : ''}" data-focuspick="${side}:${focusModeFor(side) === 'auto' ? 'manual' : 'auto'}" title="フォーカス: ON=自動 / OFF=手動">自動</button></span>`}${rack}</div>
-  </div>`;
+    </div>`;
+}
+function playerBar(side) {
+  return `<div class="playerbar">${playerInfoHTML(side)}${playerRackHTML(side)}</div>`;
 }
 /* ---------- 自分と相手のチームを入れ替える ----------
    6体の並び・選択中の1体・場のポケモン・側ごとの設定 (場の壁、crit、技の単体/全体、フォーカス、
@@ -2650,7 +2660,7 @@ function pokeInfo(side) {
   // テラスタイプのプルダウンはオフ時も (不可視で) 常に描画し、オン/オフで幅と高さが変わらないようにする
   const teraDDHtml = ddHTML(`tera:${side}`).replace('class="sdd', spec.terastallized ? 'class="sdd' : 'class="sdd teraoff');
   return `<div class="pokeinfo">
-    <div class="piconbox"><span class="spritewrap" data-forme="${side}" title="フォルム選択">${spriteImg(eff, sd?.baseSpecies || spec.species, '')}${ui.formePop === side ? formePopHTML(side) : ''}</span></div>
+    <div class="piconcol">${playerInfoHTML(side)}<div class="piconbox"><span class="spritewrap" data-forme="${side}" title="フォルム選択">${spriteImg(eff, sd?.baseSpecies || spec.species, '')}${ui.formePop === side ? formePopHTML(side) : ''}</span></div></div>
     <div class="infomain">
       <div class="firstline">${nameHTML}<span class="level">L50</span><span class="typesfield">${typeChips(spec)}</span><button class="tgl" data-poketetsu="${side}" style="display:none" title="ポケモン徹底攻略 (ポケ徹) でこのポケモンのページを開く">ポケ徹</button>${pokedbURL(spec) ? `<button class="tgl" data-pokedb="${side}" style="display:none" title="pokedb でこのポケモンのページを開く">pokedb</button>` : ''}</div>
       <div class="terarow"><button class="tgl${spec.dynamax ? ' on' : ''}" data-dynamax="${side}" style="display:none">ダイマックス</button><button class="tgl${spec.terastallized ? ' on' : ''}" data-tera="${side}" style="display:none">テラスタル</button><span style="display:none">${teraDDHtml}</span><button class="tgl${spec.hand ? ' on' : ''}" data-hand="${side}" title="てだすけ (このポケモンの技の威力が1.5倍)">てだすけ</button>${statusDDHTML(side, spec)}</div>
@@ -2660,6 +2670,7 @@ function pokeInfo(side) {
         <button class="statusbtn" data-statusbtn="${side}">${statusBadgeHTML(spec)}</button>
       </div>
     </div>
+    ${playerRackHTML(side)}
     <div style="display:none">${presetBox(side)}</div>
   </div>`;
 }
@@ -2997,7 +3008,6 @@ function renderPanel(side) {
   const res = !lastCalc ? null : side === 'mine' ? lastCalc.results[0] : lastCalc.oppResults[0];
   const statArr = !lastCalc ? null : side === 'mine' ? lastCalc.stats.mine[0] : lastCalc.stats.opps[0];
   return `<div class="playercalc">
-    ${playerBar(side)}
     ${pokeInfo(side)}
     ${side === 'opps' && ESTIMATE_DISPLAY ? oppInfoLine() : ''}
     <div class="tables">${movesBox(side, res)}<div class="sidecol">${metaRow(side)}${statsGrid(side, statArr)}${sideFieldBlock(side)}</div></div>
@@ -5265,7 +5275,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.72';
+const APP_VERSION = 'beta v0.3.73';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
