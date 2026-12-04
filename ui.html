@@ -11,7 +11,7 @@
 // 優先順位: URL の ?layout= (その場で保存もする) > 保存済みの選択 > 画面幅による自動判定
 try{var q=new URLSearchParams(location.search).get('layout');if(q==='sp'||q==='tablet'||q==='pc'){l=q;localStorage.setItem('champions-calc-layout',l);}}catch(e){}
 if(!l){try{l=localStorage.getItem('champions-calc-layout')||'';}catch(e){}}
-if(l!=='sp'&&l!=='tablet'&&l!=='pc'){var w=Math.min(window.innerWidth||9999, (window.screen&&screen.width)||9999);l=w<=640?'sp':(w<=1150?'tablet':'pc');}
+if(l!=='sp'&&l!=='tablet'&&l!=='pc'){l=/Mobi|Android|iPhone|iPod/i.test((navigator&&navigator.userAgent)||'')?'sp':'pc';}
 document.documentElement.setAttribute('data-layout',l);
 // PC レイアウトは端末別ページ追加前の表示方法のままにする: viewport メタを
 // 外し、ブラウザ標準の幅で描画させる (スマホ/iPad 用のときだけメタが効く)
@@ -102,6 +102,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .topbar button{font:inherit; font-size:1rem; background:var(--panel); color:var(--ink); border:none; border-radius:.5rem; padding:.4rem .8rem; cursor:pointer; box-shadow:var(--dd-shadow)}
 .topbar button:hover{background:rgba(33,150,243,.15); color:#fff}
 .topbar .theme-toggle{flex:none; white-space:nowrap}
+/* PC版/スマホ版の切り替え: 現在がPC表示ならスマホのアイコン、スマホ表示ならPCのアイコンを出す */
+.platform-toggle{display:inline-flex; align-items:center; justify-content:center; padding:.4rem .6rem}
+html[data-layout="sp"] .platform-toggle .ico-phone{display:none}
+html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .topbar .layoutsw{margin-left:auto; display:flex; flex:none; border:1px solid rgba(255,255,255,.18); border-radius:999px; overflow:hidden}
 .topbar .dbgbox{display:flex; align-items:center; gap:.4rem; flex:none}
 .topbar .specsw{display:flex; align-items:center; gap:.35rem; flex:none; font-size:.85rem; color:var(--label)}
@@ -539,6 +543,9 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
       if((l==='pc')!==(cur==='pc')&&Math.min(window.innerWidth||9999,(window.screen&&screen.width)||9999)<=1280){location.reload();return;}
       document.documentElement.setAttribute('data-layout',l);render();});render();})();</script>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" title="ライトモードに切り替え">☀️ ライト</button>
+    <button type="button" class="theme-toggle platform-toggle" id="platformToggle" aria-pressed="false" title="スマホ版に切り替え" aria-label="スマホ版に切り替え"><svg class="ico-phone" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg><svg class="ico-pc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="16" x2="12" y2="21"/></svg></button>
+    <script>(function(){var b=document.getElementById('platformToggle');if(!b)return;function render(){var sp=document.documentElement.getAttribute('data-layout')==='sp';b.setAttribute('aria-pressed',sp?'true':'false');var t=sp?'PC版に切り替え':'スマホ版に切り替え';b.title=t;b.setAttribute('aria-label',t);}
+      b.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-layout')==='sp'?'pc':'sp';document.documentElement.setAttribute('data-layout',next);try{localStorage.setItem('champions-calc-layout',next);}catch(e){}render();});render();})();</script>
   </div>
   <script>(function(){var btn=document.getElementById('themeToggle');if(!btn)return;function render(){var light=document.documentElement.getAttribute('data-theme')==='light';btn.textContent=light?'🌙 ダーク':'☀️ ライト';btn.setAttribute('aria-pressed',light?'true':'false');btn.title=light?'ダークモードに切り替え':'ライトモードに切り替え';}btn.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('champions-calc-theme',next);}catch(e){}render();});render();})();</script>
   <div class="arena">
@@ -5298,7 +5305,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.87';
+const APP_VERSION = 'beta v0.3.88';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
