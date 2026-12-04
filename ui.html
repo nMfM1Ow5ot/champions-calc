@@ -89,7 +89,9 @@ body{margin:0;background:var(--bg);color:var(--ink);
   min-height:100vh; display:flex; flex-direction:column}
 .wrap{width:100%; max-width:124rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
 /* 天候「はれ」の背景動画: 画面全体の奥に敷き、現在のテーマ色の半透明の膜をかけて文字を読みやすくする */
-.skybg{display:none; position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
+/* z-index:-1 だと body の背景の下に隠れるため、0 にして内容 (.wrap) を前面に出す */
+.skybg{display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.wrap{position:relative; z-index:1}
 .skybg video{width:100%; height:100%; object-fit:cover; display:block}
 .skybg::after{content:''; position:absolute; inset:0; background:var(--bg); opacity:.72}
 html[data-weather="sun"] .skybg{display:block}
@@ -5316,7 +5318,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.90';
+const APP_VERSION = 'beta v0.3.91';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
