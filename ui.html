@@ -446,7 +446,7 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .pokeinfo > .rack .presetbtn{min-width:17rem}
 .iepop{position:absolute; top:calc(100% + 12px); left:0; z-index:70; width:min(36rem, 86vw); box-sizing:border-box; padding:.6rem; background:var(--bg); border:1px solid var(--line); border-radius:1rem; box-shadow:var(--shadow)}
 .iepop::before{content:''; position:absolute; top:-7px; left:1.6rem; width:12px; height:12px; background:var(--bg); border-left:1px solid var(--line); border-top:1px solid var(--line); transform:rotate(45deg)}
-.iebox{display:block; width:100%; box-sizing:border-box; min-height:9rem; resize:vertical; font-family:ui-monospace, monospace; font-size:.85rem; line-height:1.5; color:var(--ink); background:rgba(127,127,127,.12); border:1px solid rgba(127,127,127,.3); border-radius:.6rem; padding:.5rem .6rem}
+.iebox{display:block; width:100%; box-sizing:border-box; height:17rem; min-height:9rem; resize:vertical; font-family:ui-monospace, monospace; font-size:.85rem; line-height:1.5; color:var(--ink); background:rgba(127,127,127,.12); border:1px solid rgba(127,127,127,.3); border-radius:.6rem; padding:.5rem .6rem}
 .evctl{display:inline-flex; align-items:center; gap:.1rem}
 .evctl .evfield input{width:2.2rem}
 .evq{width:1.1rem; height:1.1rem; border-radius:50%; border:none; background:rgba(255,255,255,.05); color:var(--dim); cursor:pointer; font-size:.7rem; line-height:1; padding:0; flex:none}
@@ -5400,7 +5400,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.113';
+const APP_VERSION = 'beta v0.3.114';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
