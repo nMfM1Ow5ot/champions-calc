@@ -333,7 +333,7 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .efko{justify-self:center; text-align:center; line-height:1.2; font-size:1rem; white-space:nowrap}
 .efko small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
 .efko.dim{color:var(--label); font-size:.95rem}
-.movesgrid{--mvcols:14.5rem 11.5rem 7.5rem 9rem; --mvgap:.6rem; display:flex; flex-direction:column; gap:.3rem}
+.movesgrid{--mvcols:21.5rem 9.5rem 5.5rem 7rem; --mvgap:.6rem; display:flex; flex-direction:column; gap:.3rem}
 .mvrow{display:grid; grid-template-columns:var(--mvcols); column-gap:var(--mvgap); align-items:center; position:relative}
 .mvrow[data-mvrow]{cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-x}
 .mvrow.dragging{z-index:3; cursor:grabbing; box-shadow:0 4px 12px rgba(0,0,0,.45); border-radius:.6rem}
@@ -5154,7 +5154,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.52';
+const APP_VERSION = 'beta v0.3.53';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
