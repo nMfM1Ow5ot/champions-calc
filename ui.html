@@ -359,6 +359,7 @@ input.estin{border:none; outline:none; width:100%; font:inherit; cursor:text; pa
 input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .mvhead{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.9rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); display:flex; align-items:center; gap:.6rem}
 .mvhead.mid{justify-content:center}
+.mvhead .mvsig{margin-left:auto; width:calc(16px + .4rem); text-align:center; flex:none}
 .dmgbtn{justify-self:center; font:inherit; font-size:1.05rem; background:none; border:none; color:var(--ink); cursor:pointer; text-align:left; padding:.2rem .3rem; border-radius:.4rem; white-space:nowrap; position:relative}
 .rolltip{position:absolute; left:50%; bottom:calc(100% + 7px); transform:translateX(-50%); background:#3a3f4a; color:#fff; font-size:.82rem; font-weight:400; line-height:1.45; padding:.4rem .55rem; border-radius:.45rem; white-space:normal; width:max-content; max-width:24rem; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; visibility:hidden; transition:opacity .12s; z-index:80; pointer-events:none}
 .rolltip::after{content:''; position:absolute; left:50%; top:100%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#3a3f4a; border-bottom:0}
@@ -2781,7 +2782,8 @@ function movesBox(side, res) {
   const spec = DS(side);
   const canMega = spec.megaSpecies || megaFormeOf(spec.species);
   const megaSuffix = spec.mega && spec.megaSpecies ? (spec.megaSpecies.match(/-(X|Y|Z)$/)?.[1] || '') : '';
-  const head = `<div class="mvhead">技${canMega ? ` <button class="tgl${spec.mega ? ' on' : ''}" data-mega="${side}">メガ${megaSuffix}</button>` : ' <button class="tgl megares" style="visibility:hidden" aria-hidden="true" tabindex="-1">メガ</button>'}</div>
+  // 技列の右端 (チェックボックスの真上) に合計列のタイトル「Σ」を置く。幅はチェックボックスに合わせる
+  const head = `<div class="mvhead">技${canMega ? ` <button class="tgl${spec.mega ? ' on' : ''}" data-mega="${side}">メガ${megaSuffix}</button>` : ' <button class="tgl megares" style="visibility:hidden" aria-hidden="true" tabindex="-1">メガ</button>'}<span class="mvsig" aria-hidden="true">Σ</span></div>
     <div class="mvhead mid">ダメージ <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}">CRIT</button></div>
     <div class="mvhead mid">KO %</div>
     <div class="mvhead mid">実質 KO %</div>`;
@@ -2791,7 +2793,9 @@ function movesBox(side, res) {
     const zja = zi && zi.name ? (NAMES.moves[idOf(zi.name)] || zi.name) : '';
     // 合計用チェック: Z ボタン (zwrap) の直後に並べる。Z の無い技でも同じ位置 (右隣) に出す
     const chkKey = `${side}:${state.sel[side]}:${mi}`;
-    const chk = `<input type="checkbox" class="mvchk" data-mvchk="${chkKey}" title="この技を合計ダメージに含める" aria-label="合計に含める"${moveChecks[chkKey] ? ' checked' : ''}${spec.moves[mi] ? '' : ' disabled'}>`;
+    // 合計対象は攻撃技のみ。変化技・技なしは同じ位置に非表示のチェックを置いて列の並びを揃える
+    const isAtk = !!spec.moves[mi] && (moveData(spec.moves[mi]) || {}).category !== 'Status';
+    const chk = `<input type="checkbox" class="mvchk" data-mvchk="${chkKey}" title="この技を合計ダメージに含める" aria-label="合計に含める"${moveChecks[chkKey] && isAtk ? ' checked' : ''}${isAtk ? '' : ' disabled style="visibility:hidden"'}>`;
     const zBtn = zi ? `<span class="zwrap"><button class="tgl${zon ? ' on' : ''}" data-zmove="${side}:${mi}" title="${esc(zi.name ? 'Zワザ: ' + zja + ' (' + zi.name + ')' : 'Zワザ')}">Z</button>${chk}</span>` : '';
     regDD(`move:${side}:${mi}`, {
       options: moveOptionsFor(spec), value: spec.moves[mi] || '', clearable: true, placeholder: '（技なし）',
@@ -2995,7 +2999,8 @@ function comboAttack(side, withRows) {
   state[side].forEach((spec, t) => (spec.moves || []).forEach((mv, mi) => {
     if (!mv) return;
     total++;
-    if (moveChecks[`${side}:${t}:${mi}`]) picks.push({ spec, mv, mi });
+    // 合計対象は攻撃技のみ (変化技はチェックできないため、古い設定が残っていても除外する)
+    if (moveChecks[`${side}:${t}:${mi}`] && (moveData(mv) || {}).category !== 'Status') picks.push({ spec, mv, mi });
   }));
   const out = { n: picks.length, total, used: 0, zSkipped: 0 };
   if (!total) return out;
@@ -5226,7 +5231,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.63';
+const APP_VERSION = 'beta v0.3.64';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
