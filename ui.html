@@ -413,6 +413,8 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .fieldcalc .fcombo-r{justify-self:end}
 .combo{font-size:1.05rem; color:var(--ink); white-space:nowrap}
 .combo-ko{margin-left:.4rem}
+.combo-eff{display:inline-block; vertical-align:middle; margin-left:.4rem; text-align:center; line-height:1.2; white-space:nowrap}
+.combo-eff small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
 .combo-sigma{color:var(--blue); font-weight:700}
 .combo-wrap{position:relative; display:inline-flex; align-items:center; gap:.4rem; flex-wrap:wrap}
 .combo-btn{font-size:.9rem; padding:.2rem .6rem; white-space:nowrap}
@@ -3002,15 +3004,18 @@ function comboAttack(side, withRows) {
   const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
   const tgtSpec = withCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
-  const calc = (spec, mv, mi) => damageDistribution(spec, tgtSpec, mv, {
+  const calc = (spec, mv, mi, crit = !!ui.crit[side]) => damageDistribution(spec, tgtSpec, mv, {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
     magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
     // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
-    moveSpec: buildMoveSpecs(spec)[mv], crit: !!ui.crit[side],
+    moveSpec: buildMoveSpecs(spec)[mv], crit,
   });
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
+  // 実質KO用: 1ターンで選択技を全部打つときのダメージ分布 (各技は 命中 × (通常/急所) の確率で寄与、外れは 0)
+  let turn = new Map([[0, 1]]);
+  let effOK = !!MOVE_ACC;
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
     if ((spec.curHPPercent ?? 100) <= 0) continue;
@@ -3021,9 +3026,29 @@ function comboAttack(side, withRows) {
     const next = new Map();
     for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
     m = next;
+    if (effOK) {
+      const dN = calc(spec, mv, mi, false), dC = calc(spec, mv, mi, true);
+      if (!dN || !dC || dN.error || dC.error || dN.immune || dC.immune || dN.status || !dN.dist || !dC.dist) effOK = false;
+      else {
+        const h = effHitChance(spec, mv, target), c = effCritChance(side, spec, mv, target);
+        const per = new Map();
+        const add = (k, p) => { if (p > 0) per.set(k, (per.get(k) || 0) + p); };
+        add(0, 1 - h);
+        dN.dist.values.forEach((v, i) => add(v, h * (1 - c) * dN.dist.counts[i] / dN.dist.total));
+        dC.dist.values.forEach((v, i) => add(v, h * c * dC.dist.counts[i] / dC.dist.total));
+        turn = convolveCap(turn, per, curHP);
+      }
+    }
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
+  // 実質KO (Σ): 1ターン分の分布を使用回数ごとに畳み込み、50%に届く最初のターンを求める
+  let eff = null;
+  if (effOK && out.used > 0) {
+    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, 0.5 - 1e-9);
+    const idx = cum.findIndex(x => x >= 0.5 - 1e-9);
+    eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
+  }
   // 一覧用: 登録済みの全技 (チェック有無に関係なく) を 1 ターン単独のダメージ/KO つきで返す
   let rows = null;
   if (withRows) {
@@ -3050,7 +3075,25 @@ function comboAttack(side, withRows) {
       rows.push(row);
     }));
   }
-  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, dist: m, curHP, rows };
+  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, dist: m, curHP, rows, eff };
+}
+// 2つのダメージ分布を畳み込む (合計は curHP で打ち切り: 倒した後の値は区別しない)
+function convolveCap(a, b, cap) {
+  const out = new Map();
+  for (const [x, p] of a) for (const [y, q] of b) { const k = Math.min(cap, x + y); out.set(k, (out.get(k) || 0) + p * q); }
+  return out;
+}
+// 1ターン分の分布 turn を n ターン畳み込み、cum[n-1] = n ターン以内にKOしている確率 (stopAt に達したら打ち切り)
+function koCumTurns(turn, curHP, maxTurns, stopAt) {
+  const cum = [];
+  let m = new Map([[0, 1]]);
+  for (let n = 1; n <= maxTurns; n++) {
+    m = convolveCap(m, turn, curHP);
+    let ko = 0; for (const [k, p] of m) if (k >= curHP) ko += p;
+    cum.push(ko);
+    if (ko >= stopAt) break;
+  }
+  return cum;
 }
 function koTurns(m, hp) {
   let cur = new Map([[0, 1]]);
@@ -3169,6 +3212,10 @@ function effKOCellHTML(side, spec, mv, r) {
   if (!MOVE_ACC) return '<span class="efko dim" title="技の命中データを読み込み中、または未取得">—</span>';
   const ef = mv ? effectiveKOFor(side, spec, mv) : null;
   if (!ef) return '<span class="efko dim">—</span>';
+  return effKOSpanHTML(ef, 'efko');
+}
+// 実質KOの表示 (上段 nHKO・色、下段 確率)。セル用 (efko) と Σ 用 (combo-eff) で共通
+function effKOSpanHTML(ef, cls) {
   const shown = ef.cum.slice(0, 10);
   const tip = shown.map((x, i) => `${i + 1}回: ${(x * 100).toFixed(1)}%`).join(' / ') + (ef.cum.length > shown.length ? ' / …' : '');
   // 探索上限まで50%に届かない場合も、正確な回数の代わりに「上限超」と表示する (通常は必ず nHKO が出る)
@@ -3176,7 +3223,7 @@ function effKOCellHTML(side, spec, mv, r) {
   // KO % と同じ色の決め方: 1回で倒せる確率は (確実でも確率でも) 緑、2〜3回は橙、4回以上は赤
   const col = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[ef.n ? (ef.n === 1 ? 'g' : koColor(ef.n, false)) : 'r'];
   const colStyle = col ? ` style="color:${col}"` : '';
-  return `<span class="efko" title="累積KO確率 ${esc(tip)}"><span class="efko-n"${colStyle}>${top}</span><small>${(ef.p * 100).toFixed(1)}%</small></span>`;
+  return `<span class="${cls}" title="累積KO確率 ${esc(tip)}"><span class="efko-n"${colStyle}>${top}</span><small>${(ef.p * 100).toFixed(1)}%</small></span>`;
 }
 function koHTML(kt) {
   if (!kt) return '';
@@ -3206,10 +3253,13 @@ function comboBoxHTML(side) {
     const note = r.zSkipped ? `<div class="combo-note">Z技 ${r.zSkipped} 件は合計から除外</div>` : '';
     list = `<div class="combo-list ${side === 'mine' ? 'l' : 'r'}">${body}${note}</div>`;
   }
+  // Σ は選択技が0件でも常時表示する (計算できるものが無いときは「—」)。KO % と実質KO (2段表示) を並べる
   let sum = '';
-  if (r.used && !r.error) {
-    const dmg = `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%`;
-    sum = `<div class="combo"><span><b class="combo-sigma">Σ</b> ${dmg}</span> ${koHTML(koTurns(r.dist, r.curHP))}</div>`;
+  if (!r.error) {
+    const dmg = r.used ? `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%` : '—';
+    const ko = r.used ? koHTML(koTurns(r.dist, r.curHP)) : '';
+    const eff = r.used && r.eff ? effKOSpanHTML(r.eff, 'combo-eff') : '';
+    sum = `<div class="combo"><span><b class="combo-sigma">Σ</b> ${dmg}</span> ${ko}${eff}</div>`;
   }
   return `<div class="combo-wrap">${side === 'mine' ? sum + btn : btn + sum}${list}</div>`;
 }
@@ -5176,7 +5226,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.62';
+const APP_VERSION = 'beta v0.3.63';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
