@@ -518,10 +518,10 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 <div class="wrap">
   <div class="topbar">
     <div class="titlebox"><h1>champions-calc</h1><div class="revline" id="revLine"></div></div>
-    <div class="flagbox"><button type="button" id="battleFlagBtn">試合開始</button></div>
+    <div class="flagbox" style="display:none"><button type="button" id="battleFlagBtn">試合開始</button></div>
     <div class="loadwarn" id="loadWarn" data-loadretry hidden></div>
     <div class="loadwarn" id="reloadNote" data-reloadnow hidden></div>
-    <div class="cam" id="camBox">チーム画面を取り込む
+    <div class="cam" id="camBox" style="display:none">チーム画面を取り込む
       <button data-capture="ability">能力画面を撮影</button>
       <button data-capture="status">ステータス画面を撮影</button><span id="capStatusText"></span>
       <span id="camstat"></span>
@@ -5298,7 +5298,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.86';
+const APP_VERSION = 'beta v0.3.87';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
