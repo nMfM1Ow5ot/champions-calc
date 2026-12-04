@@ -92,10 +92,9 @@ body{margin:0;background:var(--bg);color:var(--ink);
 /* z-index:-1 だと body の背景の下に隠れるため、0 にして内容 (.wrap) を前面に出す */
 .skybg{display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
 .wrap{position:relative; z-index:1}
-.skybg video{width:100%; height:100%; object-fit:cover; display:block}
+.skybg img{width:100%; height:100%; object-fit:cover; display:block}
 .skybg::after{content:''; position:absolute; inset:0; background:var(--bg); opacity:.72}
 html[data-weather="sun"] .skybg{display:block}
-@media (prefers-reduced-motion: reduce){ html[data-weather="sun"] .skybg video{display:none} }
 /* 上部のヘッダー: スクロールしても常に上に固定する (背景を付けて下の内容が透けないようにする) */
 .topbar{position:sticky; top:0; z-index:60; display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin:0 -1.6rem 1rem; padding:.7rem 1.6rem; background:var(--bg); box-shadow:0 1px 0 var(--line)}
 .topbar h1{font-family:'Work Sans',sans-serif; font-size:1.5rem; margin:0; color:#fff; font-weight:700}
@@ -529,7 +528,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 </style>
 </head>
 <body>
-  <div class="skybg" aria-hidden="true"><video autoplay muted loop playsinline preload="auto"><source src="./assets/weather-sun.mp4" type="video/mp4"><source src="./assets/weather-sun.webm" type="video/webm"></video></div>
+  <div class="skybg" aria-hidden="true"><img src="./assets/weather-sun.jpg" alt="" decoding="async"></div>
 <div class="wrap">
   <div class="topbar">
     <div class="titlebox"><h1>champions-calc</h1><div class="revline" id="revLine"></div></div>
@@ -3603,15 +3602,8 @@ function speedListHTML() {
   return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
-  // 天候「はれ」のときだけ背景に動画を流す (ライト/ダークの配色は変えない)
+  // 天候「はれ」のときだけ背景に画像を表示 (ライト/ダークの配色は変えない)
   document.documentElement.dataset.weather = state.field.weather === 'Sun' ? 'sun' : '';
-  // 非表示から表示に変わった時に自動再生が始まらないことがあるため、明示的に再生・停止する
-  const skyVideo = document.querySelector('.skybg video');
-  if (skyVideo) {
-    skyVideo.muted = true;
-    if (state.field.weather === 'Sun') { if (skyVideo.paused) skyVideo.play().catch(() => {}); }
-    else if (!skyVideo.paused) skyVideo.pause();
-  }
   const ae = document.activeElement;
   for (const [wrap, session] of presetImeSessions) {
     if (!wrap.isConnected) { clearTimeout(session.timer); presetImeSessions.delete(wrap); }
@@ -5325,7 +5317,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.93';
+const APP_VERSION = 'beta v0.3.94';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
