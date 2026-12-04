@@ -2831,9 +2831,9 @@ function movesBox(side, res) {
   const canMega = spec.megaSpecies || megaFormeOf(spec.species);
   const megaSuffix = spec.mega && spec.megaSpecies ? (spec.megaSpecies.match(/-(X|Y|Z)$/)?.[1] || '') : '';
   // 技列の右端 (チェックボックスの真上) に合計列のタイトル「Σ」を置く。幅はチェックボックスに合わせる
-  // てだすけは技の見出し (技の右横) に置く (メガ進化ボタンと入れ替え)
-  const head = `<div class="mvhead">技 <button class="tgl${spec.hand ? ' on' : ''}" data-hand="${side}" title="てだすけ (このポケモンの技の威力が1.5倍)">てだすけ</button><span class="mvsig" aria-hidden="true">Σ</span></div>
-    <div class="mvhead mid">ダメージ <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}">CRIT</button></div>
+  // 技の見出し: てだすけ → 急所 (旧 CRIT) の順に並べる。Σ は右端
+  const head = `<div class="mvhead">技 <button class="tgl${spec.hand ? ' on' : ''}" data-hand="${side}" title="てだすけ (このポケモンの技の威力が1.5倍)">てだすけ</button> <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}" title="急所に当たる計算 (ON で急所ダメージを表示)">急所</button><span class="mvsig" aria-hidden="true">Σ</span></div>
+    <div class="mvhead mid">ダメージ</div>
     <div class="mvhead mid">KO %</div>
     <div class="mvhead mid">実質 KO %</div>`;
   const rows = [0, 1, 2, 3].map(mi => {
@@ -5283,7 +5283,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.75';
+const APP_VERSION = 'beta v0.3.76';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
