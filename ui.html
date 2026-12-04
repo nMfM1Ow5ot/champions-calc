@@ -330,7 +330,11 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
 .sidefield-chips .tgl{font-size:.78rem; padding:.22rem .5rem; text-transform:none; white-space:nowrap}
 .movesbox{flex:2; min-width:0; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1.2rem}
-.movesgrid{display:grid; grid-template-columns:minmax(15rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); column-gap:1rem; row-gap:.3rem; align-items:center}
+.movesgrid{--mvcols:minmax(15rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); --mvgap:1rem; display:flex; flex-direction:column; gap:.3rem}
+.mvrow{display:grid; grid-template-columns:var(--mvcols); column-gap:var(--mvgap); align-items:center; position:relative}
+.mvrow[data-mvrow]{cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-x}
+.mvrow.dragging{z-index:3; cursor:grabbing; box-shadow:0 4px 12px rgba(0,0,0,.45); border-radius:.6rem}
+.mvrow.mvshift{transition:transform .15s ease}
 .mvcell{position:relative; display:flex; align-items:center; gap:.35rem; min-width:0}
 .mvcell .sdd{flex:1; min-width:0}
 .zwrap{position:absolute; left:calc(100% + .35rem); top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:.35rem; white-space:nowrap; z-index:2}
@@ -443,7 +447,7 @@ html[data-layout="tablet"]{font-size:12.5px}
 html[data-layout="tablet"] .wrap{padding:1rem 1rem 1.4rem}
 html[data-layout="tablet"] .tables{gap:.8rem}
 html[data-layout="tablet"] .movesbox{padding:.8rem .8rem 1rem}
-html[data-layout="tablet"] .movesgrid{grid-template-columns:minmax(11rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); column-gap:.7rem}
+html[data-layout="tablet"] .movesgrid{--mvcols:minmax(11rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr); --mvgap:.7rem}
 html[data-layout="tablet"] .statswrap{padding:0 .4rem}
 html[data-layout="tablet"] .statsgrid{column-gap:.5rem}
 /* スマホ用: 技表と能力表を縦積みにし、タップしやすい大きさに寄せる */
@@ -463,7 +467,7 @@ html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:
 html[data-layout="sp"] .hpbar{width:7rem}
 html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
 html[data-layout="sp"] .movesbox{padding:.7rem .7rem .9rem}
-html[data-layout="sp"] .movesgrid{grid-template-columns:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.95fr); column-gap:.6rem}
+html[data-layout="sp"] .movesgrid{--mvcols:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.95fr); --mvgap:.6rem}
 html[data-layout="sp"] .statswrap{padding:0 .2rem}
 html[data-layout="sp"] .statsgrid{column-gap:.4rem}
 html[data-layout="sp"] .bstbtn{width:1.9rem; height:1.9rem}
@@ -2078,11 +2082,96 @@ function endRackDrag(e) {
 }
 document.addEventListener('pointerup', endRackDrag);
 document.addEventListener('pointercancel', endRackDrag);
-// ドラッグの後に発生するクリック (枠の選択) は抑止する
+/* ---------- 技の並べ替え (行ごとドラッグ) ----------
+   技名・ダメージ・KO率を1行として、行全体を上下にスライドして並べ替える。
+   並べ替えは選択中のポケモンの spec.moves と、技ごとの付随情報
+   (moveSpec / moveZ / 合計チェック) に反映する */
+function remapSlotKeys(obj, newIdxOf) {
+  const out = {};
+  for (const k of Object.keys(obj)) { const i = +k; out[i >= 0 && i < 4 ? newIdxOf(i) : k] = obj[k]; }
+  return out;
+}
+function reorderMoves(side, from, to) {
+  const spec = DS(side);
+  if (!spec || from === to || from < 0 || to < 0 || from > 3 || to > 3) return false;
+  const order = [0, 1, 2, 3];                // order[新しい位置] = 元の位置
+  const [moved] = order.splice(from, 1);
+  order.splice(to, 0, moved);
+  const newIdxOf = old => order.indexOf(old);
+  const padded = [0, 1, 2, 3].map(i => (spec.moves && spec.moves[i]) || '');
+  const next = order.map(o => padded[o]);
+  // 末尾の空欄は、元の技数を下回らない範囲で詰める
+  const origLen = Array.isArray(spec.moves) ? spec.moves.length : 4;
+  let end = next.length; while (end > 0 && !next[end - 1]) end--;
+  spec.moves = next.slice(0, Math.max(end, Math.min(origLen, 4)));
+  if (spec.moveSpec) spec.moveSpec = remapSlotKeys(spec.moveSpec, newIdxOf);
+  if (spec.moveZ) spec.moveZ = remapSlotKeys(spec.moveZ, newIdxOf);
+  // 合計チェックは「側:枠:技番号」のキー。選択中の枠の技番号だけ付け替える
+  const prefix = `${side}:${state.sel[side]}:`;
+  const saved = [];
+  for (const k of Object.keys(moveChecks)) {
+    if (!k.startsWith(prefix)) continue;
+    const mi = +k.slice(prefix.length);
+    if (mi >= 0 && mi < 4) { saved.push([prefix + newIdxOf(mi), moveChecks[k]]); delete moveChecks[k]; }
+  }
+  for (const [k, v] of saved) moveChecks[k] = v;
+  return true;
+}
+let moveDrag = null;
+let moveDragEndedAt = 0;
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const row = e.target.closest?.('.mvrow[data-mvrow]');
+  if (!row || e.target.closest('input, select, textarea, [data-mspec]')) return;
+  const [side, i] = row.dataset.mvrow.split(':');
+  moveDrag = { side, from: +i, startY: e.clientY, active: false, rows: null, centers: null, gap: 0, height: 0, target: +i };
+});
+document.addEventListener('pointermove', e => {
+  const d = moveDrag;
+  if (!d) return;
+  const dy = e.clientY - d.startY;
+  if (!d.active) {
+    if (Math.abs(dy) < RACK_DRAG_THRESHOLD) return;
+    d.active = true;
+    d.rows = [...document.querySelectorAll(`.mvrow[data-mvrow^="${d.side}:"]`)];
+    const rects = d.rows.map(el => el.getBoundingClientRect());
+    d.centers = rects.map(r => r.top + r.height / 2);
+    d.height = rects[d.from]?.height || 0;
+    d.gap = rects.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0;
+    d.rows[d.from]?.classList.add('dragging');
+  }
+  const origC = d.centers[d.from] + dy;
+  const others = d.centers.filter((_, j) => j !== d.from);
+  d.target = Math.max(0, Math.min(d.rows.length - 1, others.filter(c => c < origC).length));
+  const block = d.height + d.gap;
+  d.rows.forEach((el, j) => {
+    if (j === d.from) { el.style.transform = `translateY(${dy}px)`; return; }
+    let shift = 0;
+    if (d.target > d.from && j > d.from && j <= d.target) shift = -block;
+    else if (d.target < d.from && j < d.from && j >= d.target) shift = block;
+    el.classList.add('mvshift');
+    el.style.transform = shift ? `translateY(${shift}px)` : '';
+  });
+});
+function endMoveDrag() {
+  const d = moveDrag;
+  if (!d) return;
+  moveDrag = null;
+  if (!d.active) return;
+  moveDragEndedAt = Date.now();
+  d.rows.forEach(el => { el.classList.remove('dragging', 'mvshift'); el.style.transform = ''; });
+  if (reorderMoves(d.side, d.from, d.target)) calcAll();
+  else renderAll();
+}
+document.addEventListener('pointerup', endMoveDrag);
+document.addEventListener('pointercancel', endMoveDrag);
+// ドラッグの後に発生するクリック (枠の選択・技の選択・計算結果コピー) は抑止する
 document.addEventListener('click', e => {
-  if (Date.now() - rackDragEndedAt < 400 && e.target.closest?.('.picon[data-icon]')) { e.preventDefault(); e.stopPropagation(); }
+  const recentRack = Date.now() - rackDragEndedAt < 400 && e.target.closest?.('.picon[data-icon]');
+  const recentMove = Date.now() - moveDragEndedAt < 400 && e.target.closest?.('.mvrow[data-mvrow]');
+  if (recentRack || recentMove) { e.preventDefault(); e.stopPropagation(); }
 }, true);
-document.addEventListener('dragstart', e => { if (e.target.closest?.('.picon[data-icon]')) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target.closest?.('.picon[data-icon], .mvrow[data-mvrow]')) e.preventDefault(); });
 
 /* ---------- チームプリセット (サイドごとの構成の保存/切替/削除) ---------- */
 const PRESET_STORE_KEY = 'champions-calc-presets-v1';
@@ -2763,11 +2852,12 @@ function movesBox(side, res) {
     else if (r && cr && !r.status && !r.immune && !r.error && (cr.lo < r.minPct - 0.05 || cr.hi > r.maxPct + 0.05)) {
       sub = `<span class="candsub" title="相手の型候補（事後確率 ${Math.round((lastCalc.candRanges.acc || 0) * 100)}% 分）を通じたダメージ範囲">候補 ${fmtPct(cr.lo)}–${fmtPct(cr.hi)}%</span>`;
     }
-    return `<div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn || `<span class="zwrap">${chk}</span>`}</div>
+    // 1行 (技名・ダメージ・KO率) を1つのまとまりとして扱い、行ごとドラッグで並べ替える
+    return `<div class="mvrow" data-mvrow="${side}:${mi}"><div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn || `<span class="zwrap">${chk}</span>`}</div>
       <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}</button>
-      <span class="ko"${koStyle}>${ko}</span>`;
+      <span class="ko"${koStyle}>${ko}</span></div>`;
   }).join('');
-  return `<div class="movesbox"><div class="movesgrid">${head}${rows}</div></div>`;
+  return `<div class="movesbox"><div class="movesgrid"><div class="mvrow mvrowhead">${head}</div>${rows}</div></div>`;
 }
 // 型推定 (estimator) と連携した能力値の表示。一時的に無効化している (true で再有効)
 const ESTIMATE_DISPLAY = false;
@@ -4936,7 +5026,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.37';
+const APP_VERSION = 'beta v0.3.38';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
