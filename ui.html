@@ -229,6 +229,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .metahrow .sdd-control{height:1.9rem; padding:0 .5rem; box-sizing:border-box; align-items:center; min-width:0}
 .metahrow .sdd-value, .metahrow .sdd-input{flex:1 1 0; min-width:0; font-size:13px; line-height:1.3; padding:0; height:100%; display:flex; align-items:center}
 .metahrow .sdd-input{display:block}
+/* 閉じた表示は flex だと名前と使用率の間の空白が消えるため block にし、行の高さで縦中央に置く (わざ欄と同じ空白を残す) */
+.metahrow .sdd-value{display:block; line-height:1.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 /* 開いた候補の文字サイズも閉じた表示と同じ 13px に揃える */
 .metahrow .sdd-opt, .metahrow .sdd-empty, .metahrow .sdd-divider{font-size:13px}
 .metarow .col{flex:1; min-width:0}
@@ -5287,7 +5289,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.80';
+const APP_VERSION = 'beta v0.3.81';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
