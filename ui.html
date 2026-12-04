@@ -3150,7 +3150,18 @@ function comboAttack(side, withRows) {
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
   // 実質KO用: 1ターンで選択技を全部打つときのダメージ分布 (各技は 命中 × (通常/急所) の確率で寄与、外れは 0)
   const pickTurnDists = [];
-  let effOK = !!MOVE_ACC;
+  const normTurnDists = [];
+  let effOK = !!MOVE_ACC, normOK = true;
+  // 1ターンで選択技を全部打つ分布 (技ごとのターン分布を畳み込む)
+  const convolveTurns = lists => {
+    const out = [];
+    for (let t = 0; t < EFF_TURN_CAP; t++) {
+      let acc = new Map([[0, 1]]);
+      for (const td of lists) acc = convolveCap(acc, new Map(td[t]), curHP);
+      out.push([...acc]);
+    }
+    return out;
+  };
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
     if ((spec.curHPPercent ?? 100) <= 0) continue;
@@ -3161,6 +3172,11 @@ function comboAttack(side, withRows) {
     const next = new Map();
     for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
     m = next;
+    // 通常KO: 命中・外れなし (h=1)、急所は表と同じ設定。単体の通常KO % と同じターン処理 (ランク変化・残留効果)
+    if (normOK) {
+      const tdN = effTurnDists(side, spec, mv, target, optsFor(spec, mv), 1, ui.crit[side] ? 1 : 0);
+      if (!tdN) normOK = false; else normTurnDists.push(tdN);
+    }
     if (effOK) {
       // 単体の実質KOと同じ: ターンごとの命中・急所の混合分布 (ランク変化つき) を技ごとに作る
       const h = effHitChance(spec, mv, target), c = effCritChance(side, spec, mv, target);
@@ -3170,17 +3186,13 @@ function comboAttack(side, withRows) {
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
+  // 通常KO (Σ): 選択技を1ターンで全部打つ分布から、単体の通常KO % と同じ方式で求める
+  let koN = null;
+  if (normOK && out.used > 0 && normTurnDists.length) koN = normKOFromDists(convolveTurns(normTurnDists), target, defMax, curHP);
   // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
   if (effOK && out.used > 0 && pickTurnDists.length) {
-    // 1ターンで選択技を全部打つ分布 = 各技のそのターンの分布を畳み込み (ターンごとに別々に)
-    const turnDists = [];
-    for (let t = 0; t < EFF_TURN_CAP; t++) {
-      let acc = new Map([[0, 1]]);
-      for (const td of pickTurnDists) acc = convolveCap(acc, new Map(td[t]), curHP);
-      turnDists.push([...acc]);
-    }
-    const cum = effDynCum(turnDists, target, defMax, curHP);
+    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP);
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -3204,13 +3216,16 @@ function comboAttack(side, withRows) {
         if (d && d.immune) row.immune = true;
         if (d && !d.error && !d.immune && !d.status && d.dist) {
           const pm = new Map(d.dist.values.map((v, i) => [v, d.dist.counts[i] / d.dist.total]));
-          row.minPct = d.min / defMax * 100; row.maxPct = d.max / defMax * 100; row.kt = koTurns(pm, curHP);
+          row.minPct = d.min / defMax * 100; row.maxPct = d.max / defMax * 100;
+          // 行の通常KO も単体の通常KO % と同じ動的計算 (ランク変化・残留効果)。失敗時のみ従来の計算に戻す
+          const tdR = effTurnDists(side, spec, mv, target, optsFor(spec, mv), 1, ui.crit[side] ? 1 : 0);
+          row.kt = tdR ? normKOFromDists(convolveTurns([tdR]), target, defMax, curHP) : koTurns(pm, curHP);
         }
       }
       rows.push(row);
     }));
   }
-  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, dist: m, curHP, rows, eff };
+  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, koN, dist: m, curHP, rows, eff };
 }
 // 2つのダメージ分布を畳み込む (合計は curHP で打ち切り: 倒した後の値は区別しない)
 function convolveCap(a, b, cap) {
@@ -3434,6 +3449,12 @@ function effTurnDists(side, spec, mv, target, opts, h, c) {
   return dists;
 }
 // 残留効果 (毒を除く) の1ターン分の増減 (回復が正)。毒の累積は別に扱う
+// 通常KO (命中・外れなしの分布) を nHKO / 累積確率で返す。判定は koTurns と同じ 1e-9
+function normKOFromDists(dists, target, defMax, curHP) {
+  const cum = effDynCum(dists, target, defMax, curHP, 1e-9);
+  const idx = cum.findIndex(x => x >= 1e-9);
+  return idx >= 0 ? { n: idx + 1, p: cum[idx] } : null;
+}
 function effEotBase(target, defMax, n) {
   const fn = residualFn({ ...target, status: target.status === 'tox' ? undefined : target.status }, defMax);
   return fn ? fn(n) : 0;
@@ -3446,7 +3467,8 @@ function effCumulativeDynamic(side, spec, mv, target, o) {
   return effDynCum(dists, target, defMax, curHP);
 }
 // ターンごとの分布 (dists[t] = [ダメージ, 確率] の配列) から、ターン処理つきの累積KO確率を出す
-function effDynCum(dists, target, defMax, curHP) {
+// stop: 累積がこの値に届いた時点で打ち切る (実質KO は 1%、通常KO は 1e-9)
+function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P) {
   const maxHP = defMax;
   const item = target.itemLost ? '' : target.item;
   let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
@@ -3477,7 +3499,7 @@ function effDynCum(dists, target, defMax, curHP) {
     }
     total += koNow;
     cum.push(total);
-    if (total >= EFF_MIN_P) break;
+    if (total >= stop) break;
     // 極小確率の状態は計算量を抑えるために捨てる
     states = new Map([...next].filter(([, s]) => s.p > 1e-12));
     if (!states.size) { while (cum.length < EFF_KO_MAX_USES) cum.push(total); break; }
@@ -3542,7 +3564,7 @@ function comboBoxHTML(side) {
   const sigmaCls = side === 'opps' ? 'combo-sigma opp' : 'combo-sigma';
   if (!r.error) {
     const dmg = r.used ? `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%` : '—';
-    const ko = r.used ? koHTML(koTurns(r.dist, r.curHP)) : '';
+    const ko = r.used ? koHTML(r.koN) : '';
     const eff = r.used && r.eff ? effKOSpanHTML(r.eff, 'combo-eff') : '';
     sum = `<div class="combo"><span><b class="${sigmaCls}">Σ</b> ${dmg}</span> ${ko}${eff}</div>`;
   }
@@ -5557,7 +5579,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.120';
+const APP_VERSION = 'beta v0.3.121';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
