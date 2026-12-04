@@ -340,6 +340,8 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .mvrow.mvshift{transition:transform .15s ease}
 .mvcell{position:relative; display:flex; align-items:center; gap:.35rem; min-width:0}
 .mvcell .sdd{flex:1; min-width:0}
+/* 技列の Z・チェックボックスは列の中に収める (既定の absolute だとダメージ列の上に重なる) */
+.mvcell .zwrap{position:static; left:auto; top:auto; transform:none; flex:none}
 .zwrap{position:absolute; left:calc(100% + .35rem); top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:.35rem; white-space:nowrap; z-index:2}
 .mspecwrap{display:inline-flex; align-items:center; gap:.18rem; flex:none; margin-left:.35rem; margin-right:.55rem}
 .mspeclab{font-size:.68rem; color:var(--label); white-space:nowrap}
@@ -5151,7 +5153,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.45';
+const APP_VERSION = 'beta v0.3.46';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
