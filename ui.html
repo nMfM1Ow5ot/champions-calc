@@ -1804,11 +1804,19 @@ const DDREG = {};
 let openDDId = null;
 let SPECIES_OPTIONS = [], MOVE_OPTIONS = [], ITEM_OPTIONS = [], ABILITY_OPTIONS = [];
 function regDD(id, cfg) { DDREG[id] = cfg; }
+// 末尾の英語の括弧書きだけを外す。日本語部分が無い (英語のみ) 場合は残す
+function stripEnParen(s) {
+  const str = String(s || '');
+  const t = str.replace(/\s*\([A-Za-z0-9][^()]*\)\s*$/, '');
+  return t.trim() ? t : str;
+}
 function ddHTML(id) {
   const d = DDREG[id];
   if (!d) return '';
   const opt = d.options.find(o => o.v === d.value);
-  const label = d.valueLabel || (opt ? opt.l : '');
+  // 閉じた表示では末尾の英語の括弧書き (例: "まもる (Protect)" → "まもる") を省く。
+  // 開いた一覧 (o.l) は従来どおり英語の括弧書きを残す
+  const label = stripEnParen(d.valueLabel || (opt ? opt.l : ''));
   // 使用率のある選択肢は、閉じた表示にも率を併記する (一覧と同じ % 表示)
   const rateHtml = opt && opt.rate != null ? ` <span class="ddrate">${opt.rate}%</span>` : '';
   return `<div class="sdd${d.highlight ? ' highlight' : ''}${d.bare ? ' bare' : ''}" data-sdd="${id}">
@@ -5132,7 +5140,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.40';
+const APP_VERSION = 'beta v0.3.41';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
