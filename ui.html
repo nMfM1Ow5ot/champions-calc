@@ -137,6 +137,12 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .picon.sel:not(.active) img{opacity:1}
 .picon.sel:hover{border-color:rgba(33,150,243,.8)}
 .picon.fnt img{opacity:.3; filter:grayscale(1)}
+/* 相手側は素早さリストと同じ赤系 (自分側は青のまま) */
+.picon.opp.active{background:rgba(226,87,76,.24)}
+.picon.opp.sel{border-color:rgba(226,87,76,.9)}
+.picon.opp.sel:hover{border-color:rgba(226,87,76,.8)}
+:root[data-theme="light"] .picon.opp.sel{border-color:rgba(226,87,76,.9)}
+:root[data-theme="light"] .picon.opp.sel:hover{border-color:rgba(226,87,76,.8)}
 
 /* ---------- PokeInfo ---------- */
 .pokeinfo{display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.8rem}
@@ -1979,7 +1985,7 @@ function playerBar(side) {
   const isOpp = side === 'opps';
   const specs = state[side];
   const rack = specs.map((spec, i) => {
-    const cls = ['picon', i === state.sel[side] ? 'sel' : '', state.active[side].includes(i) ? 'active' : '', (spec.curHPPercent ?? 100) <= 0 ? 'fnt' : ''].filter(Boolean).join(' ');
+    const cls = ['picon', isOpp ? 'opp' : '', i === state.sel[side] ? 'sel' : '', state.active[side].includes(i) ? 'active' : '', (spec.curHPPercent ?? 100) <= 0 ? 'fnt' : ''].filter(Boolean).join(' ');
     const eff = effSpecies(spec);
     return `<button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button>`;
   }).join('');
@@ -4843,7 +4849,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.35';
+const APP_VERSION = 'beta v0.3.36';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
