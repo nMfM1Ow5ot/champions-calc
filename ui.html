@@ -3088,11 +3088,11 @@ function comboAttack(side, withRows) {
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
-  // 実質KO (Σ): 1ターン分の分布を畳み込み、倒せる可能性が初めて出るターンを求める (通常の KO % と同じ基準)
+  // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
   if (effOK && out.used > 0) {
-    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, ANY_EPS);
-    const idx = cum.findIndex(x => x > ANY_EPS);
+    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, EFF_MIN_P);
+    const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
   // 一覧用: 登録済みの全技 (チェック有無に関係なく) を 1 ターン単独のダメージ/KO つきで返す
@@ -3166,8 +3166,9 @@ let MOVE_ACC = null;
 const CRIT_RATIOS = [1 / 24, 1 / 8, 1 / 2, 1];
 // 実質KO の探索上限 (使用回数)。命中・ダメージが低いと50%到達まで多くの使用回数が必要なため大きめにとる
 const EFF_KO_MAX_USES = 300;
-// 「倒せる可能性がある」とみなす確率の下限 (通常の KO % の nHKO と同じ基準: 1e-9 を超えれば可能性あり)
-const ANY_EPS = 1e-9;
+// 実質KO の表示基準: 累積確率が初めてこの値以上になった使用回数を nHKO とし、その時点の確率を % で出す。
+// 1% 未満のうちは回数を1つずつ増やして検討する (極小の確率で回数が前倒しされるのを防ぐ)
+const EFF_MIN_P = 0.01;
 function stageMul(s) { s = Math.max(-6, Math.min(6, s)); return s >= 0 ? (3 + s) / 3 : 3 / (3 - s); }
 function moveAccOf(mv) { return MOVE_ACC ? (MOVE_ACC[String(mv).toLowerCase().replace(/[^a-z0-9]/g, '')] || {}) : null; }
 function abilityOfSpec(spec) { return spec.mega && spec.megaAbility ? spec.megaAbility : spec.ability; }
@@ -3249,9 +3250,9 @@ function effectiveKOFor(side, spec, mv) {
   if (!dN || dN.error || dN.immune || dN.status || !dN.dist || !dC || !dC.dist) return null;
   const h = effHitChance(spec, mv, target);
   const c = effCritChance(side, spec, mv, target);
-  // 通常の KO % と同じ基準: 倒せる可能性が初めて出る使用回数を nHKO とし、その時点の累積確率を % で出す
-  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, ANY_EPS);
-  const idx = cum.findIndex(x => x > ANY_EPS);
+  // 累積確率が 1% 以上になった最初の使用回数を nHKO とし、その時点の累積確率を % で出す
+  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, EFF_MIN_P);
+  const idx = cum.findIndex(x => x >= EFF_MIN_P);
   return idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
 }
 function effKOCellHTML(side, spec, mv, r) {
@@ -5275,7 +5276,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.73';
+const APP_VERSION = 'beta v0.3.74';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
