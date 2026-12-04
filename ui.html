@@ -96,7 +96,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .skybg::after{content:''; position:absolute; inset:0; background:var(--bg); opacity:.72}
 html[data-weather="sun"] .skybg{display:block}
 /* 上部のヘッダー: スクロールしても常に上に固定する (背景を付けて下の内容が透けないようにする) */
-.topbar{position:sticky; top:0; z-index:60; display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin:0 -1.6rem 1rem; padding:.7rem 1.6rem; background:var(--bg); box-shadow:0 1px 0 var(--line)}
+.topbar{position:sticky; top:.6rem; z-index:60; display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin:0 0 1rem; padding:.7rem 1.4rem; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow)}
+:root[data-theme="light"] .topbar{background:rgba(255,255,255,.85)}
 .topbar h1{font-family:'Work Sans',sans-serif; font-size:1.5rem; margin:0; color:#fff; font-weight:700}
 .titlebox{display:flex; flex-direction:row; align-items:baseline; gap:.6rem; flex-wrap:wrap}
 .revline{font-size:1.36rem; color:var(--label); line-height:1.3; white-space:nowrap}
@@ -5317,7 +5318,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.94';
+const APP_VERSION = 'beta v0.3.95';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
