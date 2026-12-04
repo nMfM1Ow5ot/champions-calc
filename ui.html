@@ -137,6 +137,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .picon.sel:not(.active) img{opacity:1}
 .picon.sel:hover{border-color:rgba(33,150,243,.8)}
 .picon.fnt img{opacity:.3; filter:grayscale(1)}
+.picon{touch-action:pan-y; user-select:none; -webkit-user-select:none}
+.picon img{pointer-events:none; -webkit-user-drag:none}
+.picon.rackshift{transition:transform .15s ease}
+.picon.dragging{z-index:3; cursor:grabbing; transition:none; box-shadow:0 4px 12px rgba(0,0,0,.45)}
 /* 相手側は素早さリストと同じ赤系 (自分側は青のまま) */
 .picon.opp.active{background:rgba(226,87,76,.24)}
 .picon.opp.sel{border-color:rgba(226,87,76,.9)}
@@ -1997,6 +2001,89 @@ function playerBar(side) {
     <div class="rack">${presetRental[side] ? `<button class="rentalbtn" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><span class="focussw" role="group" aria-label="フォーカス切り替え"><button type="button" data-focuspick="${side}:auto"${focusModeFor(side) === 'auto' ? ' class="on"' : ''}>自動</button><button type="button" data-focuspick="${side}:manual"${focusModeFor(side) === 'manual' ? ' class="on"' : ''}>手動</button></span></span>`}${rack}</div>
   </div>`;
 }
+/* ---------- 6匹アイコンの並べ替え (ドラッグ) ----------
+   自分・相手どちらのラックもドラッグで順番を入れ替えられる。並べ替えは
+   state.mine / state.opps (相手は oppTeam も同順) に反映され、
+   「すべて書き出し」などの順序もそれに従う */
+function reorderRack(side, from, to) {
+  const n = state[side].length;
+  if (from === to || from < 0 || to < 0 || from >= n || to >= n) return false;
+  const order = [...Array(n).keys()];        // order[新しい位置] = 元の位置
+  const [moved] = order.splice(from, 1);
+  order.splice(to, 0, moved);
+  const newIdxOf = old => order.indexOf(old);
+  state[side] = order.map(o => state[side][o]);
+  if (side === 'opps' && Array.isArray(state.oppTeam) && state.oppTeam.length === n) {
+    state.oppTeam = order.map(o => state.oppTeam[o]);
+    syncTeamContext();
+  }
+  state.sel[side] = newIdxOf(state.sel[side]);
+  state.active[side] = (state.active[side] || []).map(newIdxOf);
+  // 技の合計チェックは「側:枠:技番号」のキーで持つので枠番号も付け替える
+  const prefix = side + ':';
+  const saved = [];
+  for (const k of Object.keys(moveChecks)) {
+    if (!k.startsWith(prefix)) continue;
+    const rest = k.slice(prefix.length); const c = rest.indexOf(':');
+    const slot = +rest.slice(0, c);
+    if (slot >= 0 && slot < n) { saved.push([prefix + newIdxOf(slot) + rest.slice(c), moveChecks[k]]); delete moveChecks[k]; }
+  }
+  for (const [k, v] of saved) moveChecks[k] = v;
+  return true;
+}
+const RACK_DRAG_THRESHOLD = 6;
+let rackDrag = null;
+let rackDragEndedAt = 0;
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  const icon = e.target.closest?.('.picon[data-icon]');
+  if (!icon) return;
+  const [side, i] = icon.dataset.icon.split(':');
+  rackDrag = { side, from: +i, startX: e.clientX, active: false, icons: null, centers: null, step: 0, target: +i };
+});
+document.addEventListener('pointermove', e => {
+  const d = rackDrag;
+  if (!d) return;
+  const dx = e.clientX - d.startX;
+  if (!d.active) {
+    if (Math.abs(dx) < RACK_DRAG_THRESHOLD) return;
+    d.active = true;
+    d.icons = [...document.querySelectorAll(`.rack .picon[data-icon^="${d.side}:"]`)];
+    d.centers = d.icons.map(el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; });
+    d.step = d.icons.length > 1 ? Math.abs(d.centers[1] - d.centers[0]) : 0;
+    d.icons[d.from]?.classList.add('dragging');
+  }
+  const origC = d.centers[d.from] + dx;
+  const others = d.centers.filter((_, j) => j !== d.from);
+  d.target = Math.max(0, Math.min(d.icons.length - 1, others.filter(c => c < origC).length));
+  d.icons.forEach((el, j) => {
+    if (j === d.from) { el.style.transform = `translateX(${dx}px)`; return; }
+    let shift = 0;
+    if (d.target > d.from && j > d.from && j <= d.target) shift = -d.step;
+    else if (d.target < d.from && j < d.from && j >= d.target) shift = d.step;
+    el.classList.add('rackshift');
+    el.style.transform = shift ? `translateX(${shift}px)` : '';
+  });
+  e.preventDefault();
+});
+function endRackDrag(e) {
+  const d = rackDrag;
+  if (!d) return;
+  rackDrag = null;
+  if (!d.active) return;
+  rackDragEndedAt = Date.now();
+  d.icons.forEach(el => { el.classList.remove('dragging', 'rackshift'); el.style.transform = ''; });
+  if (reorderRack(d.side, d.from, d.target)) calcAll();
+  else renderAll();
+}
+document.addEventListener('pointerup', endRackDrag);
+document.addEventListener('pointercancel', endRackDrag);
+// ドラッグの後に発生するクリック (枠の選択) は抑止する
+document.addEventListener('click', e => {
+  if (Date.now() - rackDragEndedAt < 400 && e.target.closest?.('.picon[data-icon]')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+document.addEventListener('dragstart', e => { if (e.target.closest?.('.picon[data-icon]')) e.preventDefault(); });
+
 /* ---------- チームプリセット (サイドごとの構成の保存/切替/削除) ---------- */
 const PRESET_STORE_KEY = 'champions-calc-presets-v1';
 // プリセットは自分側・相手側で同一の 1 本のリストとして扱う (相互に
@@ -4849,7 +4936,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.36';
+const APP_VERSION = 'beta v0.3.37';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
