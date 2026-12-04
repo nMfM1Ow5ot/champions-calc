@@ -438,6 +438,11 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .finalstat{font-size:1.1rem; text-align:center}
 .finalstat.pos{color:var(--green)} .finalstat.neg{color:var(--red)}
 .boostcell{display:flex; align-items:center; justify-content:space-between; padding:0 .1rem}
+.presetrow{display:flex; align-items:center; gap:.5rem; margin-bottom:.4rem}
+.presetrow-dd{flex:1; min-width:0}
+.iebtn{display:inline-flex; align-items:center; gap:.35rem; white-space:nowrap; flex:none; border:1px solid rgba(127,127,127,.4)}
+.iebtn svg{width:1.1em; height:1.1em; flex:none}
+.iebox{display:block; width:100%; box-sizing:border-box; min-height:9rem; margin:.2rem 0 .5rem; resize:vertical; font-family:ui-monospace, monospace; font-size:.85rem; line-height:1.5; color:var(--ink); background:rgba(127,127,127,.12); border:1px solid rgba(127,127,127,.3); border-radius:.6rem; padding:.5rem .6rem}
 .evctl{display:inline-flex; align-items:center; gap:.1rem}
 .evctl .evfield input{width:2.2rem}
 .evq{width:1.1rem; height:1.1rem; border-radius:50%; border:none; background:rgba(255,255,255,.05); color:var(--dim); cursor:pointer; font-size:.7rem; line-height:1; padding:0; flex:none}
@@ -1001,7 +1006,7 @@ function confirmNewBattle() {
 // さいきのいのり (Revival Blessing) の使用回数 (側ごと)。使われた直後の復活 (HP約50%) だけロックを解除する
 const revivalPending = { mine: 0, opps: 0 };
 let lastStateJson = '';
-const ui = { importing: {}, importingAll: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
+const ui = { importing: {}, importingAll: {}, ie: {}, ieDraft: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
 const presetImeSessions = new Map();
 const presetTextAttrs = ['data-presetsearch', 'data-presetname', 'data-presetrename', 'data-presettoken'];
 const presetActionNotice = { mine: '', opps: '' };
@@ -2653,6 +2658,7 @@ function presetBox(side) {
   }
   const imp = ui.importing[side];
   const impAll = ui.importingAll[side];
+  const ie = ui.ie[side];
   return `<div class="presetbox">
     <div class="presethead">
       <div class="part"><span class="ddlabel" style="margin:0">SET</span><button class="tgl on" data-noop="1" hidden>AUTO</button></div>
@@ -2663,7 +2669,8 @@ function presetBox(side) {
         <button class="tgl" data-act="${side}:all">すべて書き出し</button>
       </div>
     </div>
-    ${dd}
+    <div class="presetrow"><button class="tgl iebtn${ie ? ' on' : ''}" data-ie="${side}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Import/Export</button><div class="presetrow-dd">${dd}</div></div>
+    ${ie ? `<textarea class="iebox" data-iebox="${side}" spellcheck="false" placeholder="Showdown形式のチームを貼り付けると、6体に即時反映されます">${esc(ui.ieDraft[side] ?? '')}</textarea>` : ''}
     ${imp ? `<textarea class="importbox" data-importbox="${side}" placeholder="Showdown形式のセットを貼り付け">${esc(imp === true ? '' : imp)}</textarea>
       <button class="tgl applybtn" data-applyimport="${side}">この内容で読み込む</button>` : ''}
     ${impAll ? `<textarea class="importbox" data-importallbox="${side}" placeholder="Showdown形式のチームを貼り付け（最大6体・空行区切り）">${esc(impAll === true ? '' : impAll)}</textarea>
@@ -3637,6 +3644,8 @@ function renderAll() {
   if (terrainKey) document.documentElement.dataset.terrain = terrainKey;
   else delete document.documentElement.dataset.terrain;
   const ae = document.activeElement;
+  // Import/Export の貼り付け欄にフォーカス中は、再描画しても入力を途切れさせない
+  const ieFocus = ae && ae.matches && ae.matches('[data-iebox]') ? { side: ae.dataset.iebox, s: ae.selectionStart, e: ae.selectionEnd, d: ae.selectionDirection } : null;
   for (const [wrap, session] of presetImeSessions) {
     if (!wrap.isConnected) { clearTimeout(session.timer); presetImeSessions.delete(wrap); }
   }
@@ -3644,7 +3653,7 @@ function renderAll() {
   const attr = presetTextAttr(ae);
   const focusSide = attr ? (ae.closest('#playerMine') ? 'mine' : 'opps') : null;
   const selection = attr ? [ae.selectionStart, ae.selectionEnd, ae.selectionDirection] : null;
-  if (!protectedFocus && document.activeElement && document.activeElement !== document.body && document.activeElement.blur) {
+  if (!protectedFocus && !ieFocus && document.activeElement && document.activeElement !== document.body && document.activeElement.blur) {
     try { document.activeElement.blur(); } catch (e) { /* noop */ }
   }
   openDDId = null;
@@ -3660,6 +3669,10 @@ function renderAll() {
       inp.focus({ preventScroll: true });
       try { inp.setSelectionRange(...selection); } catch (e) { /* noop */ }
     }
+  }
+  if (ieFocus) {
+    const ta = document.querySelector(`[data-iebox="${ieFocus.side}"]`);
+    if (ta) { ta.focus({ preventScroll: true }); try { ta.setSelectionRange(ieFocus.s, ieFocus.e, ieFocus.d); } catch (e) { /* noop */ } }
   }
   layoutPresetPop();
 }
@@ -3679,6 +3692,15 @@ function layoutPresetPop() {
 // Store only committed text; search rendering never replaces the search input.
 document.addEventListener('input', e => {
   const t = e.target;
+  // Import/Export の貼り付け欄: 入力のたびに読めたセットで6体を即時更新する
+  if (t.matches && t.matches('[data-iebox]')) {
+    const side = t.dataset.iebox;
+    ui.ieDraft[side] = t.value;
+    let list = [];
+    try { list = parseTeam(t.value); } catch (err) { list = []; }
+    if (list.length) { applyImportAll(side, list); calcAll(); }
+    return;
+  }
   // HPスライダー: ドラッグ中は表示だけ更新し、離した時 (change) に計算を走らせる
   if (t.matches && t.matches('[data-hpslide]')) {
     const v = +t.value;
@@ -3897,6 +3919,15 @@ document.addEventListener('click', e => {
   }
   const cap = t.closest('[data-capture]');
   if (cap) { captureTeam(cap.dataset.capture); return; }
+  const iebtn = t.closest('[data-ie]');
+  if (iebtn) {
+    const side = iebtn.dataset.ie;
+    ui.ie[side] = !ui.ie[side];
+    if (ui.ie[side]) ui.ieDraft[side] = (side === 'mine' ? state.mine : state.opps).map(exportText).join('\n\n');
+    renderAll();
+    if (ui.ie[side]) { const ta = document.querySelector(`[data-iebox="${side}"]`); if (ta) ta.focus(); }
+    return;
+  }
   const act = t.closest('[data-act]');
   if (act) {
     const [side, what] = act.dataset.act.split(':');
@@ -5362,7 +5393,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.110';
+const APP_VERSION = 'beta v0.3.111';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
