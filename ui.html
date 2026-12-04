@@ -227,7 +227,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 :root[data-theme="light"] .presetbtn{background:rgba(0,0,0,.05); color:#111}
 .presetpop{position:absolute; top:calc(100% + 6px); left:0; right:auto; z-index:45; display:flex; flex-direction:column; gap:.35rem; background:var(--bg); border:1px solid rgba(127,127,127,.35); border-radius:.6rem; padding:.6rem; box-shadow:0 4px 18px rgba(0,0,0,.45); min-width:16rem; max-width:calc(100vw - 1rem)}
 .statuswrap{position:relative; display:inline-flex; align-items:center; gap:.35rem; flex:none}
-.otherwrap{position:relative}
+.otherwrap{position:relative; display:inline-flex; align-items:center; gap:.4rem}
 .otherbtn.on{background:rgba(33,150,243,.15); box-shadow:0 0 1px rgba(33,150,243,.95), 0 0 3px rgba(33,150,243,.5)}
 .otherbtn.on .sdd-value, .otherbtn.on .sdd-chev{color:var(--blue)}
 .otherbtn.on .sdd-value{font-weight:500}
@@ -3167,7 +3167,9 @@ function comboBoxHTML(side) {
   const open = comboOpen[side];
   const r = comboAttack(side, open);
   if (!r.total) return '';
-  const btn = `<button class="tgl combo-btn${r.n ? ' on' : ''}" data-combolist="${side}">選択技 (${r.n}) ▾</button>`;
+  const btnOnly = `<button class="tgl combo-btn${r.n ? ' on' : ''}" data-combolist="${side}">選択技 (${r.n}) ▾</button>`;
+  const clr = r.n ? `<button class="tgl statusx" data-combo-clear="${side}" title="選択技をすべて解除">✕</button>` : '';
+  const btn = btnOnly + clr;
   let list = '';
   if (open) {
     const body = r.rows && r.rows.length
@@ -3206,7 +3208,8 @@ function otherDDHTML() {
   const n = OTHER_DEFS.filter(d => state.field[d[0]]).length;
   const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
   // 天候・フィールドのプルダウンと同じ箱 (サイズ・フォント・余白) で表示する
-  return `<div class="fcontrol otherwrap"><div class="sdd-control otherbtn${n ? ' on' : ''}" data-othertgl="1" role="button" aria-expanded="${ui.otherPop ? 'true' : 'false'}"><span class="sdd-value">その他 (${n})</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>${pop}</div>`;
+  const clr = n ? `<button class="tgl statusx" data-otherclear="1" title="その他をすべて解除">✕</button>` : '';
+  return `<div class="fcontrol otherwrap"><div class="sdd-control otherbtn${n ? ' on' : ''}" data-othertgl="1" role="button" aria-expanded="${ui.otherPop ? 'true' : 'false'}"><span class="sdd-value">その他 (${n})</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>${clr}${pop}</div>`;
 }
 function renderField() {
   regDD('weather', {
@@ -3836,6 +3839,10 @@ document.addEventListener('click', e => {
   }
   const stb = t.closest('[data-vstatusbtn]');
   if (stb) { ui.statusPop = ui.statusPop === stb.dataset.vstatusbtn ? null : stb.dataset.vstatusbtn; renderAll(); return; }
+  const ocl = t.closest('[data-otherclear]');
+  if (ocl) { for (const d of OTHER_DEFS) state.field[d[0]] = false; ui.otherPop = false; calcAll(); return; }
+  const ccl = t.closest('[data-combo-clear]');
+  if (ccl) { const sd = ccl.dataset.comboClear + ':'; for (const k of Object.keys(moveChecks)) if (k.startsWith(sd)) delete moveChecks[k]; renderAll(); return; }
   const stc = t.closest('[data-statusclear]');
   if (stc) {
     const spec = DS(stc.dataset.statusclear);
@@ -5144,7 +5151,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.42';
+const APP_VERSION = 'beta v0.3.43';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
