@@ -2771,7 +2771,7 @@ function movesBox(side, res) {
   const head = `<div class="mvhead">技${canMega ? ` <button class="tgl${spec.mega ? ' on' : ''}" data-mega="${side}">メガ${megaSuffix}</button>` : ' <button class="tgl megares" style="visibility:hidden" aria-hidden="true" tabindex="-1">メガ</button>'}</div>
     <div class="mvhead mid">ダメージ <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}">CRIT</button></div>
     <div class="mvhead mid">KO %</div>
-    <div class="mvhead mid">実質KO率</div>`;
+    <div class="mvhead mid">実質KO %</div>`;
   const rows = [0, 1, 2, 3].map(mi => {
     const zi = zInfoFor(spec, spec.moves[mi]);
     const zon = !!(spec.moveZ && spec.moveZ[mi]);
@@ -2910,7 +2910,7 @@ function statsGrid(side, statArr) {
     return `<div class="finalstat ${cn === 'green' ? 'pos' : cn === 'red' ? 'neg' : ''}">${v}</div>`;
   }).join('');
   // 命中・回避はランク変化のみ操作する (努力値・実数値は空欄)
-  const BOOST_ONLY = [['acc', '命中'], ['eva', '回避'], ['crit', '急所率']];
+  const BOOST_ONLY = [['acc', '命中率'], ['eva', '回避率'], ['crit', '急所率']];
   const boostCell = k => {
     const b = k === 'crit' ? (spec.critRank || 0) : (spec.boosts[k] || 0);
     return `<div class="boostcell"><button class="bstbtn" data-boost="${side}:${k}:-1">−</button><span class="bstval ${b > 0 ? 'pos' : b < 0 ? 'neg' : ''}">${b > 0 ? '+' + b : b}</span><button class="bstbtn" data-boost="${side}:${k}:1">+</button></div>`;
@@ -5154,7 +5154,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.47';
+const APP_VERSION = 'beta v0.3.48';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
