@@ -799,7 +799,15 @@ function applySetterAbility(spec) {
   if (!spec) return;
   const ab = (spec.mega && spec.megaAbility) ? spec.megaAbility : spec.ability;
   const s = SETTER_FIELD[ab];
-  if (s && state.field[s[0]] !== s[1]) state.field[s[0]] = s[1];
+  if (!s) return;
+  // 特性による天候/フィールドは新しい選択なので、手動編集の保持は解除して反映する
+  fieldHold[s[0]] = null;
+  if (state.field[s[0]] !== s[1]) state.field[s[0]] = s[1];
+}
+// プリセットのチームで最初に天候/フィールドを発生させる特性のポケモンを基準に反映する
+function applySetterFromTeam(specs) {
+  const s = (specs || []).find(sp => SETTER_FIELD[(sp.mega && sp.megaAbility) ? sp.megaAbility : sp.ability]);
+  if (s) applySetterAbility(s);
 }
 let lastCalc = null;
 // ひんし (HP0) になったポケモンは、対戦中に state.json の誤読で HP が戻らないようロックする (種族名)
@@ -1301,7 +1309,7 @@ function applyVgcTeam(side, teamId, opts) {
   presetApplied[side] = t.description || t.teamId || '';
   presetRental[side] = t.rentalCode || t.code || '';
   if (!opts || opts.record !== false) recordLastUsed(side, { kind: 'vgc', teamId: String(t.teamId), label: t.description || String(t.teamId) });
-  applySetterAbility(specs[0]);
+  applySetterFromTeam(specs);
   calcAll();
 }
 // プリセット欄の VGCPastes 専用一覧 (共有表示の行の下に置く)。
@@ -2512,7 +2520,7 @@ function applyPreset(side, idx, opts) {
   presetApplied[side] = p.name || '';
   presetRental[side] = ''; // 自前プリセットにはレンタルコードは無い
   if (!opts || opts.record !== false) recordLastUsed(side, { kind: 'preset', name: p.name || '' });
-  applySetterAbility(specs[0]);
+  applySetterFromTeam(specs);
   calcAll();
   return true;
 }
@@ -2738,7 +2746,7 @@ function metaRow(side) {
   regDD(`ability:${side}`, {
     options: abilityOptionsFor(spec, abs),
     value: (spec.mega && spec.megaAbility) ? spec.megaAbility : spec.ability, highlight: corr('特性'), clearable: true, placeholder: 'なし',
-    onPick: v => { if (spec.mega && spec.megaAbility) spec.megaAbility = v; else spec.ability = v; if (side === 'opps') markCorrected(spec, '特性'); calcAll(); },
+    onPick: v => { if (spec.mega && spec.megaAbility) spec.megaAbility = v; else spec.ability = v; if (side === 'opps') markCorrected(spec, '特性'); applySetterAbility(spec); calcAll(); },
   });
   regDD(`nature:${side}`, {
     options: natureOptionsFor(spec),
@@ -5332,7 +5340,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.102';
+const APP_VERSION = 'beta v0.3.103';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
