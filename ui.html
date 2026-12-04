@@ -333,7 +333,7 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .efko{justify-self:center; text-align:center; line-height:1.2; font-size:1rem; white-space:nowrap}
 .efko small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
 .efko.dim{color:var(--label); font-size:.95rem}
-.movesgrid{--mvcols:15rem 12rem 9rem 10rem; --mvgap:.6rem; display:flex; flex-direction:column; gap:.3rem}
+.movesgrid{--mvcols:14.5rem 11.5rem 7.5rem 9rem; --mvgap:.6rem; display:flex; flex-direction:column; gap:.3rem}
 .mvrow{display:grid; grid-template-columns:var(--mvcols); column-gap:var(--mvgap); align-items:center; position:relative}
 .mvrow[data-mvrow]{cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-x}
 .mvrow.dragging{z-index:3; cursor:grabbing; box-shadow:0 4px 12px rgba(0,0,0,.45); border-radius:.6rem}
@@ -373,7 +373,7 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .dmgbtn.immune{color:var(--ink)}
 .ko{font-size:1.05rem; white-space:nowrap; justify-self:center}
 .statswrap{flex:1; min-width:0; padding:0 1.2rem}
-.statsgrid{display:grid; grid-template-columns:3.6rem repeat(8, minmax(0,1fr)); column-gap:.8rem; row-gap:.2rem; align-items:center; justify-content:center}
+.statsgrid{display:grid; grid-template-columns:3.6rem repeat(9, minmax(0,1fr)); column-gap:.8rem; row-gap:.2rem; align-items:center; justify-content:center}
 .sghead{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.9rem; color:var(--ink); text-align:center; white-space:nowrap}
 .sghead.up{color:rgba(244,100,90,.8)} .sghead.down{color:rgba(100,170,244,.8)}
 .sglabel{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.9rem; color:var(--label); text-align:center; text-transform:uppercase}
@@ -452,7 +452,7 @@ html[data-layout="tablet"]{font-size:12.5px}
 html[data-layout="tablet"] .wrap{padding:1rem 1rem 1.4rem}
 html[data-layout="tablet"] .tables{gap:.8rem; grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 html[data-layout="tablet"] .movesbox{padding:.8rem .8rem 1rem}
-html[data-layout="tablet"] .movesgrid{--mvcols:minmax(10.5rem,1fr) minmax(9.5rem,1.6fr) minmax(7rem,1fr) minmax(8rem,1fr); --mvgap:.7rem}
+html[data-layout="tablet"] .movesgrid{--mvcols:minmax(10rem,1fr) minmax(9rem,1.5fr) minmax(6.5rem,1fr) minmax(7.5rem,1fr); --mvgap:.7rem}
 html[data-layout="tablet"] .statswrap{padding:0 .4rem}
 html[data-layout="tablet"] .statsgrid{column-gap:.5rem}
 /* スマホ用: 技表と能力表を縦積みにし、タップしやすい大きさに寄せる */
@@ -472,7 +472,7 @@ html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:
 html[data-layout="sp"] .hpbar{width:7rem}
 html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
 html[data-layout="sp"] .movesbox{padding:.7rem .7rem .9rem}
-html[data-layout="sp"] .movesgrid{--mvcols:minmax(9rem,1.27fr) minmax(9rem,1.5fr) minmax(6.5rem,.9fr) minmax(7rem,.9fr); --mvgap:.5rem}
+html[data-layout="sp"] .movesgrid{--mvcols:minmax(8.5rem,1.27fr) minmax(8.5rem,1.4fr) minmax(6rem,.9fr) minmax(6.5rem,.9fr); --mvgap:.5rem}
 html[data-layout="sp"] .statswrap{padding:0 .2rem}
 html[data-layout="sp"] .statsgrid{column-gap:.4rem}
 html[data-layout="sp"] .bstbtn{width:1.9rem; height:1.9rem}
@@ -2910,14 +2910,14 @@ function statsGrid(side, statArr) {
     return `<div class="finalstat ${cn === 'green' ? 'pos' : cn === 'red' ? 'neg' : ''}">${v}</div>`;
   }).join('');
   // 命中・回避はランク変化のみ操作する (努力値・実数値は空欄)
-  const BOOST_ONLY = [['acc', '命中'], ['eva', '回避']];
+  const BOOST_ONLY = [['acc', '命中'], ['eva', '回避'], ['crit', '急所率']];
   const boostCell = k => {
-    const b = spec.boosts[k] || 0;
+    const b = k === 'crit' ? (spec.critRank || 0) : (spec.boosts[k] || 0);
     return `<div class="boostcell"><button class="bstbtn" data-boost="${side}:${k}:-1">−</button><span class="bstval ${b > 0 ? 'pos' : b < 0 ? 'neg' : ''}">${b > 0 ? '+' + b : b}</span><button class="bstbtn" data-boost="${side}:${k}:1">+</button></div>`;
   };
   const boosts = STATJ.map(([k]) => (k === 'hp' ? '<div></div>' : boostCell(k))).join('') + BOOST_ONLY.map(([k]) => boostCell(k)).join('');
   const boostHeads = BOOST_ONLY.map(([, en]) => `<div class="sghead">${en}</div>`).join('');
-  const blanks = '<div></div><div></div>';
+  const blanks = BOOST_ONLY.map(() => '<div></div>').join('');
   return `<div class="statswrap"><div class="statsgrid">
     <div></div>${heads}${boostHeads}
     <div class="sglabel ${over ? 'warn' : ''}">努力値${delta}</div>${evRow}${blanks}
@@ -3098,7 +3098,7 @@ function effCritChance(side, spec, mv, target) {
   if (tab === 'Battle Armor' || tab === 'Shell Armor') return 0;
   if (ui.crit[side] || ma.willCrit) return 1;
   const ab = abilityOfSpec(spec);
-  const rank = (ma.crit || 1) - 1 + (spec.item === 'Scope Lens' || spec.item === 'Razor Claw' ? 1 : 0) + (ab === 'Super Luck' ? 1 : 0);
+  const rank = (ma.crit || 1) - 1 + (spec.critRank || 0) + (spec.item === 'Scope Lens' || spec.item === 'Razor Claw' ? 1 : 0) + (ab === 'Super Luck' ? 1 : 0);
   return CRIT_RATIOS[Math.min(3, Math.max(0, rank))];
 }
 // 使用回数ごとの累積KO確率 (cum[n-1] = n回以内にKOしている確率)。純粋関数
@@ -3901,7 +3901,8 @@ document.addEventListener('click', e => {
   if (bs) {
     const [side, k, d] = bs.dataset.boost.split(':');
     const spec = DS(side);
-    spec.boosts[k] = Math.max(-6, Math.min(6, (spec.boosts[k] || 0) + (+d)));
+    if (k === 'crit') spec.critRank = Math.max(0, Math.min(3, (spec.critRank || 0) + (+d)));
+    else spec.boosts[k] = Math.max(-6, Math.min(6, (spec.boosts[k] || 0) + (+d)));
     calcAll();
     return;
   }
@@ -5153,7 +5154,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.46';
+const APP_VERSION = 'beta v0.3.47';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
