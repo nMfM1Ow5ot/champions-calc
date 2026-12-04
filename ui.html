@@ -109,6 +109,8 @@ html[data-weather] .skybg, html[data-terrain] .skybg{display:block}
 .topbar-icon{width:2.4rem; height:2.4rem; border-radius:.5rem; flex:none; align-self:center; display:block}
 .revline{font-size:1.36rem; color:var(--label); line-height:1.3; white-space:nowrap}
 .loadwarn{font-size:1.15rem; color:#d97706; line-height:1.35; cursor:pointer; max-width:36rem}
+/* 更新時・読込中にバナーへ出るオレンジの表示 (データ読込警告・新版の反映予告) は非表示。読込と再試行の処理自体は従来どおり動く */
+#loadWarn, #reloadNote{display:none !important}
 .flagbox{display:flex; align-items:center}
 #battleFlagBtn{font-weight:700; font-size:1.05rem; padding:.45rem 1.1rem; background:#4180CB; color:#fff}
 #battleFlagBtn[data-phase="inBattle"]{background:#C0504D}
@@ -5579,7 +5581,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.121';
+const APP_VERSION = 'beta v0.3.122';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
