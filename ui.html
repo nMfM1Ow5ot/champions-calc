@@ -3363,15 +3363,111 @@ function effectiveKOFor(side, spec, mv) {
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
     moveSpec: buildMoveSpecs(spec)[mv],
   };
-  const dN = damageDistribution(spec, tgtSpec, mv, { ...opts, crit: false });
-  const dC = damageDistribution(spec, tgtSpec, mv, { ...opts, crit: true });
-  if (!dN || dN.error || dN.immune || dN.status || !dN.dist || !dC || !dC.dist) return null;
+  const dN0 = damageDistribution(spec, tgtSpec, mv, { ...opts, crit: false });
+  if (!dN0 || dN0.error || dN0.immune || dN0.status || !dN0.dist) return null;
   const h = effHitChance(spec, mv, target);
   const c = effCritChance(side, spec, mv, target);
-  // 累積確率が 1% 以上になった最初の使用回数を nHKO とし、その時点の累積確率を % で出す
-  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, EFF_MIN_P, residualFn(target, defMax));
+  // 通常KO % と同じターン処理 (ランク変化・残留効果) で累積を出す。1% 以上になった最初の使用回数が nHKO
+  const cum = effCumulativeDynamic(side, spec, mv, target, { defMax, curHP, opts, h, c });
+  if (!cum) return null;
   const idx = cum.findIndex(x => x >= EFF_MIN_P);
   return idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
+}
+// ---------- 実質KO: 通常KO % の計算 (ターンごとのランク変化・残留効果) を入力に、命中・急所を畳み込んで累積を出す ----------
+// 入力: 通常と同じ分布計算 (damageDistribution) をターンごとに呼んだもの。ui.html 側で作るので bundle の再生成は不要
+const EFF_TURN_CAP = 10; // ランク変化は6段で頭打ちになるため、この先は最後のターンの分布を使う
+// 命中・急所の混合 (外れ=0, 通常, 急所) を [ダメージ, 確率] の配列にする
+function effMixDist(dN, dC, h, c) {
+  const m = new Map();
+  const add = (v, p) => { if (p > 0) m.set(v, (m.get(v) || 0) + p); };
+  add(0, 1 - h);
+  dN.values.forEach((v, i) => add(v, h * (1 - c) * dN.counts[i] / dN.total));
+  dC.values.forEach((v, i) => add(v, h * c * dC.counts[i] / dC.total));
+  return [...m];
+}
+function effAddStat(b, stat, d) {
+  const o = { ...(b || {}) };
+  o[stat] = Math.max(-6, Math.min(6, (o[stat] || 0) + d));
+  return o;
+}
+// ターン t (0始まり) の使用ごとの分布: 攻撃側は自己ランク変化 (積み技・下降技)、受け側は受けた時のランク変化 (ざんき系の特性) とたこがため
+function effTurnDists(side, spec, mv, target, opts, h, c) {
+  const oppSide = side === 'mine' ? 'opps' : 'mine';
+  const tgtBase = withCurHP(target);
+  const md = gen.moves.get(String(mv).toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const selfB = md && md.self && md.self.boosts;
+  const cat = md && md.category;
+  const atkStat = cat === 'Physical' ? 'atk' : cat === 'Special' ? 'spa' : null;
+  const atkContrary = abilityOfSpec(spec) === 'Contrary';
+  const atkPerUse = selfB && atkStat && selfB[atkStat] ? (atkContrary ? -selfB[atkStat] : selfB[atkStat]) : 0;
+  const tab = abilityOfSpec(target);
+  const defPerHit = {};
+  if (tab === 'Stamina' && cat === 'Physical') defPerHit.def = (defPerHit.def || 0) + 1;
+  if (tab === 'Weak Armor' && cat === 'Physical') defPerHit.def = (defPerHit.def || 0) - 1;
+  if (tab === 'Justified' && md && md.type === 'Dark') defPerHit.atk = (defPerHit.atk || 0) + 1;
+  const octoSign = tab === 'Contrary' ? 1 : -1;
+  const hasOcto = !!target.octolock;
+  const dists = [];
+  for (let t = 0; t < EFF_TURN_CAP; t++) {
+    const aB = atkPerUse ? effAddStat(spec.boosts, atkStat, atkPerUse * t) : spec.boosts;
+    let tB = { ...(target.boosts || {}) };
+    for (const k in defPerHit) tB = effAddStat(tB, k, defPerHit[k] * t);
+    if (hasOcto) { tB = effAddStat(tB, 'def', octoSign * t); tB = effAddStat(tB, 'spd', octoSign * t); }
+    const atkT = { ...spec, boosts: aB };
+    const tgtT = { ...tgtBase, boosts: tB };
+    const dN = damageDistribution(atkT, tgtT, mv, { ...opts, crit: false });
+    const dC = damageDistribution(atkT, tgtT, mv, { ...opts, crit: true });
+    if (!dN || !dC || dN.error || dC.error || !dN.dist || !dC.dist) return null;
+    dists.push(effMixDist(dN.dist, dC.dist, h, c));
+  }
+  return dists;
+}
+// 残留効果 (毒を除く) の1ターン分の増減 (回復が正)。毒の累積は別に扱う
+function effEotBase(target, defMax, n) {
+  const fn = residualFn({ ...target, status: target.status === 'tox' ? undefined : target.status }, defMax);
+  return fn ? fn(n) : 0;
+}
+// 累積KO確率 (使用回数ごと)。状態は (残りHP, 木の実の残り, もうどくのカウンタ) で、ターンごとに前へ進める
+function effCumulativeDynamic(side, spec, mv, target, o) {
+  const { defMax, curHP, opts, h, c } = o;
+  const maxHP = defMax;
+  const dists = effTurnDists(side, spec, mv, target, opts, h, c);
+  if (!dists) return null;
+  const item = target.itemLost ? '' : target.item;
+  let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
+  const tc0 = target.status === 'tox' ? (target.toxicCounter || 1) : 0;
+  let states = new Map([[`${curHP}|${berry}|${tc0}`, { hp: curHP, b: berry, tc: tc0, p: 1 }]]);
+  const cum = [];
+  let total = 0;
+  for (let n = 1; n <= EFF_KO_MAX_USES; n++) {
+    const dist = dists[Math.min(n - 1, dists.length - 1)];
+    const next = new Map();
+    let koNow = 0;
+    for (const s of states.values()) {
+      for (const [d, q] of dist) {
+        const pr = s.p * q;
+        if (pr <= 0) continue;
+        if (d >= s.hp) { koNow += pr; continue; }
+        let nh = s.hp - d, nb = s.b;
+        if (nb > 0 && nh <= maxHP / 2) { nh += nb; nb = 0; }
+        nh += effEotBase(target, defMax, n);
+        if (s.tc > 0) nh -= Math.floor(s.tc * maxHP / 16);
+        nh = Math.min(maxHP, nh);
+        if (nh <= 0) { koNow += pr; continue; }
+        const ntc = s.tc > 0 ? s.tc + 1 : 0;
+        const key = `${nh}|${nb}|${ntc}`;
+        const cur = next.get(key);
+        if (cur) cur.p += pr; else next.set(key, { hp: nh, b: nb, tc: ntc, p: pr });
+      }
+    }
+    total += koNow;
+    cum.push(total);
+    if (total >= EFF_MIN_P) break;
+    // 極小確率の状態は計算量を抑えるために捨てる
+    states = new Map([...next].filter(([, s]) => s.p > 1e-12));
+    if (!states.size) { while (cum.length < EFF_KO_MAX_USES) cum.push(total); break; }
+  }
+  return cum;
 }
 function effKOCellHTML(side, spec, mv, r) {
   if (r && r.status) return '<span class="efko dim">N/A</span>';
@@ -5440,7 +5536,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.116';
+const APP_VERSION = 'beta v0.3.117';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
