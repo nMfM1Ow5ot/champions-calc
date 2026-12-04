@@ -67,6 +67,7 @@ if(l==='pc'){var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.rem
 :root[data-theme="light"] .sdd-opt.selected{color:#fff}
 :root[data-theme="light"] .sdd-empty{color:rgba(0,0,0,.5)}
 :root[data-theme="light"] .movesbox{background:rgba(255,255,255,.92)}
+:root[data-theme="light"] .sidecol{background:rgba(255,255,255,.92)}
 :root[data-theme="light"] .spreadtgl{border-color:rgba(0,0,0,.18)}
 :root[data-theme="light"] .mspecsel{background:rgba(0,0,0,.05); border-color:rgba(0,0,0,.18)}
 :root[data-theme="light"] .natp{color:#e03131}
@@ -5331,7 +5332,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.98';
+const APP_VERSION = 'beta v0.3.99';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
