@@ -368,7 +368,7 @@ html[data-layout="sp"] .arenamain,html[data-layout="sp"] .speedlist{grid-column:
 html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static}
 
 /* ---------- tables (PokeMoves + PokeStats) ---------- */
-.tables{display:grid; grid-template-columns:max-content minmax(0,1fr); gap:1.2rem; margin-top:1.6rem; align-items:start}
+.tables{display:grid; grid-template-columns:max-content minmax(0,1fr); gap:1.2rem; margin-top:1.6rem; align-items:stretch}
 @media (max-width:1560px){ .tables{grid-template-columns:max-content minmax(0,1fr)} }
 .sidecol{flex:1; min-width:0; display:flex; flex-direction:column; gap:.9rem; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1rem; box-sizing:border-box}
 .sidefield-h{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); padding:0 1.2rem; margin-bottom:.3rem}
@@ -5332,7 +5332,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.99';
+const APP_VERSION = 'beta v0.3.100';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
