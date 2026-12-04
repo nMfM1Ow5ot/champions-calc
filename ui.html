@@ -457,14 +457,16 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .fieldcalc .fcombo{min-width:0}
 .fieldcalc .fcombo-l{justify-self:start}
 .fieldcalc .fcombo-r{justify-self:end}
-.combo{font-size:1.05rem; color:var(--ink); white-space:nowrap}
-.combo-ko{margin-left:.4rem}
-.combo-eff{display:inline-block; vertical-align:middle; margin-left:.4rem; text-align:center; line-height:1.2; white-space:nowrap}
+/* Σ行の要素どうしの横間隔は --combo-gap で統一 (ダメージ→KO %の間隔を基準) */
+:root{--combo-gap:.7rem}
+.combo{display:flex; align-items:center; gap:var(--combo-gap); font-size:1.05rem; color:var(--ink); white-space:nowrap}
+.combo-ko{margin-left:0}
+.combo-eff{display:inline-block; vertical-align:middle; margin-left:0; text-align:center; line-height:1.2; white-space:nowrap}
 .combo-eff small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
 .combo-sigma{color:var(--blue); font-weight:700}
 /* 相手側の Σ は相手の 6 体アイコンの赤枠 (#e2574c) と同じ色 */
 .combo-sigma.opp{color:#e2574c}
-.combo-wrap{position:relative; display:inline-flex; align-items:center; gap:.4rem; flex-wrap:wrap}
+.combo-wrap{position:relative; display:inline-flex; align-items:center; gap:var(--combo-gap); flex-wrap:wrap}
 .combo-btn{font-size:.9rem; padding:.2rem .6rem; white-space:nowrap}
 .combo-list{position:absolute; top:calc(100% + 6px); z-index:40; min-width:18rem; max-width:90vw; max-height:60vh; overflow-y:auto; background:var(--bg); border:1px solid rgba(127,127,127,.35); border-radius:.5rem; box-shadow:0 8px 24px rgba(0,0,0,.45); padding:.4rem .5rem; font-size:.95rem; color:var(--ink)}
 .combo-list.l{left:0} .combo-list.r{right:0}
@@ -5341,7 +5343,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.104';
+const APP_VERSION = 'beta v0.3.105';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
