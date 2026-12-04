@@ -967,7 +967,8 @@ function scheduleDataRetry() {
 function renderLoadWarn() {
   const el = typeof document !== 'undefined' && document.getElementById ? document.getElementById('loadWarn') : null;
   if (!el) return;
-  const missing = missingCriticalLoaders();
+  // コーパス (VGCPastes など) の読込状況はバナーに表示しない (読込は従来どおり行う)
+  const missing = missingCriticalLoaders().filter(d => !/コーパス/.test(d.label));
   if (!missing.length) { el.hidden = true; el.textContent = ''; return; }
   el.hidden = false;
   el.textContent = 'データ読込: ' + missing.map(d => { const st = loadStatus[d.id]; const err = st && st.lastError ? String(st.lastError).slice(0, 80) : ''; return d.label + (err ? '（' + err + '）' : ''); }).join('・') + ' が未読込です（再試行中・クリックで再試行）';
@@ -5541,7 +5542,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.118';
+const APP_VERSION = 'beta v0.3.119';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
