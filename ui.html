@@ -333,7 +333,7 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .efko{justify-self:center; text-align:center; line-height:1.2; font-size:1rem; white-space:nowrap}
 .efko small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
 .efko.dim{color:var(--label); font-size:.95rem}
-.movesgrid{--mvcols:20rem 10rem 9rem 10rem; --mvgap:.6rem; display:flex; flex-direction:column; gap:.3rem}
+.movesgrid{--mvcols:13.33rem 12rem 9rem 10rem; --mvgap:.6rem; display:flex; flex-direction:column; gap:.3rem}
 .mvrow{display:grid; grid-template-columns:var(--mvcols); column-gap:var(--mvgap); align-items:center; position:relative}
 .mvrow[data-mvrow]{cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-x}
 .mvrow.dragging{z-index:3; cursor:grabbing; box-shadow:0 4px 12px rgba(0,0,0,.45); border-radius:.6rem}
@@ -450,7 +450,7 @@ html[data-layout="tablet"]{font-size:12.5px}
 html[data-layout="tablet"] .wrap{padding:1rem 1rem 1.4rem}
 html[data-layout="tablet"] .tables{gap:.8rem; grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 html[data-layout="tablet"] .movesbox{padding:.8rem .8rem 1rem}
-html[data-layout="tablet"] .movesgrid{--mvcols:minmax(11rem,1.5fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr); --mvgap:.7rem}
+html[data-layout="tablet"] .movesgrid{--mvcols:minmax(7.4rem,1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr); --mvgap:.7rem}
 html[data-layout="tablet"] .statswrap{padding:0 .4rem}
 html[data-layout="tablet"] .statsgrid{column-gap:.5rem}
 /* スマホ用: 技表と能力表を縦積みにし、タップしやすい大きさに寄せる */
@@ -470,7 +470,7 @@ html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:
 html[data-layout="sp"] .hpbar{width:7rem}
 html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
 html[data-layout="sp"] .movesbox{padding:.7rem .7rem .9rem}
-html[data-layout="sp"] .movesgrid{--mvcols:minmax(0,1.9fr) minmax(0,1.15fr) minmax(0,.9fr) minmax(0,.9fr); --mvgap:.5rem}
+html[data-layout="sp"] .movesgrid{--mvcols:minmax(0,1.27fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr); --mvgap:.5rem}
 html[data-layout="sp"] .statswrap{padding:0 .2rem}
 html[data-layout="sp"] .statsgrid{column-gap:.4rem}
 html[data-layout="sp"] .bstbtn{width:1.9rem; height:1.9rem}
@@ -5151,7 +5151,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.43';
+const APP_VERSION = 'beta v0.3.44';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
