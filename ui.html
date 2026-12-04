@@ -124,6 +124,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .playerbar{display:flex; align-items:flex-start; justify-content:space-between; gap:1.2rem}
 .playerinfo{display:flex; flex-direction:column; gap:.2rem; min-width:12rem}
 .username{font-family:'Work Sans',sans-serif; font-weight:500; font-size:1.2rem; color:rgba(255,255,255,.75); white-space:nowrap}
+.swapteams{display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; margin-left:.5rem; padding:.2rem .35rem; border:1px solid rgba(127,127,127,.35); border-radius:.4rem; background:none; color:inherit; cursor:pointer}
+.swapteams:hover{background:rgba(127,127,127,.15)}
 .playeractions{display:flex; align-items:center; gap:.6rem; font-size:.8rem; color:var(--dim)}
 .rack{display:flex; gap:.2rem; flex-wrap:wrap; justify-content:flex-end}
 .picon{position:relative; width:3.8rem; height:3.8rem; border-radius:50%; border:2px solid transparent; background:none; cursor:pointer; padding:0}
@@ -2016,11 +2018,33 @@ function playerBar(side) {
   }).join('');
   return `<div class="playerbar">
     <div class="playerinfo">
-      <div class="username">${isOpp ? '相手' : '自分'}</div>
+      <div class="username">${isOpp ? '相手' : '自分'}<button type="button" class="swapteams" data-swapteams="1" title="自分と相手のチームを入れ替える" aria-label="自分と相手のチームを入れ替える"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button></div>
       <div class="playeractions"><button class="tgl on" data-noop="1" hidden>AUTO</button></div>
     </div>
     <div class="rack">${presetRental[side] ? `<button class="rentalbtn" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><button type="button" class="tgl${focusModeFor(side) === 'auto' ? ' on' : ''}" data-focuspick="${side}:${focusModeFor(side) === 'auto' ? 'manual' : 'auto'}" title="フォーカス: ON=自動 / OFF=手動">自動</button></span>`}${rack}</div>
   </div>`;
+}
+/* ---------- 自分と相手のチームを入れ替える ----------
+   6体の並び・選択中の1体・場のポケモン・側ごとの設定 (場の壁、crit、技の単体/全体、フォーカス、
+   プリセット、技の合計チェック) をすべて side ごと入れ替える。場の天候・フィールドは両側共通なので入れ替えない */
+function swapTeams() {
+  const swap2 = o => { const t = o.mine; o.mine = o.opps; o.opps = t; };
+  [state.mine, state.opps] = [state.opps, state.mine];
+  state.oppTeam = state.opps.map(s => s.species);
+  [state.side.mine, state.side.opp] = [state.side.opp, state.side.mine];
+  swap2(state.sel); swap2(state.active); swap2(ui.crit); swap2(ui.spreadSel); swap2(focusModes); swap2(comboOpen);
+  swap2(presetApplied); swap2(presetRental);
+  const renamed = {};
+  for (const k of Object.keys(moveChecks)) {
+    const nk = k.startsWith('mine:') ? 'opps:' + k.slice(5) : k.startsWith('opps:') ? 'mine:' + k.slice(5) : k;
+    renamed[nk] = moveChecks[k];
+    delete moveChecks[k];
+  }
+  Object.assign(moveChecks, renamed);
+  try { localStorage.setItem('champions-calc-focus', JSON.stringify(focusModes)); } catch (e) {}
+  resetInference();
+  syncTeamContext();
+  calcAll();
 }
 /* ---------- 6匹アイコンの並べ替え (ドラッグ) ----------
    自分・相手どちらのラックもドラッグで順番を入れ替えられる。並べ替えは
@@ -3766,6 +3790,7 @@ document.addEventListener('click', e => {
   if (presetImeSessions.has(protectedWrap) && t.closest('button')) {
     e.preventDefault(); return;
   }
+  if (t.closest('[data-swapteams]')) { swapTeams(); return; }
   const icon = t.closest('[data-icon]');
   if (icon) { const [side, i] = icon.dataset.icon.split(':'); state.sel[side] = +i; applySetterAbility(state[side][+i]); calcAll(); return; }
   const fpick = t.closest('[data-focuspick]');
@@ -5233,7 +5258,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.65';
+const APP_VERSION = 'beta v0.3.66';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
