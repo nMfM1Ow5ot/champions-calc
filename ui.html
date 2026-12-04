@@ -414,6 +414,15 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .rolltip-alt{display:block; margin-top:.35rem; border-top:1px solid rgba(255,255,255,.25); padding-top:.35rem}
 .rolltip-altlab{font-weight:600}
 .rolltip-note{display:block; margin-bottom:.35rem; border-bottom:1px solid rgba(255,255,255,.25); padding-bottom:.35rem}
+.efkowrap{position:relative; display:inline-block}
+.efkowrap:hover .rolltip{opacity:1; visibility:visible}
+.rolltip.effcum{display:block; width:max-content; max-width:none; text-align:center}
+.effcum-grid{display:grid; grid-template-columns:repeat(5, auto); gap:.15rem 1rem; font-variant-numeric:tabular-nums; text-align:left}
+.effcum-grid > span{display:flex; justify-content:space-between; gap:.5rem}
+.effcum-k{color:#bfc5d2}
+.effcum-grid > .effcum-hit{font-weight:700}
+.effcum-grid > .effcum-hit .effcum-k{color:#fff}
+.effcum-more{display:block; margin-top:.35rem; padding-top:.35rem; border-top:1px solid rgba(255,255,255,.25); color:#bfc5d2; font-size:.75rem}
 .dmgbtn .hitnote{font-size:.72rem; color:var(--faint); white-space:nowrap; margin-left:.3rem}
 .dmgbtn:hover{background:rgba(255,255,255,.06)}
 .dmgbtn.copied{color:var(--green)}
@@ -3485,14 +3494,20 @@ function effKOCellHTML(side, spec, mv, r) {
 }
 // 実質KOの表示 (上段 nHKO・色、下段 確率)。セル用 (efko) と Σ 用 (combo-eff) で共通
 function effKOSpanHTML(ef, cls) {
+  // ホバーで出す累積表: 1〜10回目の累積KO確率。nHKO の行 (1%を超えた回) を強調する
   const shown = ef.cum.slice(0, 10);
-  const tip = shown.map((x, i) => `${i + 1}回: ${(x * 100).toFixed(1)}%`).join(' / ') + (ef.cum.length > shown.length ? ' / …' : '');
+  const rows = shown.map((x, i) => {
+    const cur = ef.n === i + 1 ? ' class="effcum-hit"' : '';
+    return `<span${cur}><span class="effcum-k">${i + 1}回</span><b>${(x * 100).toFixed(1)}%</b></span>`;
+  }).join('');
+  const more = ef.cum.length > shown.length ? `<span class="effcum-more">… 最大 ${EFF_KO_MAX_USES} 回まで計算</span>` : '';
+  const tip = `<span class="rolltip effcum"><span class="rolltip-note">実質KO 累積確率 (使用回数ごと)<br>強調行 = nHKO (1%を超えた回)</span><span class="effcum-grid">${rows}</span>${more}</span>`;
   // 探索上限まで50%に届かない場合も、正確な回数の代わりに「上限超」と表示する (通常は必ず nHKO が出る)
   const top = ef.n ? `${ef.n}HKO` : `>${EFF_KO_MAX_USES}HKO`;
   // KO % と同じ色の決め方 (koHTML と同じ koColor)
   const col = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[ef.n ? koColor(ef.n, ef.p >= 0.9999) : 'r'];
   const colStyle = col ? ` style="color:${col}"` : '';
-  return `<span class="${cls}" title="累積KO確率 ${esc(tip)}"><span class="efko-n"${colStyle}>${top}</span><small>${(ef.p * 100).toFixed(1)}%</small></span>`;
+  return `<span class="${cls}"><span class="efkowrap">${tip}<span class="efko-n"${colStyle}>${top}</span><small>${(ef.p * 100).toFixed(1)}%</small></span></span>`;
 }
 function koHTML(kt) {
   if (!kt) return '';
@@ -5542,7 +5557,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.119';
+const APP_VERSION = 'beta v0.3.120';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
