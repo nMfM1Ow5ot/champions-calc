@@ -3128,17 +3128,18 @@ function comboAttack(side, withRows) {
   const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
   const tgtSpec = withCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
-  const calc = (spec, mv, mi, crit = !!ui.crit[side]) => damageDistribution(spec, tgtSpec, mv, {
+  const optsFor = (spec, mv) => ({
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
     magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: !!spec.hand, isSeeded: !!target.seedHeal }, defSide,
     // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
-    moveSpec: buildMoveSpecs(spec)[mv], crit,
+    moveSpec: buildMoveSpecs(spec)[mv],
   });
+  const calc = (spec, mv, mi, crit = !!ui.crit[side]) => damageDistribution(spec, tgtSpec, mv, { ...optsFor(spec, mv), crit });
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
   // 実質KO用: 1ターンで選択技を全部打つときのダメージ分布 (各技は 命中 × (通常/急所) の確率で寄与、外れは 0)
-  let turn = new Map([[0, 1]]);
+  const pickTurnDists = [];
   let effOK = !!MOVE_ACC;
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
@@ -3151,25 +3152,25 @@ function comboAttack(side, withRows) {
     for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
     m = next;
     if (effOK) {
-      const dN = calc(spec, mv, mi, false), dC = calc(spec, mv, mi, true);
-      if (!dN || !dC || dN.error || dC.error || dN.immune || dC.immune || dN.status || !dN.dist || !dC.dist) effOK = false;
-      else {
-        const h = effHitChance(spec, mv, target), c = effCritChance(side, spec, mv, target);
-        const per = new Map();
-        const add = (k, p) => { if (p > 0) per.set(k, (per.get(k) || 0) + p); };
-        add(0, 1 - h);
-        dN.dist.values.forEach((v, i) => add(v, h * (1 - c) * dN.dist.counts[i] / dN.dist.total));
-        dC.dist.values.forEach((v, i) => add(v, h * c * dC.dist.counts[i] / dC.dist.total));
-        turn = convolveCap(turn, per, curHP);
-      }
+      // 単体の実質KOと同じ: ターンごとの命中・急所の混合分布 (ランク変化つき) を技ごとに作る
+      const h = effHitChance(spec, mv, target), c = effCritChance(side, spec, mv, target);
+      const td = effTurnDists(side, spec, mv, target, optsFor(spec, mv), h, c);
+      if (!td) effOK = false; else pickTurnDists.push(td);
     }
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
   // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
-  if (effOK && out.used > 0) {
-    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, EFF_MIN_P, residualFn(target, defMax));
+  if (effOK && out.used > 0 && pickTurnDists.length) {
+    // 1ターンで選択技を全部打つ分布 = 各技のそのターンの分布を畳み込み (ターンごとに別々に)
+    const turnDists = [];
+    for (let t = 0; t < EFF_TURN_CAP; t++) {
+      let acc = new Map([[0, 1]]);
+      for (const td of pickTurnDists) acc = convolveCap(acc, new Map(td[t]), curHP);
+      turnDists.push([...acc]);
+    }
+    const cum = effDynCum(turnDists, target, defMax, curHP);
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -3430,9 +3431,13 @@ function effEotBase(target, defMax, n) {
 // 累積KO確率 (使用回数ごと)。状態は (残りHP, 木の実の残り, もうどくのカウンタ) で、ターンごとに前へ進める
 function effCumulativeDynamic(side, spec, mv, target, o) {
   const { defMax, curHP, opts, h, c } = o;
-  const maxHP = defMax;
   const dists = effTurnDists(side, spec, mv, target, opts, h, c);
   if (!dists) return null;
+  return effDynCum(dists, target, defMax, curHP);
+}
+// ターンごとの分布 (dists[t] = [ダメージ, 確率] の配列) から、ターン処理つきの累積KO確率を出す
+function effDynCum(dists, target, defMax, curHP) {
+  const maxHP = defMax;
   const item = target.itemLost ? '' : target.item;
   let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
   const tc0 = target.status === 'tox' ? (target.toxicCounter || 1) : 0;
@@ -5536,7 +5541,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.117';
+const APP_VERSION = 'beta v0.3.118';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
