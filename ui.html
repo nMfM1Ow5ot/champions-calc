@@ -3169,7 +3169,7 @@ function comboAttack(side, withRows) {
   // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
   if (effOK && out.used > 0) {
-    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, EFF_MIN_P, grassyHealHP(target, defMax));
+    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, EFF_MIN_P, residualFn(target, defMax));
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -3208,31 +3208,55 @@ function convolveCap(a, b, cap) {
   return out;
 }
 // 1ターン分の分布 turn を n ターン畳み込み、cum[n-1] = n ターン以内にKOしている確率 (stopAt に達したら打ち切り)
-// ターン終了時の回復 (グラスフィールド): 生存中は累積ダメージを heal 分だけ減らす
-function healDamageMap(m, curHP, heal) {
-  if (!heal) return m;
+// ターン終了時の残留効果 (HP変化) を、ターン n (1始まり) ごとの増減 (HP, 回復が正) として返す関数。
+// 対象: たべのこし・くろいヘドロ・アクアリング・ねをはる・グラスフィールド (回復)、
+// のろい・やどりぎのタネ・まとわりつく・しおづけ・あくむ・すなあらし・やけど・どく・もうどく (ダメージ)。
+// 残留効果が無ければ null
+function residualFn(target, defMax) {
+  if (!target || !defMax) return null;
+  const sd = gen.species.get(idOf(effSpecies(target)));
+  const types = sd?.types || [];
+  const item = target.itemLost ? '' : target.item;
+  const grounded = state.field.gravity || (!types.includes('Flying') && abilityOfSpec(target) !== 'Levitate' && item !== 'Air Balloon');
+  const f = x => Math.floor(defMax * x);
+  let heal = 0, dmg = 0;
+  if (item === 'Leftovers') heal += f(1 / 16);
+  if (item === 'Black Sludge') { if (types.includes('Poison')) heal += f(1 / 16); else dmg += f(1 / 8); }
+  if (target.aquaring) heal += f(1 / 16);
+  if (target.ingrain) heal += f(1 / 16);
+  if (state.field.terrain === 'Grassy' && grounded) heal += Math.max(1, f(1 / 16));
+  if (target.curse) dmg += f(1 / 4);
+  if (target.seedDmg) dmg += f(1 / 8);
+  if (target.bind) dmg += f(1 / 8);
+  if (target.saltcure) dmg += (types.includes('Steel') || types.includes('Water')) ? f(1 / 4) : f(1 / 8);
+  if (target.nightmare) dmg += f(1 / 4);
+  if (state.field.weather === 'Sand' && !types.some(t => t === 'Rock' || t === 'Ground' || t === 'Steel')) dmg += f(1 / 16);
+  if (target.status === 'brn') dmg += f(1 / 16);
+  if (target.status === 'psn') dmg += f(1 / 8);
+  const toxic = target.status === 'tox';
+  if (!heal && !dmg && !toxic) return null;
+  return n => heal - dmg - (toxic ? f(n / 16) : 0);
+}
+// 残留効果 d (回復が正) を累積ダメージ分布に適用する。累積ダメージは 0 未満にならず、curHP に達したら KO
+function residualMap(m, curHP, d) {
   const out = new Map();
-  for (const [k, p] of m) { const nk = k >= curHP ? k : Math.max(0, k - heal); out.set(nk, (out.get(nk) || 0) + p); }
+  for (const [k, p] of m) {
+    const nk = k >= curHP ? curHP : Math.min(curHP, Math.max(0, k - d));
+    out.set(nk, (out.get(nk) || 0) + p);
+  }
   return out;
 }
-function koCumTurns(turn, curHP, maxTurns, stopAt, heal = 0) {
+function koCumTurns(turn, curHP, maxTurns, stopAt, res = null) {
   const cum = [];
   let m = new Map([[0, 1]]);
   for (let n = 1; n <= maxTurns; n++) {
     m = convolveCap(m, turn, curHP);
+    if (res) { const d = res(n); if (d) m = residualMap(m, curHP, d); }
     let ko = 0; for (const [k, p] of m) if (k >= curHP) ko += p;
     cum.push(ko);
     if (ko >= stopAt) break;
-    m = healDamageMap(m, curHP, heal);
   }
   return cum;
-}
-// グラスフィールドのターン終了回復量 (HP)。地面にいるポケモンのみ回復 (ひこう・ふうせん・特性ふゆう以外、重力中は全員)
-function grassyHealHP(target, defMax) {
-  if (state.field.terrain !== 'Grassy' || !target || !defMax) return 0;
-  const sd = gen.species.get(idOf(effSpecies(target)));
-  const grounded = state.field.gravity || (!((sd?.types || []).includes('Flying')) && abilityOfSpec(target) !== 'Levitate' && (target.itemLost ? '' : target.item) !== 'Air Balloon');
-  return grounded ? Math.max(1, Math.floor(defMax / 16)) : 0;
 }
 function koTurns(m, hp) {
   let cur = new Map([[0, 1]]);
@@ -3300,7 +3324,7 @@ function effCritChance(side, spec, mv, target) {
 }
 // 使用回数ごとの累積KO確率 (cum[n-1] = n回以内にKOしている確率)。純粋関数
 // stopAt に達した時点で打ち切る (累積がその値以上になった使用回数が最後の要素になる)
-function koCumulative(dN, dC, h, c, curHP, maxUses = EFF_KO_MAX_USES, stopAt = Infinity, heal = 0) {
+function koCumulative(dN, dC, h, c, curHP, maxUses = EFF_KO_MAX_USES, stopAt = Infinity, res = null) {
   const per = new Map();
   const add = (k, p) => { if (p > 0) per.set(k, (per.get(k) || 0) + p); };
   add(0, 1 - h);
@@ -3315,10 +3339,10 @@ function koCumulative(dN, dC, h, c, curHP, maxUses = EFF_KO_MAX_USES, stopAt = I
       for (const [v, q] of per) { const k = Math.min(curHP, base + v); next.set(k, (next.get(k) || 0) + p * q); }
     }
     m = next;
+    if (res) { const d = res(n); if (d) m = residualMap(m, curHP, d); }
     let ko = 0; for (const [k, p] of m) if (k >= curHP) ko += p;
     cum.push(ko);
     if (ko >= stopAt) break;
-    m = healDamageMap(m, curHP, heal);
   }
   return cum;
 }
@@ -3345,7 +3369,7 @@ function effectiveKOFor(side, spec, mv) {
   const h = effHitChance(spec, mv, target);
   const c = effCritChance(side, spec, mv, target);
   // 累積確率が 1% 以上になった最初の使用回数を nHKO とし、その時点の累積確率を % で出す
-  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, EFF_MIN_P, grassyHealHP(target, defMax));
+  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, EFF_MIN_P, residualFn(target, defMax));
   const idx = cum.findIndex(x => x >= EFF_MIN_P);
   return idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
 }
@@ -5416,7 +5440,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.115';
+const APP_VERSION = 'beta v0.3.116';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
