@@ -2771,7 +2771,7 @@ function movesBox(side, res) {
   const head = `<div class="mvhead">技${canMega ? ` <button class="tgl${spec.mega ? ' on' : ''}" data-mega="${side}">メガ${megaSuffix}</button>` : ' <button class="tgl megares" style="visibility:hidden" aria-hidden="true" tabindex="-1">メガ</button>'}</div>
     <div class="mvhead mid">ダメージ <button class="tgl${ui.crit[side] ? ' on' : ''}" data-crit="${side}">CRIT</button></div>
     <div class="mvhead mid">KO %</div>
-    <div class="mvhead mid">実質KO %</div>`;
+    <div class="mvhead mid">実質 KO %</div>`;
   const rows = [0, 1, 2, 3].map(mi => {
     const zi = zInfoFor(spec, spec.moves[mi]);
     const zon = !!(spec.moveZ && spec.moveZ[mi]);
