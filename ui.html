@@ -3047,11 +3047,11 @@ function comboAttack(side, withRows) {
   }
   let koP = 0;
   for (const [k, p] of m) if (k >= curHP) koP += p;
-  // 実質KO (Σ): 1ターン分の分布を使用回数ごとに畳み込み、50%に届く最初のターンを求める
+  // 実質KO (Σ): 1ターン分の分布を畳み込み、倒せる可能性が初めて出るターンを求める (通常の KO % と同じ基準)
   let eff = null;
   if (effOK && out.used > 0) {
-    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, 0.5 - 1e-9);
-    const idx = cum.findIndex(x => x >= 0.5 - 1e-9);
+    const cum = koCumTurns(turn, curHP, EFF_KO_MAX_USES, ANY_EPS);
+    const idx = cum.findIndex(x => x > ANY_EPS);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
   // 一覧用: 登録済みの全技 (チェック有無に関係なく) を 1 ターン単独のダメージ/KO つきで返す
@@ -3125,6 +3125,8 @@ let MOVE_ACC = null;
 const CRIT_RATIOS = [1 / 24, 1 / 8, 1 / 2, 1];
 // 実質KO の探索上限 (使用回数)。命中・ダメージが低いと50%到達まで多くの使用回数が必要なため大きめにとる
 const EFF_KO_MAX_USES = 300;
+// 「倒せる可能性がある」とみなす確率の下限 (通常の KO % の nHKO と同じ基準: 1e-9 を超えれば可能性あり)
+const ANY_EPS = 1e-9;
 function stageMul(s) { s = Math.max(-6, Math.min(6, s)); return s >= 0 ? (3 + s) / 3 : 3 / (3 - s); }
 function moveAccOf(mv) { return MOVE_ACC ? (MOVE_ACC[String(mv).toLowerCase().replace(/[^a-z0-9]/g, '')] || {}) : null; }
 function abilityOfSpec(spec) { return spec.mega && spec.megaAbility ? spec.megaAbility : spec.ability; }
@@ -3206,9 +3208,9 @@ function effectiveKOFor(side, spec, mv) {
   if (!dN || dN.error || dN.immune || dN.status || !dN.dist || !dC || !dC.dist) return null;
   const h = effHitChance(spec, mv, target);
   const c = effCritChance(side, spec, mv, target);
-  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, 0.5 - 1e-9);
-  // 浮動小数の誤差で 50% ちょうどが 0.4999… になるのを避けるため、わずかな許容誤差を入れる
-  const idx = cum.findIndex(x => x >= 0.5 - 1e-9);
+  // 通常の KO % と同じ基準: 倒せる可能性が初めて出る使用回数を nHKO とし、その時点の累積確率を % で出す
+  const cum = koCumulative(dN.dist, dC.dist, h, c, curHP, EFF_KO_MAX_USES, ANY_EPS);
+  const idx = cum.findIndex(x => x > ANY_EPS);
   return idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
 }
 function effKOCellHTML(side, spec, mv, r) {
@@ -3225,8 +3227,8 @@ function effKOSpanHTML(ef, cls) {
   const tip = shown.map((x, i) => `${i + 1}回: ${(x * 100).toFixed(1)}%`).join(' / ') + (ef.cum.length > shown.length ? ' / …' : '');
   // 探索上限まで50%に届かない場合も、正確な回数の代わりに「上限超」と表示する (通常は必ず nHKO が出る)
   const top = ef.n ? `${ef.n}HKO` : `>${EFF_KO_MAX_USES}HKO`;
-  // KO % と同じ色の決め方: 1回で倒せる確率は (確実でも確率でも) 緑、2〜3回は橙、4回以上は赤
-  const col = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[ef.n ? (ef.n === 1 ? 'g' : koColor(ef.n, false)) : 'r'];
+  // KO % と同じ色の決め方 (koHTML と同じ koColor)
+  const col = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[ef.n ? koColor(ef.n, ef.p >= 0.9999) : 'r'];
   const colStyle = col ? ` style="color:${col}"` : '';
   return `<span class="${cls}" title="累積KO確率 ${esc(tip)}"><span class="efko-n"${colStyle}>${top}</span><small>${(ef.p * 100).toFixed(1)}%</small></span>`;
 }
@@ -5231,7 +5233,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.64';
+const APP_VERSION = 'beta v0.3.65';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
