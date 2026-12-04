@@ -88,7 +88,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font-family:'Fira Code','Hiragino Kaku Gothic ProN','Noto Sans JP',monospace;
   min-height:100vh; display:flex; flex-direction:column}
 .wrap{width:100%; max-width:124rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
-.topbar{display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin-bottom:1rem}
+/* 上部のヘッダー: スクロールしても常に上に固定する (背景を付けて下の内容が透けないようにする) */
+.topbar{position:sticky; top:0; z-index:60; display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin:0 -1.6rem 1rem; padding:.7rem 1.6rem; background:var(--bg); box-shadow:0 1px 0 var(--line)}
 .topbar h1{font-family:'Work Sans',sans-serif; font-size:1.5rem; margin:0; color:#fff; font-weight:700}
 .titlebox{display:flex; flex-direction:row; align-items:baseline; gap:.6rem; flex-wrap:wrap}
 .revline{font-size:1.36rem; color:var(--label); line-height:1.3; white-space:nowrap}
@@ -515,14 +516,6 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 </head>
 <body>
 <div class="wrap">
-  <div class="arena">
-    <aside class="speedlist" id="speedList" aria-label="素早さリスト"></aside>
-    <div class="arenamain">
-      <section id="playerMine"></section>
-      <section id="fieldbar" class="fieldcalc"></section>
-      <section id="playerOpp"></section>
-    </div>
-  </div>
   <div class="topbar">
     <div class="titlebox"><h1>champions-calc</h1><div class="revline" id="revLine"></div></div>
     <div class="flagbox"><button type="button" id="battleFlagBtn">試合開始</button></div>
@@ -548,6 +541,14 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" title="ライトモードに切り替え">☀️ ライト</button>
   </div>
   <script>(function(){var btn=document.getElementById('themeToggle');if(!btn)return;function render(){var light=document.documentElement.getAttribute('data-theme')==='light';btn.textContent=light?'🌙 ダーク':'☀️ ライト';btn.setAttribute('aria-pressed',light?'true':'false');btn.title=light?'ダークモードに切り替え':'ライトモードに切り替え';}btn.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('champions-calc-theme',next);}catch(e){}render();});render();})();</script>
+  <div class="arena">
+    <aside class="speedlist" id="speedList" aria-label="素早さリスト"></aside>
+    <div class="arenamain">
+      <section id="playerMine"></section>
+      <section id="fieldbar" class="fieldcalc"></section>
+      <section id="playerOpp"></section>
+    </div>
+  </div>
   <div class="jsonbox">
     <details>
       <summary>状態JSONを貼り付け（reader の state.json と同じ形式）</summary>
@@ -5297,7 +5298,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.85';
+const APP_VERSION = 'beta v0.3.86';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
