@@ -92,9 +92,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 /* z-index:-1 だと body の背景の下に隠れるため、0 にして内容 (.wrap) を前面に出す */
 .skybg{display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
 .wrap{position:relative; z-index:1}
-.skybg img{width:100%; height:100%; object-fit:cover; display:block}
+.skybg img{display:none; width:100%; height:100%; object-fit:cover}
+html[data-weather="sun"] .sky-sun, html[data-weather="rain"] .sky-rain, html[data-weather="snow"] .sky-snow, html[data-weather="sand"] .sky-sand{display:block}
 .skybg::after{content:''; position:absolute; inset:0; background:var(--bg); opacity:.72}
-html[data-weather="sun"] .skybg{display:block}
+html[data-weather] .skybg{display:block}
 /* 上部のヘッダー: スクロールしても常に上に固定する (背景を付けて下の内容が透けないようにする) */
 .topbar{position:sticky; top:.6rem; z-index:60; display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; margin:0 0 1rem; padding:.7rem 1.4rem; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow)}
 :root[data-theme="light"] .topbar{background:rgba(255,255,255,.85)}
@@ -529,7 +530,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 </style>
 </head>
 <body>
-  <div class="skybg" aria-hidden="true"><img src="./assets/weather-sun.jpg" alt="" decoding="async"></div>
+  <div class="skybg" aria-hidden="true"><img class="sky-sun" src="./assets/weather-sun.jpg" alt="" decoding="async"><img class="sky-rain" src="./assets/weather-rain.jpg" alt="" decoding="async"><img class="sky-snow" src="./assets/weather-snow.png" alt="" decoding="async"><img class="sky-sand" src="./assets/weather-sand.png" alt="" decoding="async"></div>
 <div class="wrap">
   <div class="topbar">
     <div class="titlebox"><h1>champions-calc</h1><div class="revline" id="revLine"></div></div>
@@ -767,6 +768,8 @@ const state = {
 // 天候/フィールドの手動編集の保持: 編集した項目は、実盤面の値 (state.json の
 // field) が編集時点の値から実際に変わるまで、届いた値で上書きしない。
 // fieldSeen は直近に届いた実値、fieldHold は項目ごとの {value, base}
+// 天候 → 背景画像のキー (はれ/あめ/ゆき/すなあらし。つよいひざし・つよいあめも同じ画像)
+const SKY_BG_BY_WEATHER = { 'Sun': 'sun', 'Harsh Sunshine': 'sun', 'Rain': 'rain', 'Heavy Rain': 'rain', 'Snow': 'snow', 'Sand': 'sand' };
 const fieldSeen = { weather: undefined, terrain: undefined };
 const fieldHold = { weather: null, terrain: null };
 function setFieldManual(k, v) {
@@ -3603,8 +3606,10 @@ function speedListHTML() {
   return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
-  // 天候「はれ」のときだけ背景に画像を表示 (ライト/ダークの配色は変えない)
-  document.documentElement.dataset.weather = state.field.weather === 'Sun' ? 'sun' : '';
+  // 天候に応じて背景画像を表示 (ライト/ダークの配色は変えない)
+  const skyKey = SKY_BG_BY_WEATHER[state.field.weather];
+  if (skyKey) document.documentElement.dataset.weather = skyKey;
+  else delete document.documentElement.dataset.weather;
   const ae = document.activeElement;
   for (const [wrap, session] of presetImeSessions) {
     if (!wrap.isConnected) { clearTimeout(session.timer); presetImeSessions.delete(wrap); }
@@ -5318,7 +5323,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.96';
+const APP_VERSION = 'beta v0.3.97';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
