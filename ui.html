@@ -213,6 +213,13 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .metaitem{display:flex; align-items:center; gap:.6rem; min-width:0}
 .metaitem .sdd, .metaitem .dd{flex:1; min-width:0; width:100%}
 .metalab{flex:none; width:3.4rem; font-size:.85rem; color:var(--label); white-space:nowrap}
+/* 場チップの下の横一列 (特性・性格・持ち物)。文字サイズ・余白はチップ行 (.78rem) に合わせる */
+.metahrow{display:flex; align-items:center; gap:.6rem; margin-top:.5rem; padding:0 1.2rem; box-sizing:border-box; width:100%}
+.metahrow .metaitem{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:.3rem}
+.metahrow .metalab{width:auto; font-size:.78rem}
+.metahrow .sdd, .metahrow .sdd-control{min-width:0; flex:1 1 0}
+.metahrow .sdd-control{padding:.22rem .5rem}
+.metahrow .sdd-value{font-size:.78rem; padding:.1rem 0}
 .metarow .col{flex:1; min-width:0}
 .oppinfo{font-size:.9rem; color:var(--dim); margin:.6rem 1.2rem 0; line-height:1.5; min-height:calc(.9rem * 1.5 * 2)}
 #capStatusText{font-size:1.15rem; color:var(--muted)}
@@ -2598,7 +2605,6 @@ function pokeInfo(side) {
   const spec = DS(side);
   const eff = effSpecies(spec);
   const sd = speciesData(spec);
-  const metaHTML = metaRow(side);
   let nameHTML;
   if (side === 'opps') {
     regDD('species:opps', {
@@ -2652,7 +2658,6 @@ function pokeInfo(side) {
         <button class="statusbtn" data-statusbtn="${side}">${statusBadgeHTML(spec)}</button>
       </div>
     </div>
-    ${metaHTML}
     ${presetBox(side)}
   </div>`;
 }
@@ -2686,9 +2691,9 @@ function metaRow(side) {
     highlight: corr('持ち物'),
     onPick: v => { spec.item = v || ''; spec.itemLost = false; if (side === 'opps') markCorrected(spec, '持ち物'); calcAll(); },
   });
-  // 特性・性格・持ち物: 名前欄と SET 欄の間に縦に並べる (文言なし)
+  // 特性・性格・持ち物: 場チップの下に横一列で並べる。総幅はチップ行と同じ (3つの欄が残りの幅を等分)
   const item = (lab, key) => `<div class="metaitem"><span class="metalab">${lab}</span>${ddHTML(key)}</div>`;
-  return `<div class="metastack">${item('特性', `ability:${side}`)}${item('性格', `nature:${side}`)}${item('持ち物', `item:${side}`)}</div>`;
+  return `<div class="metahrow">${item('特性', `ability:${side}`)}${item('性格', `nature:${side}`)}${item('持ち物', `item:${side}`)}</div>`;
 }
 // 推定の周辺分布の首位 (MAP と食い違う場合のみ) の併記
 function marginalNoteHTML(spec) {
@@ -2993,7 +2998,7 @@ function renderPanel(side) {
     ${playerBar(side)}
     ${pokeInfo(side)}
     ${side === 'opps' && ESTIMATE_DISPLAY ? oppInfoLine() : ''}
-    <div class="tables">${movesBox(side, res)}<div class="sidecol">${statsGrid(side, statArr)}${sideFieldBlock(side)}</div></div>
+    <div class="tables">${movesBox(side, res)}<div class="sidecol">${statsGrid(side, statArr)}${sideFieldBlock(side)}${metaRow(side)}</div></div>
   </div>`;
 }
 
@@ -5258,7 +5263,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.68';
+const APP_VERSION = 'beta v0.3.69';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
