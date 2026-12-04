@@ -438,6 +438,11 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .finalstat{font-size:1.1rem; text-align:center}
 .finalstat.pos{color:var(--green)} .finalstat.neg{color:var(--red)}
 .boostcell{display:flex; align-items:center; justify-content:space-between; padding:0 .1rem}
+.evctl{display:inline-flex; align-items:center; gap:.2rem}
+.evq{width:1.4rem; height:1.4rem; border-radius:50%; border:none; background:rgba(255,255,255,.05); color:var(--dim); cursor:pointer; font-size:.85rem; line-height:1; padding:0; flex:none}
+.evq:hover{background:rgba(255,255,255,.12); color:#fff}
+:root[data-theme="light"] .evq{background:rgba(0,0,0,.05)}
+:root[data-theme="light"] .evq:hover{background:rgba(0,0,0,.12); color:#111}
 .bstbtn{width:1.4rem; height:1.4rem; border-radius:50%; border:none; background:rgba(255,255,255,.05); color:var(--dim); cursor:pointer; font-size:1rem; line-height:1; padding:0}
 .bstbtn:hover{background:rgba(255,255,255,.12); color:#fff}
 .bstval{font-size:1rem; min-width:1.4rem; text-align:center}
@@ -3010,7 +3015,7 @@ function statsGrid(side, statArr) {
       const txt = est[0] === est[1] ? String(est[0]) : `${est[0]}-${est[1]}`;
       return `<div class="evwrap"><input data-evest="${side}:${k}" class="estval estin" type="text" inputmode="numeric" style="${rangeFont(txt, 1, 3.6)}" title="推定 ${txt}（数値を入力して上書きできます）${spec.estMapProb != null ? `・最有力候補の確率 ${Math.round(spec.estMapProb * 100)}%` : ''}${movePredTitle(spec)}" value="${txt}"></div>`;
     }
-    return `<div class="evwrap"><span class="evfield"><input data-ev="${side}:${k}" type="number" min="0" max="32" value="${spec.sp[k] || 0}" class="${(spec.sp[k] || 0) > 0 ? 'has' : ''}"></span></div>`;
+    return `<div class="evwrap"><span class="evctl"><button class="evq" data-evset="${side}:${k}:0" title="0を入力" aria-label="0を入力">⇓</button><span class="evfield"><input data-ev="${side}:${k}" type="number" min="0" max="32" value="${spec.sp[k] || 0}" class="${(spec.sp[k] || 0) > 0 ? 'has' : ''}"></span><button class="evq" data-evset="${side}:${k}:32" title="32を入力" aria-label="32を入力">⇑</button></span></div>`;
   }).join('');
   const finals = STATJ.map(([k]) => {
     if (!statArr) return '<div class="finalstat">—</div>';
@@ -4085,6 +4090,12 @@ document.addEventListener('click', e => {
     const mv = spec && spec.moves[+mi];
     if (mv) ui.spreadSel[sd][mv] = mode;
     calcAll();
+    return;
+  }
+  const evs = t.closest('[data-evset]');
+  if (evs) {
+    const [side, k, v] = evs.dataset.evset.split(':');
+    setEv(side, k, v, false);
     return;
   }
   const bs = t.closest('[data-boost]');
@@ -5344,7 +5355,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.107';
+const APP_VERSION = 'beta v0.3.108';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
