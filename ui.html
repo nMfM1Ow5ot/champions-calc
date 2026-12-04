@@ -3320,6 +3320,7 @@ function comboBoxHTML(side) {
   }
   // Σ は選択技が0件でも常時表示する (計算できるものが無いときは「—」)。KO % と実質KO (2段表示) を並べる
   let sum = '';
+  const sigmaCls = side === 'opps' ? 'combo-sigma opp' : 'combo-sigma';
   if (!r.error) {
     const dmg = r.used ? `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%` : '—';
     const ko = r.used ? koHTML(koTurns(r.dist, r.curHP)) : '';
