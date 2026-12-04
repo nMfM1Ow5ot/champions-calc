@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>champions-calc</title>
+<link rel="icon" type="image/png" href="./favicon.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <script>(function(){var t='dark';try{t=localStorage.getItem('champions-calc-theme')||'dark';}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);})();</script>
 <script>(function(){var l='';
 // 優先順位: URL の ?layout= (その場で保存もする) > 保存済みの選択 > 画面幅による自動判定
@@ -5295,7 +5297,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.84';
+const APP_VERSION = 'beta v0.3.85';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
