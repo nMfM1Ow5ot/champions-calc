@@ -156,6 +156,8 @@ body{margin:0;background:var(--bg);color:var(--ink);
 /* 名前ラベルをスプライトの上に置く列 */
 .piconcol{display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; flex:none}
 .piconcol .playerinfo{min-width:0}
+/* 名前・スライドのブロックを、左のラベル＋スプライトの高さの中央に寄せる (スプライト下の空きを埋める) */
+.pokeinfo > .infomain{align-self:center}
 /* 技・ダメージの右側: 6体アイコン (と プリセット/フォーカス) を名前ブロックの右横に、左寄せで置く */
 .pokeinfo > .rack{justify-content:flex-start; flex:0 1 auto; align-self:flex-start; min-width:0; margin-top:.2rem}
 .piconbox img{width:4rem; height:4rem; object-fit:contain}
@@ -5283,7 +5285,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.77';
+const APP_VERSION = 'beta v0.3.78';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
