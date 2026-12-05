@@ -2189,6 +2189,28 @@ function monPresetPopHTML(side) {
     ${rows}
   </span>`;
 }
+// 種族ごとに「最後に選んだプリセット」を覚える (localStorage)
+const MON_LAST_KEY = 'champions-calc-mon-last';
+function loadMonLast() {
+  try { const s = JSON.parse(localStorage.getItem(MON_LAST_KEY) || 'null'); if (s && typeof s === 'object') return { mine: s.mine || {}, opps: s.opps || {} }; } catch (e) { /* 読めなければ空 */ }
+  return { mine: {}, opps: {} };
+}
+function rememberMonLast(side, species, p) {
+  const s = loadMonLast();
+  s[side][species] = { name: p.name, text: p.text };
+  try { localStorage.setItem(MON_LAST_KEY, JSON.stringify(s)); } catch (e) { /* 保存できなくても動作は続ける */ }
+}
+// 種族を選んだとき、その種族で最後に選んだプリセットを適用する。無ければ既定のまま (false)
+function applyLastMonPreset(side, species) {
+  const p = loadMonLast()[side][species];
+  if (!p) return false;
+  let list = [];
+  try { list = parseTeam(p.text); } catch (e) { list = []; }
+  if (!list.length) return false;
+  applyImport(side, list[0]);
+  monPresetApplied[side] = p.name;
+  return true;
+}
 function monRowHTML(side) {
   const ie = ui.mie[side];
   const label = monPresetApplied[side] || 'プリセット';
@@ -2807,7 +2829,9 @@ function pokeInfo(side) {
         ns.curHPPercent = keep.curHPPercent; ns.boosts = keep.boosts; ns.status = keep.status;
         state.opps[state.sel.opps] = ns;
         state.oppTeam[state.sel.opps] = v;
-        applySetterAbility(ns);
+        // その種族で最後に選んだプリセットがあれば、既定の代わりにそれを適用する
+        applyLastMonPreset('opps', v);
+        applySetterAbility(state.opps[state.sel.opps]);
         calcAll();
       },
     });
@@ -2821,7 +2845,9 @@ function pokeInfo(side) {
         // 種族を変えたら HP・ランク・状態も含めてすべて初期化する
         const ns = ownSpeciesSpec(v);
         state.mine[state.sel.mine] = ns;
-        applySetterAbility(ns);
+        // その種族で最後に選んだプリセットがあれば、既定の代わりにそれを適用する
+        applyLastMonPreset('mine', v);
+        applySetterAbility(state.mine[state.sel.mine]);
         calcAll();
       },
     });
@@ -4486,7 +4512,7 @@ document.addEventListener('click', e => {
     const p = loadMonPresets()[side][+i];
     let list = [];
     try { list = p ? parseTeam(p.text) : []; } catch (err) { list = []; }
-    if (list.length) { applyImport(side, list[0]); monPresetApplied[side] = p.name; ui.mpop = null; calcAll(); }
+    if (list.length) { applyImport(side, list[0]); monPresetApplied[side] = p.name; rememberMonLast(side, list[0].species, p); ui.mpop = null; calcAll(); }
     else renderAll();
     return;
   }
@@ -5984,7 +6010,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.168';
+const APP_VERSION = 'beta v0.3.169';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
