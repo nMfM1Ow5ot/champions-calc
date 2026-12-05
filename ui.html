@@ -1641,6 +1641,21 @@ const fmtPctDown = v => (Math.floor(v * 10 + 1e-7) / 10).toFixed(1);
    KO 部分だけは画面の通常KO% の表示 (ko) をそのまま使う。 */
 // 性格補正の符号 (計算に使う能力値のみ): 上昇は "+", 下降は "-"。補正が無ければ ''
 function natSignOf(s, k) { const ud = NAT_UPDOWN[s.nature]; return !ud ? '' : ud[0] === k ? '+' : ud[1] === k ? '-' : ''; }
+// 努力値欄をチャンピオンズ仕様 (SP) で組み立てる: 本家の rawDesc は EV 由来の値なので、ここで SP に置き換える
+// 例: "32+ SpA" / "32 HP" / "21 SpD"。性格補正は計算に使う能力値のみ符号を付ける
+function spEVsOf(spec, mv, foe) {
+  const phys = (moveData(mv) || {}).category === 'Physical';
+  const atkKey = phys ? 'atk' : 'spa';
+  const defKey = phys ? 'def' : 'spd';
+  const LBL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD' };
+  const sp = (s, k) => (s.sp && s.sp[k]) || 0;
+  const evText = (s, k) => `${sp(s, k)}${natSignOf(s, k)} ${LBL[k]}`;
+  return {
+    attackEVs: evText(spec, atkKey),
+    HPEVs: `${sp(foe, 'hp')} HP`,
+    defenseEVs: evText(foe, defKey),
+  };
+}
 // 入力 (desc.ts の RawDesc に相当): 画面の状態から組み立てる
 // 項目を増やす/外す場合はここを直す (例: attackerItem / attackerAbility / moveBP / hits など、現在は未設定)
 function copyRawDesc(side, spec, mv, foe) {
@@ -3273,7 +3288,8 @@ function movesBox(side, res) {
         const oppSide = side === 'mine' ? 'opps' : 'mine';
         const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
         // 入力 (RawDesc) は計算ライブラリが組んだ rawDesc を優先 (特性・持ち物など効果が発動したものだけ入る本家仕様)。無ければ画面状態から組む
-        const raw = r.libRawDesc || copyRawDesc(side, spec, mvName, foe);
+        // 努力値欄だけはチャンピオンズ仕様 (SP) に置き換える (本家は EV 表記なので、その部分のみ差し替え)
+        const raw = r.libRawDesc ? { ...r.libRawDesc, ...spEVsOf(spec, mvName, foe) } : copyRawDesc(side, spec, mvName, foe);
         if (defMax) copyText = copyTextJS(raw, r.min, r.max, defMax, r.libKo || '');
       }
       else if (r.immune) copyText = `${ja('species', effSpecies(spec))} ${ja('moves', mvName)} vs ${ja('species', effSpecies(foe))}: IMMUNE`;
@@ -6144,7 +6160,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.180';
+const APP_VERSION = 'beta v0.3.181';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
