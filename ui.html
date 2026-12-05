@@ -378,9 +378,10 @@ html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:aut
 .sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
 .sidefield-chips .tgl{font-size:.78rem; padding:.22rem .5rem; text-transform:none; white-space:nowrap}
 .movesbox{flex:2; min-width:0; display:flex; flex-direction:column; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1rem}
-.efko{justify-self:center; text-align:center; line-height:1.2; font-size:1rem; white-space:nowrap}
+/* 技の数値 (ダメージ・KO・実質KO・N/A) はわざ名と同じ 13px に統一 (自分・相手共通) */
+.efko{justify-self:center; text-align:center; line-height:1.2; font-size:13px; white-space:nowrap}
 .efko small{display:block; font-size:.75rem; color:var(--label); margin-top:.1rem}
-.efko.dim{color:var(--label); font-size:.95rem}
+.efko.dim{color:var(--label); font-size:13px}
 .movesgrid{--mvcols:21.5rem 9.5rem 5.5rem 7rem; --mvgap:.6rem; display:flex; flex-direction:column; flex:1; justify-content:space-between; gap:.3rem}
 .mvrow{display:grid; grid-template-columns:var(--mvcols); column-gap:var(--mvgap); align-items:center; position:relative}
 .mvrow[data-mvrow]{cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-x}
@@ -408,7 +409,7 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .mvhead{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.9rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); display:flex; align-items:center; gap:.6rem}
 .mvhead.mid{justify-content:center}
 .mvhead .mvsig{margin-left:auto; width:calc(16px + .4rem); text-align:center; flex:none}
-.dmgbtn{justify-self:center; font:inherit; font-size:1.05rem; background:none; border:none; color:var(--ink); cursor:pointer; text-align:left; padding:.2rem .3rem; border-radius:.4rem; white-space:nowrap; position:relative}
+.dmgbtn{justify-self:center; font:inherit; font-size:13px; background:none; border:none; color:var(--ink); cursor:pointer; text-align:left; padding:.2rem .3rem; border-radius:.4rem; white-space:nowrap; position:relative}
 .rolltip{position:absolute; left:50%; bottom:calc(100% + 7px); transform:translateX(-50%); background:#3a3f4a; color:#fff; font-size:.82rem; font-weight:400; line-height:1.45; padding:.4rem .55rem; border-radius:.45rem; white-space:normal; width:max-content; max-width:24rem; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; visibility:hidden; transition:opacity .12s; z-index:80; pointer-events:none}
 .rolltip::after{content:''; position:absolute; left:50%; top:100%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#3a3f4a; border-bottom:0}
 .dmgwrap{position:relative}
@@ -430,7 +431,7 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .dmgbtn.copied{color:var(--green)}
 .dmgbtn .candsub{display:block; font-size:.72rem; color:var(--blue); white-space:nowrap}
 .dmgbtn.immune{color:var(--ink)}
-.ko{font-size:1.05rem; white-space:nowrap; justify-self:center}
+.ko{font-size:13px; white-space:nowrap; justify-self:center}
 .statswrap{flex:1; min-width:0; padding:0 1.2rem}
 .statsgrid{display:grid; grid-template-columns:3.6rem repeat(9, minmax(0,1fr)); grid-auto-rows:1.8rem; flex:1; align-content:space-between; column-gap:.8rem; row-gap:0; align-items:center; justify-content:center}
 .sghead{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.9rem; color:var(--ink); text-align:center; white-space:nowrap}
@@ -5581,7 +5582,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.122';
+const APP_VERSION = 'beta v0.3.123';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
