@@ -2097,6 +2097,8 @@ function dispStat(spec, key, raw, sideKey) {
   else if (key === 'atk' && ab === 'Gorilla Tactics') pushMod(6144);
   // こんじょう: 状態異常中は攻撃 1.5 倍 (実数値に反映)
   if (key === 'atk' && ab === 'Guts' && spec.status) pushMod(6144);
+  // サンパワー: はれ (はげしい日差し) では とくこうが 1.5 倍 (実数値に反映)
+  if (key === 'spa' && ab === 'Solar Power' && (state.field.weather === 'Sun' || state.field.weather === 'Harsh Sunshine')) pushMod(6144);
   if (key === 'def' && ab === 'Fur Coat') pushMod(8192);
   if (key === 'spd' && ab === 'Ice Scales') pushMod(8192);
   const itm = spec.itemLost ? '' : spec.item;
@@ -3269,11 +3271,13 @@ function comboAttack(side, withRows) {
   for (const [k, p] of m) if (k >= curHP) koP += p;
   // 通常KO (Σ): 選択技を1ターンで全部打つ分布から、単体の通常KO % と同じ方式で求める
   let koN = null;
-  if (normOK && out.used > 0 && normTurnDists.length) koN = normKOFromDists(convolveTurns(normTurnDists), target, defMax, curHP);
+  // サンパワーの自傷: 選択技が1体の技だけのときだけ、その攻撃側のひんし判定を入れる
+  const sigAtk = picks.length && picks.every(p => p.spec === picks[0].spec) ? solarAtk(side, picks[0].spec) : null;
+  if (normOK && out.used > 0 && normTurnDists.length) koN = normKOFromDists(convolveTurns(normTurnDists), target, defMax, curHP, sigAtk);
   // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
   if (effOK && out.used > 0 && pickTurnDists.length) {
-    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP);
+    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP, EFF_MIN_P, sigAtk);
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -3300,7 +3304,7 @@ function comboAttack(side, withRows) {
           row.minPct = d.min / defMax * 100; row.maxPct = d.max / defMax * 100;
           // 行の通常KO も単体の通常KO % と同じ動的計算 (ランク変化・残留効果)。失敗時のみ従来の計算に戻す
           const tdR = effTurnDists(side, spec, mv, target, optsFor(spec, mv), 1, ui.crit[side] ? 1 : 0);
-          row.kt = tdR ? normKOFromDists(convolveTurns([tdR]), target, defMax, curHP) : koTurns(pm, curHP);
+          row.kt = tdR ? normKOFromDists(convolveTurns([tdR]), target, defMax, curHP, solarAtk(side, spec)) : koTurns(pm, curHP);
         }
       }
       rows.push(row);
@@ -3533,8 +3537,8 @@ function effTurnDists(side, spec, mv, target, opts, h, c) {
 }
 // 残留効果 (毒を除く) の1ターン分の増減 (回復が正)。毒の累積は別に扱う
 // 通常KO (命中・外れなしの分布) を nHKO / 累積確率で返す。判定は koTurns と同じ 1e-9
-function normKOFromDists(dists, target, defMax, curHP) {
-  const cum = effDynCum(dists, target, defMax, curHP, 1e-9);
+function normKOFromDists(dists, target, defMax, curHP, atk = null) {
+  const cum = effDynCum(dists, target, defMax, curHP, 1e-9, atk);
   const idx = cum.findIndex(x => x >= 1e-9);
   return idx >= 0 ? { n: idx + 1, p: cum[idx] } : null;
 }
@@ -3547,11 +3551,23 @@ function effCumulativeDynamic(side, spec, mv, target, o) {
   const { defMax, curHP, opts, h, c } = o;
   const dists = effTurnDists(side, spec, mv, target, opts, h, c);
   if (!dists) return null;
-  return effDynCum(dists, target, defMax, curHP);
+  return effDynCum(dists, target, defMax, curHP, EFF_MIN_P, solarAtk(side, spec));
 }
 // ターンごとの分布 (dists[t] = [ダメージ, 確率] の配列) から、ターン処理つきの累積KO確率を出す
 // stop: 累積がこの値に届いた時点で打ち切る (実質KO は 1%、通常KO は 1e-9)
-function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P) {
+// 攻撃側がはれ中のサンパワーを持つ場合の、毎ターン終わりの自傷 (最大HPの1/8)。
+// atk = { hp0: 攻撃側の現在HP, perTurn: 1ターンあたりの減少 }。ひんしになったターン以降は攻撃できない
+function solarAtk(side, spec) {
+  if (!spec || spec !== DS(side)) return null;
+  if (!(state.field.weather === 'Sun' || state.field.weather === 'Harsh Sunshine')) return null;
+  if (abilityOfSpec(spec) !== 'Solar Power') return null;
+  const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
+  const maxHP = st ? st.hp : null;
+  if (!maxHP) return null;
+  const hp0 = spec.curHPPercent == null || spec.curHPPercent >= 100 ? maxHP : Math.max(1, Math.floor(maxHP * spec.curHPPercent / 100));
+  return { hp0, perTurn: Math.max(1, Math.floor(maxHP / 8)) };
+}
+function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null) {
   const maxHP = defMax;
   const item = target.itemLost ? '' : target.item;
   let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
@@ -3560,6 +3576,8 @@ function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P) {
   const cum = [];
   let total = 0;
   for (let n = 1; n <= EFF_KO_MAX_USES; n++) {
+    // 攻撃側が (サンパワーの自傷で) ひんしになっていれば、このターン以降は攻撃できない
+    if (atk && atk.hp0 - (n - 1) * atk.perTurn <= 0) break;
     const dist = dists[Math.min(n - 1, dists.length - 1)];
     const next = new Map();
     let koNow = 0;
@@ -5706,7 +5724,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.140';
+const APP_VERSION = 'beta v0.3.141';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
