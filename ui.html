@@ -2803,7 +2803,7 @@ function pokeInfo(side) {
       <div class="terarow" style="display:none"><button class="tgl${spec.dynamax ? ' on' : ''}" data-dynamax="${side}" style="display:none">ダイマックス</button><button class="tgl${spec.terastallized ? ' on' : ''}" data-tera="${side}" style="display:none">テラスタル</button><span style="display:none">${teraDDHtml}</span><span style="display:none">${megaBtnHTML(side, spec)}</span></div>
       <div class="secondline">
         ${hpBarHTML(side, hp)}
-        <span class="hpct"><input data-hpnum="${side}" type="number" min="0" max="100" value="${hp}">%</span>
+        <span class="hpct"><input data-hpnum="${side}" type="number" min="0" max="100" value="${hp}">% ${hpRealText(side, hp)}</span>
         <button class="statusbtn" data-statusbtn="${side}">${statusBadgeHTML(spec)}</button>
         ${statusDDHTML(side, spec)}
       </div>
@@ -3095,6 +3095,14 @@ function movesBox(side, res) {
 }
 // 型推定 (estimator) と連携した能力値の表示。一時的に無効化している (true で再有効)
 const ESTIMATE_DISPLAY = false;
+// HP% の右横に出す実数値 (現在HP/最大HP)。計算結果の最大HPが無いときは出さない
+function hpRealText(side, hp) {
+  const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
+  const maxHP = st ? st.hp : null;
+  if (!maxHP) return '';
+  const cur = hp >= 100 ? maxHP : Math.max(hp > 0 ? 1 : 0, Math.floor(maxHP * hp / 100));
+  return `(${cur}/${maxHP})`;
+}
 function statsGrid(side, statArr) {
   const spec = DS(side);
   const heads = STATJ.map(([k, en]) => {
@@ -5757,7 +5765,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.150';
+const APP_VERSION = 'beta v0.3.151';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
