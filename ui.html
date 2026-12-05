@@ -3100,16 +3100,27 @@ function hpRealText(side, hp) {
   const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
   const maxHP = st ? st.hp : null;
   if (!maxHP) return '';
-  // Showdown (Champions) は 表示% = floor(100×HP/最大HP) で報告する (sim/pokemon.ts)。
-  // その逆に、同じ% になる最小の HP を ceil で求める。0% はひんし (HP 0)
-  const cur = hp >= 100 ? maxHP : hp <= 0 ? 0 : Math.min(maxHP, Math.ceil(maxHP * hp / 100));
+  // 0% はひんし (HP 0)。それ以外は同じ% になる HP の範囲の中央値
+  const cur = hp <= 0 ? 0 : hpMedian(hp, maxHP);
   return `(${cur}/${maxHP})`;
 }
-// 計算用の現在HP (表示 hpRealText と同じ換算: 同じ% になる最小のHP を ceil)。
-// bundle の withCurHP は floor のため、ここで置き換える (bundle は変更しない)。0% 以下は計算対象外なので 1
+// Showdown (Champions) の表示% = floor(100×HP/最大HP) || 1 (sim/pokemon.ts) に対応する HP の範囲 [lo, hi]
+function hpRangeForPct(pct, maxHP) {
+  if (pct >= 100) return [maxHP, maxHP];
+  if (pct <= 0) return [0, 0];
+  const lo = pct === 1 ? 1 : Math.max(1, Math.ceil(maxHP * pct / 100));
+  const hi = Math.min(maxHP, Math.ceil(maxHP * (pct + 1) / 100) - 1);
+  return [lo, Math.max(lo, hi)];
+}
+// 同じ% になる HP 範囲の中央値 (整数。範囲の個数が偶数のときは小さい方)
+function hpMedian(pct, maxHP) {
+  const [lo, hi] = hpRangeForPct(pct, maxHP);
+  return Math.floor((lo + hi) / 2);
+}
+// 計算用の現在HP: 同じ% になる HP 範囲の中央値 (表示と同じ値)。bundle の withCurHP (floor) は使わない。0% 以下は計算対象外なので 1
 function curHPNum(pct, maxHP) {
   if (pct == null || pct >= 100) return maxHP;
-  return Math.max(1, Math.min(maxHP, Math.ceil(maxHP * pct / 100)));
+  return Math.max(1, hpMedian(pct, maxHP));
 }
 // bundle の withCurHP の代替。curHP だけを curHPNum で置き換える
 function uiWithCurHP(spec) {
@@ -5784,7 +5795,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.153';
+const APP_VERSION = 'beta v0.3.154';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
