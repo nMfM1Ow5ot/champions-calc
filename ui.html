@@ -4007,7 +4007,7 @@ function effKOSpanHTML(ef, cls) {
   const col = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[ef.n ? koColor(ef.n, ef.p >= 0.9999) : 'r'];
   const colStyle = col ? ` style="color:${col}"` : '';
   // 上段: 累積確率 (小さく)、下段: nHKO。どちらも KO % と同じ色
-  return `<span class="${cls}"><span class="efkowrap">${tip}<span class="efko-p"${colStyle}>${(ef.p * 100).toFixed(1)}%</span><span class="efko-n"${colStyle}>${top}</span></span></span>`;
+  return `<span class="${cls}"><span class="efkowrap">${tip}<span class="efko-p"${colStyle}>${fmtPct(ef.p * 100)}%</span><span class="efko-n"${colStyle}>${top}</span></span></span>`;
 }
 function koHTML(kt) {
   if (!kt) return '';
@@ -6172,7 +6172,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.185';
+const APP_VERSION = 'beta v0.3.186';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
