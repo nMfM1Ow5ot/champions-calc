@@ -3060,6 +3060,11 @@ function movesBox(side, res) {
         // [パッチ: サンパワー自傷] 計算エンジンの KO % の代わりに、自傷を入れた KO % を表示する (solarKOPatch)。取り除く場合は下の1行を消す
         const spK = solarKOPatch(side, spec, spec.moves[mi], r);
         if (spK) { ko = spK.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[spK.color]; koStyle = c ? ` style="color:${c}"` : ''; }
+        // 確率が無い表示 (possible nHKO など) は、UI 側の通常KO計算で % を補う (表示は常に「%  nHKO」)
+        else if (kf && !/%/.test(ko)) {
+          const pk = normKOPctLabel(side, spec, spec.moves[mi], r);
+          if (pk) { ko = pk.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[pk.color]; if (c) koStyle = ` style="color:${c}"`; }
+        }
       }
     }
     const foe = DS(side === 'mine' ? 'opps' : 'mine');
@@ -3637,6 +3642,29 @@ function solarKOPatch(side, spec, mv, r) {
   if (!kt) return null;
   const sure = kt.p >= 0.9999;
   return { label: sure ? `${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`, color: koColor(kt.n, sure) };
+}
+// 通常KO の表示を UI 側で % 付きに出し直す (確率が無い「possible nHKO」用)。攻撃側の自傷などは入れない
+function normKOPctLabel(side, spec, mv, r) {
+  if (!r || r.status || r.immune || r.error || !mv) return null;
+  const oppSide = side === 'mine' ? 'opps' : 'mine';
+  const target = DS(oppSide);
+  const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
+  if (!target || !defMax) return null;
+  const curHP = curHPNum(target.curHPPercent, defMax);
+  const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
+  const opts = {
+    weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
+    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
+    atkSide: { isHelpingHand: helpingFor(spec, mv), isSeeded: !!target.seedHeal }, defSide,
+    gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
+    moveSpec: buildMoveSpecs(spec)[mv],
+  };
+  const td = effTurnDists(side, spec, mv, target, opts, 1, ui.crit[side] ? 1 : 0);
+  if (!td) return null;
+  const kt = normKOFromDists(td, target, defMax, curHP, null);
+  if (!kt) return null;
+  const sure = kt.p >= 0.9999;
+  return { label: sure ? `100% ${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`, color: koColor(kt.n, sure) };
 }
 // eff=true のとき (実質KO) きあいのタスキ・きあいのハチマキ・がんじょうを反映する。通常KO%には反映しない
 // mold=true は攻撃側がかたやぶり系 (相手の特性を無視) で、がんじょうは無効になる
@@ -5813,7 +5841,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.161';
+const APP_VERSION = 'beta v0.3.162';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
