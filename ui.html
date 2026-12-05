@@ -354,6 +354,10 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .sdd-value.ph{color:rgba(255,255,255,.3)}
 .sdd-input{flex:1; min-width:0; background:none; border:none; outline:none; color:#fff; font:inherit; font-size:1rem; line-height:1.3; padding:.3rem 0}
 .sdd-input::placeholder{color:rgba(255,255,255,.3)}
+/* わざのタイプ色: ✕ から ▼ までの末尾部分の背景 (控えめに、枠の右端まで広げる) */
+.sdd-tail{flex:none; display:flex; align-items:center; gap:.1rem; align-self:stretch; margin:-.2rem -.5rem -.2rem 0; padding:0 .5rem 0 .4rem; border-radius:0 .5rem .5rem 0; background:var(--acc, transparent)}
+.sdd-tail .sdd-clear, .sdd-tail .sdd-chev{color:rgba(255,255,255,.85)}
+.sdd-tail .sdd-clear:hover, .sdd-tail .sdd-chev:hover{color:#fff}
 .sdd-clear,.sdd-chev{flex:none; font-size:1rem; line-height:1; color:rgba(255,255,255,.3); padding:0 .2rem; cursor:pointer; transition:color .15s, transform .15s}
 .sdd-clear:hover,.sdd-chev:hover{color:rgba(33,150,243,.95)}
 .sdd.open .sdd-chev{transform:rotate(-180deg)}
@@ -1952,12 +1956,13 @@ function ddHTML(id) {
   const label = stripEnParen(d.valueLabel || (opt ? opt.l : ''));
   // 使用率のある選択肢は、閉じた表示にも率を併記する (一覧と同じ % 表示)
   const rateHtml = opt && opt.rate != null ? ` <span class="ddrate">${opt.rate}%</span>` : '';
+  // d.accent: わざの色 (タイプ色)。✕ と ▼ の末尾部分の背景に使う
   return `<div class="sdd${d.highlight ? ' highlight' : ''}${d.bare ? ' bare' : ''}" data-sdd="${id}">
-    <div class="sdd-control" data-ddctl="${id}">
+    <div class="sdd-control" data-ddctl="${id}"${d.accent ? ` style="--acc:${d.accent}"` : ''}>
       <div class="sdd-value${label ? '' : ' ph'}">${esc(label || d.placeholder || '')}${rateHtml}</div>
       ${d.extra || ''}
-      ${d.clearable && d.value ? '<span class="sdd-clear" data-ddclear="' + id + '">✕</span>' : ''}
-      <span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="sdd-tail">${d.clearable && d.value ? '<span class="sdd-clear" data-ddclear="' + id + '">✕</span>' : ''}
+      <span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
     </div></div>`;
 }
 // ひらがな→カタカナに寄せて、かなの種別を区別せず検索できるようにする
@@ -2906,6 +2911,13 @@ function buildMoveSpecs(spec) {
   });
   return out;
 }
+// わざのタイプ色 (ゲーム内 SV のタイプ色を基準)。タイプ名は moveData の type
+const TYPE_ACCENT_SV = { Normal: '#A9A9A9', Fire: '#D7402F', Fighting: '#EE8431', Water: '#4D7CC7', Flying: '#92BDE8', Grass: '#5B9D3B', Poison: '#7A4D9D', Electric: '#F2C23E', Ground: '#8D5529', Psychic: '#E0497C', Rock: '#AFA885', Ice: '#7FCFF4', Bug: '#9CAA2F', Dragon: '#4A62B3', Ghost: '#6A4A88', Dark: '#4B3A36', Steel: '#6F9DB3', Fairy: '#C285C0' };
+function moveTypeAccent(mv) {
+  if (!mv) return '';
+  const t = (moveData(mv) || {}).type;
+  return TYPE_ACCENT_SV[t] || '';
+}
 // calcMatchup の state.moveZ 用: {技名: true} (Zワザ化する技だけ)
 function buildMoveZs(spec) {
   const out = {};
@@ -2965,6 +2977,7 @@ function movesBox(side, res) {
     const zBtn = `<span class="zwrap"><span class="mvslot">${clap}</span><span class="mvslot">${chk}</span></span>`;
     regDD(`move:${side}:${mi}`, {
       options: moveOptionsFor(spec), value: spec.moves[mi] || '', clearable: true, placeholder: '（技なし）',
+      accent: moveTypeAccent(spec.moves[mi]),
       extra: (() => {
         const mv0 = spec.moves[mi];
         let out = '';
@@ -5676,7 +5689,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.132';
+const APP_VERSION = 'beta v0.3.133';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
