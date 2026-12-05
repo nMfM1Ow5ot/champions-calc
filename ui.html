@@ -2913,9 +2913,16 @@ function buildMoveSpecs(spec) {
 }
 // わざのタイプ色 (ゲーム内 SV のタイプ色を基準)。タイプ名は moveData の type
 const TYPE_ACCENT_SV = { Normal: '#A9A9A9', Fire: '#D7402F', Fighting: '#EE8431', Water: '#4D7CC7', Flying: '#92BDE8', Grass: '#5B9D3B', Poison: '#7A4D9D', Electric: '#F2C23E', Ground: '#8D5529', Psychic: '#E0497C', Rock: '#AFA885', Ice: '#7FCFF4', Bug: '#9CAA2F', Dragon: '#4A62B3', Ghost: '#6A4A88', Dark: '#4B3A36', Steel: '#6F9DB3', Fairy: '#C285C0' };
+// 場の状態でタイプが変わる技は、現在の天候・フィールドに合わせた色にする
+// (ウェザーボール: 天候 / だいちのはどう: フィールド。どちらも条件に合わなければ元のタイプ)
+const WEATHER_BALL_TYPE = { Sun: 'Fire', 'Harsh Sunshine': 'Fire', Rain: 'Water', 'Heavy Rain': 'Water', Sand: 'Rock', Snow: 'Ice' };
+const TERRAIN_PULSE_TYPE = { Electric: 'Electric', Grassy: 'Grass', Psychic: 'Psychic', Misty: 'Fairy' };
 function moveTypeAccent(mv) {
   if (!mv) return '';
-  const t = (moveData(mv) || {}).type;
+  const key = String(mv).toLowerCase().replace(/[^a-z0-9]/g, '');
+  let t = (moveData(mv) || {}).type;
+  if (key === 'weatherball') t = WEATHER_BALL_TYPE[state.field.weather] || t;
+  if (key === 'terrainpulse') t = TERRAIN_PULSE_TYPE[state.field.terrain] || t;
   return TYPE_ACCENT_SV[t] || '';
 }
 // calcMatchup の state.moveZ 用: {技名: true} (Zワザ化する技だけ)
@@ -5689,7 +5696,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.133';
+const APP_VERSION = 'beta v0.3.134';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
