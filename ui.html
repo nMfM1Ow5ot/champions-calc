@@ -3188,6 +3188,7 @@ function comboAttack(side, withRows) {
   });
   const calc = (spec, mv, mi, crit = !!ui.crit[side]) => damageDistribution(spec, tgtSpec, mv, { ...optsFor(spec, mv), crit });
   let mn = 0, mx = 0, m = new Map([[0, 1]]);
+  let altM = new Map([[0, 1]]), altMn = 0, altMx = 0, altOK = true;
   // 実質KO用: 1ターンで選択技を全部打つときのダメージ分布 (各技は 命中 × (通常/急所) の確率で寄与、外れは 0)
   const pickTurnDists = [];
   const normTurnDists = [];
@@ -3212,6 +3213,16 @@ function comboAttack(side, withRows) {
     const next = new Map();
     for (const [base, p] of m) d.dist.values.forEach((v, i) => { const k = base + v; next.set(k, (next.get(k) || 0) + p * d.dist.counts[i] / d.dist.total); });
     m = next;
+    // ホバー用: 反対のモード (通常↔急所) の合計分布
+    if (altOK) {
+      const dA = calc(spec, mv, mi, !ui.crit[side]);
+      if (dA && !dA.error && !dA.immune && !dA.status && dA.dist) {
+        altMn += dA.min; altMx += dA.max;
+        const nxA = new Map();
+        for (const [base, p] of altM) dA.dist.values.forEach((v, i) => { const k = base + v; nxA.set(k, (nxA.get(k) || 0) + p * dA.dist.counts[i] / dA.dist.total); });
+        altM = nxA;
+      } else altOK = false;
+    }
     // 通常KO: 命中・外れなし (h=1)、急所は表と同じ設定。単体の通常KO % と同じターン処理 (ランク変化・残留効果)
     if (normOK) {
       const tdN = effTurnDists(side, spec, mv, target, optsFor(spec, mv), 1, ui.crit[side] ? 1 : 0);
@@ -3265,7 +3276,9 @@ function comboAttack(side, withRows) {
       rows.push(row);
     }));
   }
-  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, koN, dist: m, curHP, rows, eff };
+  // ホバー用の内訳: 現在のモードの合計値 (値の一覧) と、反対のモードの合計範囲
+  const altTip = altOK && out.used > 0 ? { min: altMn / defMax * 100, max: altMx / defMax * 100, vals: [...altM.keys()].sort((a, b) => a - b) } : null;
+  return { ...out, minPct: mn / defMax * 100, maxPct: mx / defMax * 100, koP, koN, dist: m, curHP, rows, eff, tipVals: [...m.keys()].sort((a, b) => a - b), altTip };
 }
 // 2つのダメージ分布を畳み込む (合計は curHP で打ち切り: 倒した後の値は区別しない)
 function convolveCap(a, b, cap) {
@@ -3604,7 +3617,11 @@ function comboBoxHTML(side) {
   let sum = '';
   const sigmaCls = side === 'opps' ? 'combo-sigma opp' : 'combo-sigma';
   if (!r.error) {
-    const dmg = r.used ? `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%` : '—';
+    // ホバー: 単体のダメージと同じ形式 (合計値の一覧 + 反対モードの範囲)。値が多すぎる時は範囲だけ出す
+    const listVals = vals => vals.length <= 64 ? vals.join(', ') : `${vals.length} 通り（最小 ${vals[0]} – 最大 ${vals[vals.length - 1]}）`;
+    const sumTip = r.used ? `<span class="rolltip-note">選択技の合計ダメージ (各技の乱数は独立として計算)</span>${listVals(r.tipVals || [])}`
+      + (r.altTip ? `<span class="rolltip-alt"><span class="rolltip-altlab">${ui.crit[side] ? '通常' : '急所'} ${fmtPct(r.altTip.min)} – ${fmtPct(r.altTip.max)}%</span><br>${listVals(r.altTip.vals)}</span>` : '') : '';
+    const dmg = r.used ? `<span class="dmgwrap">${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%<span class="rolltip">${sumTip}</span></span>` : '—';
     const ko = r.used ? koHTML(r.koN) : '';
     const eff = r.used && r.eff ? effKOSpanHTML(r.eff, 'combo-eff') : '';
     sum = `<div class="combo"><span><b class="${sigmaCls}">Σ</b> ${dmg}</span> ${ko}${eff}</div>`;
@@ -5659,7 +5676,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.131';
+const APP_VERSION = 'beta v0.3.132';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
