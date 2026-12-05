@@ -3293,7 +3293,8 @@ function movesBox(side, res) {
             const altLbl = ui.crit[side] ? '通常' : '急所';
             tip += `<span class="rolltip-alt"><span class="rolltip-altlab">${altLbl} ${dmgPctDown(r.alt.min, side, r.alt.minPct)} – ${dmgPctDown(r.alt.max, side, r.alt.maxPct)}%</span><br>${distTip(r.alt.dist)}</span>`;
           }
-          dmg = `<span class="dmgwrap">${dmg}<span class="rolltip">${tip}</span></span><span class="hitnote">${hitMark}</span>`;
+          // 多段技のヒット数の括弧書きは表示しない (幅を取って見切れの原因になるため)。説明はホバーのツールチップに残す
+          dmg = `<span class="dmgwrap">${dmg}<span class="rolltip">${tip}</span></span>`;
         }
         else if (r.rolls && r.rolls.length > 1) {
           let tip = r.rolls.join(', ');
@@ -6217,7 +6218,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.192';
+const APP_VERSION = 'beta v0.3.193';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
