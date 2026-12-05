@@ -1640,6 +1640,8 @@ function natureMark(spec, key) {
   return null;
 }
 const fmtPct = v => (Math.round(v * 10) / 10) % 1 === 0 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
+// 確率の表示 (100 未満は切り捨て): 99.98% を四捨五入して「100%」にすると確定と誤読されるため、100 未満は必ず 99.9 のように下げる
+const fmtPctFloor = v => { if (v >= 100) return '100'; const f = Math.floor(v * 10 + 1e-7) / 10; return f % 1 === 0 ? String(f) : f.toFixed(1); };
 // ダメージ割合の表示: Showdown と同じく小数第1位で切り捨て (14.97 → 14.9)。浮動小数の誤差で 15.0 が 14.9 にならないよう微小量を足す
 const fmtPctDown = v => (Math.floor(v * 10 + 1e-7) / 10).toFixed(1);
 // コピー用の努力値部分をチャンピオンズ仕様 (SP 0〜32) で組み立てる: "32 SpA Whimsicott Moonblast vs. 32 HP / 21 SpD Gengar-Mega"
@@ -3987,7 +3989,7 @@ function normKOPctLabel(side, spec, mv, r) {
   const kt = normKOFromDists(td, target, defMax, curHP, null);
   if (!kt) return null;
   const sure = kt.p >= 0.9999;
-  return { label: sure ? `100% ${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`, color: koColor(kt.n, sure) };
+  return { label: sure ? `100% ${kt.n}HKO` : `${fmtPctFloor(kt.p * 100)}% ${kt.n}HKO`, color: koColor(kt.n, sure) };
 }
 // eff=true のとき (実質KO) きあいのタスキ・きあいのハチマキ・がんじょうを反映する。通常KO%には反映しない
 // mold=true は攻撃側がかたやぶり系 (相手の特性を無視) で、がんじょうは無効になる
@@ -4072,7 +4074,7 @@ function effKOSpanHTML(ef, cls) {
   const col = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[ef.n ? koColor(ef.n, ef.p >= 0.9999) : 'r'];
   const colStyle = col ? ` style="color:${col}"` : '';
   // 上段: 累積確率 (小さく)、下段: nHKO。どちらも KO % と同じ色
-  return `<span class="${cls}"><span class="efkowrap">${tip}<span class="efko-p"${colStyle}>${fmtPct(ef.p * 100)}%</span><span class="efko-n"${colStyle}>${top}</span></span></span>`;
+  return `<span class="${cls}"><span class="efkowrap">${tip}<span class="efko-p"${colStyle}>${fmtPctFloor(ef.p * 100)}%</span><span class="efko-n"${colStyle}>${top}</span></span></span>`;
 }
 function koHTML(kt) {
   if (!kt) return '';
@@ -6247,7 +6249,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.195';
+const APP_VERSION = 'beta v0.3.196';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
