@@ -3105,6 +3105,22 @@ function hpRealText(side, hp) {
   const cur = hp >= 100 ? maxHP : hp <= 0 ? 0 : Math.min(maxHP, Math.ceil(maxHP * hp / 100));
   return `(${cur}/${maxHP})`;
 }
+// 計算用の現在HP (表示 hpRealText と同じ換算: 同じ% になる最小のHP を ceil)。
+// bundle の withCurHP は floor のため、ここで置き換える (bundle は変更しない)。0% 以下は計算対象外なので 1
+function curHPNum(pct, maxHP) {
+  if (pct == null || pct >= 100) return maxHP;
+  return Math.max(1, Math.min(maxHP, Math.ceil(maxHP * pct / 100)));
+}
+// bundle の withCurHP の代替。curHP だけを curHPNum で置き換える
+function uiWithCurHP(spec) {
+  if (spec.curHPPercent == null || spec.curHPPercent >= 100) return { ...spec, curHP: undefined };
+  const maxHP = calcStats({ ...spec, curHP: undefined }).hp;
+  return { ...spec, curHP: curHPNum(spec.curHPPercent, maxHP) };
+}
+// createEstimator は内部で bundle の withCurHP (floor) を通してから distFn を呼ぶ。
+// 届いた spec の curHP を curHPPercent から付け直してから計算する
+function uiFixHP(s) { return s && s.curHPPercent != null && s.curHPPercent < 100 ? uiWithCurHP(s) : s; }
+function uiDamageDist(atk, def, mv, opts) { return damageDistribution(uiFixHP(atk), uiFixHP(def), mv, opts); }
 function statsGrid(side, statArr) {
   const spec = DS(side);
   const heads = STATJ.map(([k, en]) => {
@@ -3220,8 +3236,8 @@ function comboAttack(side, withRows) {
   if (!total) return out;
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return { ...out, error: true };
-  const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
-  const tgtSpec = withCurHP(target);
+  const curHP = curHPNum(target.curHPPercent, defMax);
+  const tgtSpec = uiWithCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const optsFor = (spec, mv) => ({
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
@@ -3479,8 +3495,8 @@ function effectiveKOFor(side, spec, mv) {
   const target = DS(oppSide);
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return null;
-  const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
-  const tgtSpec = withCurHP(target);
+  const curHP = curHPNum(target.curHPPercent, defMax);
+  const tgtSpec = uiWithCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
@@ -3519,7 +3535,7 @@ function effAddStat(b, stat, d) {
 // ターン t (0始まり) の使用ごとの分布: 攻撃側は自己ランク変化 (積み技・下降技)、受け側は受けた時のランク変化 (ざんき系の特性) とたこがため
 function effTurnDists(side, spec, mv, target, opts, h, c) {
   const oppSide = side === 'mine' ? 'opps' : 'mine';
-  const tgtBase = withCurHP(target);
+  const tgtBase = uiWithCurHP(target);
   const md = gen.moves.get(String(mv).toLowerCase().replace(/[^a-z0-9]/g, ''));
   const selfB = md && md.self && md.self.boosts;
   const cat = md && md.category;
@@ -3577,7 +3593,7 @@ function solarAtk(side, spec) {
   const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
   const maxHP = st ? st.hp : null;
   if (!maxHP) return null;
-  const hp0 = spec.curHPPercent == null || spec.curHPPercent >= 100 ? maxHP : Math.max(1, Math.floor(maxHP * spec.curHPPercent / 100));
+  const hp0 = curHPNum(spec.curHPPercent, maxHP);
   return { hp0, perTurn: Math.max(1, Math.floor(maxHP / 8)) };
 }
 // ===== [パッチ: サンパワー自傷 (メインのKO%列)] =====
@@ -3592,7 +3608,7 @@ function solarKOPatch(side, spec, mv, r) {
   const target = DS(oppSide);
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return null;
-  const curHP = target.curHPPercent == null || target.curHPPercent >= 100 ? defMax : Math.max(1, Math.floor(defMax * target.curHPPercent / 100));
+  const curHP = curHPNum(target.curHPPercent, defMax);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
@@ -4105,7 +4121,7 @@ function calcAll() {
     // KO% は相手の現在 HP を前提にする (Calcdex 本家と同じ仕様)。
     // withCurHP でパネルの現在 HP を実数に変換して渡すと、@smogon/calc の
     // kochance が defender.curHP() 基準で計算する。両方向とも同じ前提。
-    mine: [withCurHP(DS('mine'))], opps: [withCurHP(DS('opps'))],
+    mine: [uiWithCurHP(DS('mine'))], opps: [uiWithCurHP(DS('opps'))],
     fieldAbilities,
     field: { weather: state.field.weather, terrain: state.field.terrain, magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity, attackerSide: mineHand ? { ...atkSide, isHelpingHand: true } : atkSide, defenderSide: defSide, oppAttackerSide: oppHand ? { ...oppAtkSide, isHelpingHand: true } : oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
     crit: { mine: [ui.crit.mine], opps: [ui.crit.opps] },
@@ -4737,6 +4753,7 @@ function applyMegaFlag(spec, en) {
 const estimator = createEstimator({
   getData: () => ({ USAGE_SETS, POKEDB_PARSED, META_SETS, META_SETS_LOADED, NAMES, VGC_SETS: VGC_CORPUS, SPECIES_MOVES }),
   effSpecies,
+  damageDistribution: uiDamageDist,
 });
 let infDirty = false;
 let autoSideTurn;
@@ -5767,7 +5784,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.152';
+const APP_VERSION = 'beta v0.3.153';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
