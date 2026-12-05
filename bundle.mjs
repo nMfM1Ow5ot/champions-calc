@@ -27507,11 +27507,11 @@ function damageDistribution(atkSpec, defSpec, moveName, opts = {}) {
     const d = r.damage;
     if (Array.isArray(d) && Array.isArray(d[0])) {
       const dist2 = convolveHitRolls(d);
-      return { dist: dist2, min: dist2.values[0], max: dist2.values[dist2.values.length - 1], hits: d.length, multi: true };
+      return { dist: dist2, min: dist2.values[0], max: dist2.values[dist2.values.length - 1], hits: d.length, multi: true, perHit: d };
     }
     const rolls = Array.isArray(d) ? d : [d];
     const dist = convolveHitRolls([rolls]);
-    return { dist, min: dist.values[0], max: dist.values[dist.values.length - 1], hits: 1, multi: false };
+    return { dist, min: dist.values[0], max: dist.values[dist.values.length - 1], hits: 1, multi: false, perHit: [rolls] };
   } catch (e) {
     return { error: e.message };
   }

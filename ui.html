@@ -3844,6 +3844,27 @@ function effMixDist(dN, dC, h, c) {
   dC.values.forEach((v, i) => add(v, h * c * dC.counts[i] / dC.total));
   return [...m];
 }
+// 連続技の命中: 1発ごとに命中判定し、外れたらそこで終了する。k 発命中する確率は h^k (k<N は 1-h を掛ける、N 発全部命中は h^N)
+// 命中した発のダメージを畳み込み、外れ (0 ダメージ) と合わせて [ダメージ, 確率] の配列にする。急所は発ごとに c で混ぜる
+function effMultiMix(pN, pC, h, c) {
+  const N = pN.length;
+  const out = new Map();
+  const add = (v, p) => { if (p > 0) out.set(v, (out.get(v) || 0) + p); };
+  add(0, 1 - h);
+  let D = new Map([[0, 1]]);
+  for (let k = 0; k < N; k++) {
+    const mix = new Map();
+    const addMix = (v, p) => { if (p > 0) mix.set(v, (mix.get(v) || 0) + p); };
+    for (const v of pN[k]) addMix(v, (1 - c) / pN[k].length);
+    for (const v of pC[k]) addMix(v, c / pC[k].length);
+    const next = new Map();
+    for (const [a, pa] of D) for (const [b, pb] of mix) next.set(a + b, (next.get(a + b) || 0) + pa * pb);
+    D = next;
+    const w = Math.pow(h, k + 1) * (k + 1 < N ? 1 - h : 1);
+    for (const [v, p] of D) add(v, w * p);
+  }
+  return [...out];
+}
 function effAddStat(b, stat, d) {
   const o = { ...(b || {}) };
   o[stat] = Math.max(-6, Math.min(6, (o[stat] || 0) + d));
@@ -3877,7 +3898,9 @@ function effTurnDists(side, spec, mv, target, opts, h, c) {
     const dN = damageDistribution(atkT, tgtT, mv, { ...opts, crit: false });
     const dC = damageDistribution(atkT, tgtT, mv, { ...opts, crit: true });
     if (!dN || !dC || dN.error || dC.error || !dN.dist || !dC.dist) return null;
-    dists.push(effMixDist(dN.dist, dC.dist, h, c));
+    // 連続技は1発ごとに命中判定する (外れたらそこで終了)。命中判定の無い多段 (固定2発など) は従来どおり
+    const perHitAcc = md && md.multihit != null && h < 1 && dN.perHit && dN.perHit.length > 1 && dC.perHit;
+    dists.push(perHitAcc ? effMultiMix(dN.perHit, dC.perHit, h, c) : effMixDist(dN.dist, dC.dist, h, c));
     dists.multi = !!dN.multi; // 多段技かどうか (きあいのタスキ・がんじょう等は多段技では効かない)
   }
   return dists;
@@ -6224,7 +6247,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.194';
+const APP_VERSION = 'beta v0.3.195';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
