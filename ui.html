@@ -2519,6 +2519,8 @@ function reorderMoves(side, from, to) {
 }
 let moveDrag = null;
 let ddDeferred = null;
+// 技表の行内の × (クリア) も、離した時点でスライドしなかった場合のみ実行する
+let ddClearDeferred = null;
 let moveDragEndedAt = 0;
 document.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
@@ -2536,6 +2538,7 @@ document.addEventListener('pointermove', e => {
     if (Math.abs(dy) < RACK_DRAG_THRESHOLD) return;
     d.active = true;
     ddDeferred = null;
+    ddClearDeferred = null;
     document.documentElement.classList.add('rowdrag');
     d.rows = [...document.querySelectorAll(`.mvrow[data-mvrow^="${d.side}:"]`)];
     const rects = d.rows.map(el => el.getBoundingClientRect());
@@ -2571,6 +2574,8 @@ function endMoveDrag() {
 document.addEventListener('pointerup', endMoveDrag);
 document.addEventListener('pointercancel', endMoveDrag);
 document.addEventListener('pointerup', () => {
+  const clearId = ddClearDeferred; ddClearDeferred = null;
+  if (clearId) { pickDD(clearId, ''); return; }
   const id = ddDeferred; ddDeferred = null;
   if (!id) return;
   if (openDDId === id) closeDD(); else openDD(id);
@@ -4599,7 +4604,12 @@ document.addEventListener('mousedown', e => {
     return;
   }
   const clear = e.target.closest('[data-ddclear]');
-  if (clear) { e.preventDefault(); e.stopPropagation(); pickDD(clear.dataset.ddclear, ''); return; }
+  if (clear) {
+    e.preventDefault(); e.stopPropagation();
+    // 技表の行内の × は、スライドと競合するため離した時点 (スライドしなかった場合のみ) でクリアする
+    if (clear.closest('.mvrow[data-mvrow]')) { ddClearDeferred = clear.dataset.ddclear; return; }
+    pickDD(clear.dataset.ddclear, ''); return;
+  }
   const opt = e.target.closest('[data-ddopt]');
   if (opt) { e.preventDefault(); const host = opt.closest('[data-sdd]'); if (host) pickDD(host.dataset.sdd, opt.dataset.ddopt); return; }
   const ctl = e.target.closest('[data-ddctl]');
@@ -6180,7 +6190,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.187';
+const APP_VERSION = 'beta v0.3.188';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
