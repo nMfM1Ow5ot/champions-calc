@@ -3317,7 +3317,7 @@ function comboAttack(side, withRows) {
   // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
   if (effOK && out.used > 0 && pickTurnDists.length) {
-    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP, EFF_MIN_P, sigAtk, true);
+    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP, EFF_MIN_P, sigAtk, true, picks.length > 0 && picks.every(p => ignoresTargetAbility(p.spec)));
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -3442,6 +3442,9 @@ const EFF_MIN_P = 0.01;
 function stageMul(s) { s = Math.max(-6, Math.min(6, s)); return s >= 0 ? (3 + s) / 3 : 3 / (3 - s); }
 function moveAccOf(mv) { return MOVE_ACC ? (MOVE_ACC[String(mv).toLowerCase().replace(/[^a-z0-9]/g, '')] || {}) : null; }
 function abilityOfSpec(spec) { return spec.mega && spec.megaAbility ? spec.megaAbility : spec.ability; }
+// かたやぶり系: 攻撃時に相手の特性を無視する (がんじょうを無効化する)
+const MOLD_BREAKER_ABILITIES = ['Mold Breaker', 'Teravolt', 'Turboblaze'];
+function ignoresTargetAbility(spec) { return MOLD_BREAKER_ABILITIES.includes(abilityOfSpec(spec)); }
 // 1回の使用が命中する確率 (命中率・命中/回避ランク・特性・持ち物・天候・重力)
 function effHitChance(spec, mv, target) {
   const ma = moveAccOf(mv) || {};
@@ -3591,7 +3594,7 @@ function effCumulativeDynamic(side, spec, mv, target, o) {
   const { defMax, curHP, opts, h, c } = o;
   const dists = effTurnDists(side, spec, mv, target, opts, h, c);
   if (!dists) return null;
-  return effDynCum(dists, target, defMax, curHP, EFF_MIN_P, solarAtk(side, spec), true);
+  return effDynCum(dists, target, defMax, curHP, EFF_MIN_P, solarAtk(side, spec), true, ignoresTargetAbility(spec));
 }
 // ターンごとの分布 (dists[t] = [ダメージ, 確率] の配列) から、ターン処理つきの累積KO確率を出す
 // stop: 累積がこの値に届いた時点で打ち切る (実質KO は 1%、通常KO は 1e-9)
@@ -3635,8 +3638,9 @@ function solarKOPatch(side, spec, mv, r) {
   const sure = kt.p >= 0.9999;
   return { label: sure ? `${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`, color: koColor(kt.n, sure) };
 }
-// eff=true のとき (実質KO) きあいのタスキ・きあいのハチマキを反映する。通常KO%には反映しない
-function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, eff = false) {
+// eff=true のとき (実質KO) きあいのタスキ・きあいのハチマキ・がんじょうを反映する。通常KO%には反映しない
+// mold=true は攻撃側がかたやぶり系 (相手の特性を無視) で、がんじょうは無効になる
+function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, eff = false, mold = false) {
   const maxHP = defMax;
   const item = target.itemLost ? '' : target.item;
   let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
@@ -3644,6 +3648,8 @@ function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, e
   // sash: きあいのタスキが残っているか (満タンの時の致死攻撃を 1 HP で耐え、消費する)
   const sash0 = eff && item === 'Focus Sash' ? 1 : 0;
   const band = eff && item === 'Focus Band';
+  // がんじょう: 満タンの時の致死攻撃を 1 HP で耐える (消費なし)
+  const sturdy = eff && !mold && abilityOfSpec(target) === 'Sturdy';
   let states = new Map([[`${curHP}|${berry}|${tc0}|${sash0}`, { hp: curHP, b: berry, tc: tc0, sash: sash0, p: 1 }]]);
   const cum = [];
   let total = 0;
@@ -3661,6 +3667,7 @@ function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, e
         const outs = [];
         if (d < s.hp) outs.push({ hp: s.hp - d, p: pr, sash: s.sash });
         else if (s.sash && s.hp === maxHP) { outs.push({ hp: 1, p: pr, sash: 0 }); }
+        else if (sturdy && s.hp === maxHP) { outs.push({ hp: 1, p: pr, sash: s.sash }); }
         else if (band) { outs.push({ hp: 1, p: pr * 0.1, sash: 0 }); koNow += pr * 0.9; }
         else koNow += pr;
         for (const o of outs) {
@@ -5806,7 +5813,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.158';
+const APP_VERSION = 'beta v0.3.159';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
