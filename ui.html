@@ -3058,7 +3058,7 @@ function movesBox(side, res) {
         const kf = koFmt(r.ko);
         if (kf) { ko = kf[0]; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[kf[1]]; if (c) koStyle = ` style="color:${c}"`; }
         // [パッチ: サンパワー自傷] 計算エンジンの KO % の代わりに、自傷を入れた KO % を表示する (solarKOPatch)。取り除く場合は下の1行を消す
-        const spK = solarKOPatch(side, spec, mv, r);
+        const spK = solarKOPatch(side, spec, spec.moves[mi], r);
         if (spK) { ko = spK.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[spK.color]; koStyle = c ? ` style="color:${c}"` : ''; }
       }
     }
@@ -5755,7 +5755,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.143';
+const APP_VERSION = 'beta v0.3.144';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
