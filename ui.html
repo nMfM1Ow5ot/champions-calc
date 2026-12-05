@@ -1628,10 +1628,10 @@ function koFmt(t) {
   let m;
   // 'approx. ' 始まりや 'guaranteed OHKO after ...' のような後置句付きの形状もラベル化する
   const s = t.replace(/^approx\. /, '');
-  if (/^guaranteed OHKO/.test(s)) return ['1HKO', 'g'];
+  if (/^guaranteed OHKO/.test(s)) return ['100% 1HKO', 'g'];
   if (/^possible OHKO/.test(s)) return ['1HKO', 'o'];
   if ((m = s.match(/^([\d.]+)% chance to OHKO/))) return [`${fmtPct(+m[1])}% 1HKO`, 'g'];
-  if ((m = s.match(/^guaranteed (\d+)HKO/))) return [`${m[1]}HKO`, koColor(+m[1], true)];
+  if ((m = s.match(/^guaranteed (\d+)HKO/))) return [`100% ${m[1]}HKO`, koColor(+m[1], true)];
   if ((m = s.match(/^([\d.]+)% chance to (\d+)HKO/))) return [`${fmtPct(+m[1])}% ${m[2]}HKO`, koColor(+m[2], false)];
   if ((m = s.match(/^possible (\d+)HKO/))) return [`${m[1]}HKO`, koColor(+m[1], false)];
   return [t, 'n'];
@@ -5795,7 +5795,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.155';
+const APP_VERSION = 'beta v0.3.156';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
