@@ -1632,6 +1632,8 @@ function natureMark(spec, key) {
   return null;
 }
 const fmtPct = v => (Math.round(v * 10) / 10) % 1 === 0 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
+// ダメージ割合の表示: Showdown と同じく小数第1位で切り捨て (14.97 → 14.9)。浮動小数の誤差で 15.0 が 14.9 にならないよう微小量を足す
+const fmtPctDown = v => (Math.floor(v * 10 + 1e-7) / 10).toFixed(1);
 // KO の色 (通常KO % と同じ基準): 1HKO は確率によらず緑 (「x% chance to OHKO」は koFmt で緑)、2〜3HKO は橙、4HKO 以上は赤
 function koColor(n, guaranteed) { if (n === 1) return 'g'; if (n <= 3) return 'o'; return 'r'; }
 function koFmt(t) {
@@ -3097,7 +3099,7 @@ function movesBox(side, res) {
       else if (r.immune) { dmg = 'IMMUNE'; cls = 'immune'; }
       else if (r.error) { dmg = '—'; }
       else {
-        dmg = `${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%`;
+        dmg = `${fmtPctDown(r.minPct)} – ${fmtPctDown(r.maxPct)}%`;
         // 乱数幅の内訳をホバーで吹き出し表示する。単発は 16 本のロール列、
         // 複数ヒットは合計ダメージの分布 (各値と確率) を出す (MH-001)。
         // 吹き出しの下段には反対の急所状態の範囲と内訳も併記する
@@ -3121,7 +3123,7 @@ function movesBox(side, res) {
           let tip = `<span class="rolltip-note">${mhNote}</span>` + distTip(r.dist);
           if (r.alt && r.alt.dist && (r.alt.min !== r.min || r.alt.max !== r.max)) {
             const altLbl = ui.crit[side] ? '通常' : '急所';
-            tip += `<span class="rolltip-alt"><span class="rolltip-altlab">${altLbl} ${fmtPct(r.alt.minPct)} – ${fmtPct(r.alt.maxPct)}%</span><br>${distTip(r.alt.dist)}</span>`;
+            tip += `<span class="rolltip-alt"><span class="rolltip-altlab">${altLbl} ${fmtPctDown(r.alt.minPct)} – ${fmtPctDown(r.alt.maxPct)}%</span><br>${distTip(r.alt.dist)}</span>`;
           }
           dmg = `<span class="dmgwrap">${dmg}<span class="rolltip">${tip}</span></span><span class="hitnote">${hitMark}</span>`;
         }
@@ -3129,7 +3131,7 @@ function movesBox(side, res) {
           let tip = r.rolls.join(', ');
           if (r.alt && (r.alt.min !== r.min || r.alt.max !== r.max)) {
             const altLbl = ui.crit[side] ? '通常' : '急所';
-            tip += `<span class="rolltip-alt"><span class="rolltip-altlab">${altLbl} ${fmtPct(r.alt.minPct)} – ${fmtPct(r.alt.maxPct)}%</span>${r.alt.rolls && r.alt.rolls.length > 1 ? '<br>' + r.alt.rolls.join(', ') : ''}</span>`;
+            tip += `<span class="rolltip-alt"><span class="rolltip-altlab">${altLbl} ${fmtPctDown(r.alt.minPct)} – ${fmtPctDown(r.alt.maxPct)}%</span>${r.alt.rolls && r.alt.rolls.length > 1 ? '<br>' + r.alt.rolls.join(', ') : ''}</span>`;
           }
           dmg = `<span class="dmgwrap">${dmg}<span class="rolltip">${tip}</span></span>`;
         }
@@ -3906,7 +3908,7 @@ function comboBoxHTML(side) {
     const listVals = vals => vals.length <= 64 ? vals.join(', ') : `${vals.length} 通り（最小 ${vals[0]} – 最大 ${vals[vals.length - 1]}）`;
     const sumTip = r.used ? `<span class="rolltip-note">選択技の合計ダメージ (各技の乱数は独立として計算)</span>${listVals(r.tipVals || [])}`
       + (r.altTip ? `<span class="rolltip-alt"><span class="rolltip-altlab">${ui.crit[side] ? '通常' : '急所'} ${fmtPct(r.altTip.min)} – ${fmtPct(r.altTip.max)}%</span><br>${listVals(r.altTip.vals)}</span>` : '') : '';
-    const dmg = r.used ? `<span class="dmgwrap">${fmtPct(r.minPct)} – ${fmtPct(r.maxPct)}%<span class="rolltip">${sumTip}</span></span>` : '—';
+    const dmg = r.used ? `<span class="dmgwrap">${fmtPctDown(r.minPct)} – ${fmtPctDown(r.maxPct)}%<span class="rolltip">${sumTip}</span></span>` : '—';
     const ko = r.used ? koHTML(r.koN) : '';
     const eff = r.used && r.eff && ko ? effKOSpanHTML(r.eff, 'combo-eff') : ''; // Σの通常KO%が空欄なら実質も空欄
     sum = `<div class="combo"><span><b class="${sigmaCls}">Σ</b> ${dmg}</span> ${ko}${eff}</div>`;
@@ -6027,7 +6029,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.173';
+const APP_VERSION = 'beta v0.3.174';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
