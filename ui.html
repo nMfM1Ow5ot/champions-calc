@@ -2912,7 +2912,8 @@ function buildMoveSpecs(spec) {
   return out;
 }
 // わざのタイプ色 (ゲーム内 SV のタイプ色を基準)。タイプ名は moveData の type
-const TYPE_ACCENT_SV = { Normal: '#A9A9A9', Fire: '#D7402F', Fighting: '#EE8431', Water: '#4D7CC7', Flying: '#92BDE8', Grass: '#5B9D3B', Poison: '#7A4D9D', Electric: '#F2C23E', Ground: '#8D5529', Psychic: '#E0497C', Rock: '#AFA885', Ice: '#7FCFF4', Bug: '#9CAA2F', Dragon: '#4A62B3', Ghost: '#6A4A88', Dark: '#4B3A36', Steel: '#6F9DB3', Fairy: '#C285C0' };
+// 第7世代 (サン・ムーン) のタイプ色 (Pokémon Aaah! ColorDex の gen7 SM 値)
+const TYPE_ACCENT_SV = { Normal: '#BBBBAA', Fire: '#FF4422', Water: '#3399FF', Electric: '#FFCC33', Grass: '#77CC55', Ice: '#77DDFF', Fighting: '#BB5544', Poison: '#AA5599', Ground: '#DDBB55', Flying: '#6699FF', Psychic: '#FF5599', Bug: '#AABB22', Rock: '#BBAA66', Ghost: '#6666BB', Dragon: '#7766EE', Dark: '#775544', Steel: '#AAAABB', Fairy: '#FFAAFF' };
 // 場の状態でタイプが変わる技は、現在の天候・フィールドに合わせた色にする
 // (ウェザーボール: 天候 / だいちのはどう: フィールド。どちらも条件に合わなければ元のタイプ)
 const WEATHER_BALL_TYPE = { Sun: 'Fire', 'Harsh Sunshine': 'Fire', Rain: 'Water', 'Heavy Rain': 'Water', Sand: 'Rock', Snow: 'Ice' };
@@ -5696,7 +5697,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.134';
+const APP_VERSION = 'beta v0.3.135';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
