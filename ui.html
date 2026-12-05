@@ -217,7 +217,8 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 /* 名前・スライドのブロックを、左のラベル＋スプライトの高さの中央に寄せる (スプライト下の空きを埋める) */
 .pokeinfo > .infomain{align-self:center}
 /* 技・ダメージの右側: 6体アイコン (と プリセット/フォーカス) を名前ブロックの右横に、左寄せで置く */
-.pokeinfo > .rack{justify-content:flex-start; flex:0 1 auto; align-self:flex-start; min-width:0; margin-top:.2rem}
+.pokeinfo > .rackcol{display:flex; flex-direction:column; gap:.4rem; flex:0 1 auto; align-self:flex-start; min-width:0; margin-top:.2rem}
+.pokeinfo > .rackcol > .rack{justify-content:flex-start}
 .piconbox img{width:4rem; height:4rem; object-fit:contain}
 .infomain{flex:999 1 26rem; min-width:0}
 .firstline{display:flex; align-items:center; gap:.8rem}
@@ -500,9 +501,14 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .iewrap{position:relative; display:inline-flex; align-items:center; align-self:center; flex:none}
 .iebtn{display:inline-flex; align-items:center; gap:.35rem; white-space:nowrap; border:1px solid rgba(127,127,127,.4)}
 .iebtn svg{width:1.1em; height:1.1em; flex:none}
-.pokeinfo > .rack{gap:.6rem}
-.pokeinfo > .rack .iebtn{min-width:9.5rem; justify-content:center}
-.pokeinfo > .rack .presetbtn{min-width:17rem}
+.pokeinfo > .rackcol > .rack{gap:.6rem}
+.pokeinfo > .rackcol > .rack .iebtn{min-width:9.5rem; justify-content:center}
+.pokeinfo > .rackcol > .rack .presetbtn{min-width:17rem}
+.monrow{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
+.monwrap{position:relative; display:inline-flex; align-items:center; flex:none}
+.monrow .iebtn{min-width:9.5rem; justify-content:center}
+.monrow .presetbtn{width:17rem; max-width:none}
+.presetempty{font-size:.8rem; color:var(--label); padding:.2rem .1rem}
 .iepop{position:absolute; top:calc(100% + 12px); left:0; z-index:70; width:min(36rem, 86vw); box-sizing:border-box; padding:.6rem; background:var(--bg); border:1px solid var(--line); border-radius:1rem; box-shadow:var(--shadow)}
 .iepop::before{content:''; position:absolute; top:-7px; left:1.6rem; width:12px; height:12px; background:var(--bg); border-left:1px solid var(--line); border-top:1px solid var(--line); transform:rotate(45deg)}
 .iebox{display:block; width:100%; box-sizing:border-box; height:17rem; min-height:9rem; resize:vertical; font-family:ui-monospace, monospace; font-size:.85rem; line-height:1.5; color:var(--ink); background:rgba(127,127,127,.12); border:1px solid rgba(127,127,127,.3); border-radius:.6rem; padding:.5rem .6rem}
@@ -1070,7 +1076,7 @@ function confirmNewBattle() {
 // さいきのいのり (Revival Blessing) の使用回数 (側ごと)。使われた直後の復活 (HP約50%) だけロックを解除する
 const revivalPending = { mine: 0, opps: 0 };
 let lastStateJson = '';
-const ui = { importing: {}, importingAll: {}, ie: {}, ieDraft: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
+const ui = { importing: {}, importingAll: {}, ie: {}, ieDraft: {}, mie: { mine: false, opps: false }, mieDraft: {}, mpop: null, mpDraft: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
 const presetImeSessions = new Map();
 const presetTextAttrs = ['data-presetsearch', 'data-presetname', 'data-presetrename', 'data-presettoken'];
 const presetActionNotice = { mine: '', opps: '' };
@@ -2158,6 +2164,36 @@ function iePopHTML(side) {
   return `<div class="iepop"><textarea class="iebox" data-iebox="${side}" spellcheck="false" placeholder="Showdown形式のチームを貼り付けると、6体に即時反映されます">${esc(ui.ieDraft[side] ?? '')}</textarea></div>`;
 }
 /* ---------- panel parts (1 vs 1, Showdex PlayerCalc structure) ---------- */
+// ===== ポケモン1体単位の Import/Export とプリセット =====
+// プリセットはチームプリセットと違い、端末のキャッシュ (localStorage) にだけ保存する
+const MON_PRESET_KEY = 'champions-calc-mon-presets';
+const monPresetApplied = { mine: '', opps: '' };
+function loadMonPresets() {
+  try { const s = JSON.parse(localStorage.getItem(MON_PRESET_KEY) || 'null'); if (s && Array.isArray(s.mine) && Array.isArray(s.opps)) return s; } catch (e) { /* 読めなければ空 */ }
+  return { mine: [], opps: [] };
+}
+function saveMonPresets(s) { try { localStorage.setItem(MON_PRESET_KEY, JSON.stringify(s)); } catch (e) { /* 保存できなくても動作は続ける */ } }
+const SDD_CHEV_SVG = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const IE_ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>';
+function monPresetDefaultName(side) {
+  return `${ja('species', effSpecies(DS(side)))} ${loadMonPresets()[side].length + 1}`;
+}
+function monPresetPopHTML(side) {
+  const list = loadMonPresets()[side];
+  const draft = ui.mpDraft[side];
+  const rows = list.length
+    ? list.map((p, i) => `<div class="presetrow"><button class="presetname" data-mpload="${side}:${i}" title="このポケモンに読み込む"><span class="presetnametext">${esc(p.name)}</span></button><button class="presetdel" data-mpdel="${side}:${i}" title="削除">×</button></div>`).join('')
+    : '<div class="presetempty">保存されたプリセットはありません</div>';
+  return `<span class="presetpop">
+    <div class="presetsave"><input type="text" class="presetnamein" data-mpname="${side}" placeholder="プリセット名" value="${esc(draft != null ? draft : monPresetDefaultName(side))}"><button class="tgl" data-mpsave="${side}">保存</button></div>
+    ${rows}
+  </span>`;
+}
+function monRowHTML(side) {
+  const ie = ui.mie[side];
+  const label = monPresetApplied[side] || 'プリセット';
+  return `<div class="monrow"><span class="monwrap"><button class="tgl iebtn${ie ? ' on' : ''}" data-mie="${side}">${IE_ICON_SVG}Import/Export</button>${ie ? `<div class="iepop"><textarea class="iebox" data-mbox="${side}" spellcheck="false" placeholder="Showdown形式のポケモン1体を貼り付けると、このポケモンに即時反映されます">${esc(ui.mieDraft[side] ?? '')}</textarea></div>` : ''}</span><span class="monwrap"><button class="presetbtn" data-mpresetbtn="${side}" title="${esc(label)}"><span class="presetbtn-label">${esc(label)}</span><span class="sdd-chev">${SDD_CHEV_SVG}</span></button>${ui.mpop === side ? monPresetPopHTML(side) : ''}</span></div>`;
+}
 function playerRackHTML(side) {
   const isOpp = side === 'opps';
   const specs = state[side];
@@ -2166,7 +2202,7 @@ function playerRackHTML(side) {
     const eff = effSpecies(spec);
     return `<button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button>`;
   }).join('');
-  return `<div class="rack">${presetRental[side] ? `<button class="rentalbtn" style="display:none" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="iewrap"><button class="tgl iebtn${ui.ie[side] ? ' on' : ''}" data-ie="${side}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Import/Export</button>${ui.ie[side] ? iePopHTML(side) : ''}</span><span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><button type="button" class="tgl${focusModeFor(side) === 'auto' ? ' on' : ''}" data-focuspick="${side}:${focusModeFor(side) === 'auto' ? 'manual' : 'auto'}" title="フォーカス: ON=自動 / OFF=手動">自動</button></span>`}${rack}</div>`;
+  return `<div class="rackcol"><div class="rack">${presetRental[side] ? `<button class="rentalbtn" style="display:none" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="iewrap"><button class="tgl iebtn${ui.ie[side] ? ' on' : ''}" data-ie="${side}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Import/Export</button>${ui.ie[side] ? iePopHTML(side) : ''}</span><span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><button type="button" class="tgl${focusModeFor(side) === 'auto' ? ' on' : ''}" data-focuspick="${side}:${focusModeFor(side) === 'auto' ? 'manual' : 'auto'}" title="フォーカス: ON=自動 / OFF=手動">自動</button></span>`}${rack}</div>${monRowHTML(side)}</div>`;
 }
 // 名前ラベル (自分/相手 + 入れ替えボタン + 操作)。パネルのスプライトの上に置く
 function playerInfoHTML(side) {
@@ -4108,7 +4144,7 @@ function renderAll() {
   else delete document.documentElement.dataset.terrain;
   const ae = document.activeElement;
   // Import/Export の貼り付け欄にフォーカス中は、再描画しても入力を途切れさせない
-  const ieFocus = ae && ae.matches && ae.matches('[data-iebox]') ? { side: ae.dataset.iebox, s: ae.selectionStart, e: ae.selectionEnd, d: ae.selectionDirection } : null;
+  const ieFocus = ae && ae.matches && ae.matches('[data-iebox],[data-mbox]') ? { attr: ae.matches('[data-mbox]') ? 'data-mbox' : 'data-iebox', side: ae.dataset.iebox || ae.dataset.mbox, s: ae.selectionStart, e: ae.selectionEnd, d: ae.selectionDirection } : null;
   for (const [wrap, session] of presetImeSessions) {
     if (!wrap.isConnected) { clearTimeout(session.timer); presetImeSessions.delete(wrap); }
   }
@@ -4134,7 +4170,7 @@ function renderAll() {
     }
   }
   if (ieFocus) {
-    const ta = document.querySelector(`[data-iebox="${ieFocus.side}"]`);
+    const ta = document.querySelector(`[${ieFocus.attr}="${ieFocus.side}"]`);
     if (ta) { ta.focus({ preventScroll: true }); try { ta.setSelectionRange(ieFocus.s, ieFocus.e, ieFocus.d); } catch (e) { /* noop */ } }
   }
   layoutPresetPop();
@@ -4167,6 +4203,16 @@ function layoutPresetPop() {
 document.addEventListener('input', e => {
   const t = e.target;
   // Import/Export の貼り付け欄: 入力のたびに読めたセットで6体を即時更新する
+  if (t.matches && t.matches('[data-mpname]')) { ui.mpDraft[t.dataset.mpname] = t.value; return; }
+  // ポケモン1体の貼り付け欄: 入力のたびに読めたセットでこのポケモンを即時更新する
+  if (t.matches && t.matches('[data-mbox]')) {
+    const side = t.dataset.mbox;
+    ui.mieDraft[side] = t.value;
+    let list = [];
+    try { list = parseTeam(t.value); } catch (err) { list = []; }
+    if (list.length) { applyImport(side, list[0]); calcAll(); }
+    return;
+  }
   if (t.matches && t.matches('[data-iebox]')) {
     const side = t.dataset.iebox;
     ui.ieDraft[side] = t.value;
@@ -4379,6 +4425,7 @@ document.addEventListener('mousedown', e => {
   if (!e.target.closest('.stpop') && !e.target.closest('[data-statusbtn]')) closeStPop();
   if (ui.formePop && !e.target.closest('[data-forme]') && !e.target.closest('.formepop')) { ui.formePop = null; renderAll(); }
   if (ui.presetPop && !e.target.closest('[data-presetbtn]') && !e.target.closest('.presetpop')) { ui.presetPop = null; renderAll(); }
+  if ((ui.mie.mine || ui.mie.opps || ui.mpop) && !e.target.closest('.monwrap')) { ui.mie = { mine: false, opps: false }; ui.mpop = null; renderAll(); }
   if (ui.statusPop && !e.target.closest('[data-vstatusbtn]') && !e.target.closest('.statuspop') && !e.target.closest('[data-statusclear]')) { ui.statusPop = null; renderAll(); }
 });
 document.addEventListener('click', e => {
@@ -4409,6 +4456,42 @@ document.addEventListener('click', e => {
   }
   const cap = t.closest('[data-capture]');
   if (cap) { captureTeam(cap.dataset.capture); return; }
+  // ポケモン1体単位の Import/Export とプリセット
+  const mie = t.closest('[data-mie]');
+  if (mie) {
+    const side = mie.dataset.mie;
+    ui.mie[side] = !ui.mie[side]; ui.mpop = null;
+    if (ui.mie[side]) ui.mieDraft[side] = exportText(DS(side));
+    renderAll();
+    if (ui.mie[side]) { const ta = document.querySelector(`[data-mbox="${side}"]`); if (ta) ta.focus(); }
+    return;
+  }
+  const mpb = t.closest('[data-mpresetbtn]');
+  if (mpb) { const side = mpb.dataset.mpresetbtn; ui.mpop = ui.mpop === side ? null : side; ui.mie[side] = false; renderAll(); return; }
+  const mps = t.closest('[data-mpsave]');
+  if (mps) {
+    const side = mps.dataset.mpsave;
+    const inp = document.querySelector(`[data-mpname="${side}"]`);
+    const s = loadMonPresets();
+    const name = ((inp && inp.value) || '').trim() || monPresetDefaultName(side);
+    s[side].push({ name, text: exportText(DS(side)) });
+    saveMonPresets(s);
+    delete ui.mpDraft[side];
+    renderAll();
+    return;
+  }
+  const mpl = t.closest('[data-mpload]');
+  if (mpl) {
+    const [side, i] = mpl.dataset.mpload.split(':');
+    const p = loadMonPresets()[side][+i];
+    let list = [];
+    try { list = p ? parseTeam(p.text) : []; } catch (err) { list = []; }
+    if (list.length) { applyImport(side, list[0]); monPresetApplied[side] = p.name; ui.mpop = null; calcAll(); }
+    else renderAll();
+    return;
+  }
+  const mpd = t.closest('[data-mpdel]');
+  if (mpd) { const [side, i] = mpd.dataset.mpdel.split(':'); const s = loadMonPresets(); s[side].splice(+i, 1); saveMonPresets(s); renderAll(); return; }
   const iebtn = t.closest('[data-ie]');
   if (iebtn) {
     const side = iebtn.dataset.ie;
@@ -5901,7 +5984,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.167';
+const APP_VERSION = 'beta v0.3.168';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
