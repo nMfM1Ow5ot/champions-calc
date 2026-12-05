@@ -3153,7 +3153,12 @@ function movesBox(side, res) {
     // 無効のときは desc が無いので短い形式でコピーできるようにする
     let copyText = '';
     if (r && !r.status && mvName) {
-      if (!r.immune && r.desc) copyText = r.descFull || r.desc;
+      if (!r.immune && r.desc) {
+        // コピーの KO 部分 (" -- ...") は画面の通常KO% と同じ表示に揃える。空欄の技は KO 部分を付けない
+        const base = r.descFull || r.desc;
+        const at = base.lastIndexOf(' -- ');
+        copyText = at < 0 ? base : (ko ? `${base.slice(0, at)} -- ${ko}` : base.slice(0, at));
+      }
       else if (r.immune) copyText = `${ja('species', effSpecies(spec))} ${ja('moves', mvName)} vs ${ja('species', effSpecies(foe))}: IMMUNE`;
     }
     // ベイズ候補 (事後90%) を通じたダメージ幅。MAP 型の通常範囲より広い時だけ出す。
@@ -6022,7 +6027,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.172';
+const APP_VERSION = 'beta v0.3.173';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
