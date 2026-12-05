@@ -458,8 +458,8 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .rolltip-altlab{font-weight:600}
 .rolltip-note{display:block; margin-bottom:.35rem; border-bottom:1px solid rgba(255,255,255,.25); padding-bottom:.35rem}
 .efkowrap{position:relative; display:inline-block}
-.efko-p{display:block; font-size:1rem; font-weight:700; line-height:1.2; margin-bottom:.1rem}
-.efko-n{display:block; font-size:1rem; font-weight:700; line-height:.9rem}
+.efko-p{display:inline; font-size:1rem; font-weight:700; line-height:1.2; white-space:nowrap}
+.efko-n{display:inline; font-size:1rem; font-weight:700; line-height:1.2; margin-left:.35rem; white-space:nowrap}
 .efkowrap:hover .rolltip{opacity:1; visibility:visible}
 .rolltip.effcum{display:block; width:max-content; max-width:none; text-align:center}
 .effcum-grid{display:grid; grid-template-columns:repeat(5, auto); gap:.15rem 1rem; font-variant-numeric:tabular-nums; text-align:left}
@@ -5813,7 +5813,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.160';
+const APP_VERSION = 'beta v0.3.161';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
