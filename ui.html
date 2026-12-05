@@ -2523,7 +2523,8 @@ let moveDragEndedAt = 0;
 document.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   const row = e.target.closest?.('.mvrow[data-mvrow]');
-  if (!row || e.target.closest('input, select, textarea, [data-mspec]')) return;
+  // チェックボックス (.mvchk) を掴んだ場合も行のドラッグを優先する (クリックのみならトグルされる)
+  if (!row || e.target.closest('input:not(.mvchk), select, textarea, [data-mspec]')) return;
   const [side, i] = row.dataset.mvrow.split(':');
   moveDrag = { side, from: +i, startY: e.clientY, active: false, rows: null, centers: null, gap: 0, height: 0, target: +i };
 });
@@ -2581,6 +2582,13 @@ document.addEventListener('click', e => {
   const recentMove = Date.now() - moveDragEndedAt < 400 && e.target.closest?.('.mvrow[data-mvrow]');
   if (recentRack || recentMove) { e.preventDefault(); e.stopPropagation(); }
 }, true);
+// チェックボックスの外枠 (.mvslot / .zwrap の余白) をクリックしても、そのチェックボックスをオン/オフする
+document.addEventListener('click', e => {
+  if (e.target.closest?.('input, button, select, textarea')) return;
+  const slot = e.target.closest?.('.mvslot');
+  const cb = slot ? slot.querySelector('input.mvchk:not(:disabled)') : e.target.closest?.('.zwrap')?.querySelector(':scope > input.mvchk:not(:disabled)');
+  if (cb) cb.click();
+});
 document.addEventListener('dragstart', e => { if (e.target.closest?.('.picon[data-icon], .mvrow[data-mvrow]')) e.preventDefault(); });
 
 /* ---------- チームプリセット (サイドごとの構成の保存/切替/削除) ---------- */
@@ -6172,7 +6180,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.186';
+const APP_VERSION = 'beta v0.3.187';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
