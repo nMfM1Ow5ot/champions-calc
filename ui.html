@@ -1655,8 +1655,6 @@ function copyRawDesc(side, spec, mv, foe) {
     attackerName: effSpecies(spec),
     attackBoost: (spec.boosts && spec.boosts[atkKey]) || 0,
     attackEVs: evText(spec, atkKey),
-    attackerItem: spec.itemLost ? '' : (spec.item || ''),
-    attackerAbility: (spec.mega && spec.megaAbility) ? spec.megaAbility : (spec.ability || ''),
     isBurned: phys && spec.status === 'brn',
     isHelpingHand: helpingFor(spec, mv),
     isCritical: !!ui.crit[side],
@@ -1667,8 +1665,6 @@ function copyRawDesc(side, spec, mv, foe) {
     HPEVs: `${sp(foe, 'hp')} HP`,
     defenseEVs: evText(foe, defKey),
     defenderName: effSpecies(foe),
-    defenderItem: foe.itemLost ? '' : (foe.item || ''),
-    defenderAbility: (foe.mega && foe.megaAbility) ? foe.megaAbility : (foe.ability || ''),
     weather: state.field.weather || undefined,
     terrain: state.field.terrain || undefined,
     isReflect: walls.isReflect,
@@ -3276,7 +3272,9 @@ function movesBox(side, res) {
         // コピー文は添付 desc.ts の生成アルゴリズム (copyTextJS)。KO 部分は計算ライブラリ由来の getKOChance 文言 (r.libKo)
         const oppSide = side === 'mine' ? 'opps' : 'mine';
         const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
-        if (defMax) copyText = copyTextJS(copyRawDesc(side, spec, mvName, foe), r.min, r.max, defMax, r.libKo || '');
+        // 入力 (RawDesc) は計算ライブラリが組んだ rawDesc を優先 (特性・持ち物など効果が発動したものだけ入る本家仕様)。無ければ画面状態から組む
+        const raw = r.libRawDesc || copyRawDesc(side, spec, mvName, foe);
+        if (defMax) copyText = copyTextJS(raw, r.min, r.max, defMax, r.libKo || '');
       }
       else if (r.immune) copyText = `${ja('species', effSpecies(spec))} ${ja('moves', mvName)} vs ${ja('species', effSpecies(foe))}: IMMUNE`;
     }
@@ -6146,7 +6144,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.179';
+const APP_VERSION = 'beta v0.3.180';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {

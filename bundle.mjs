@@ -26983,6 +26983,7 @@ function calcDirection(attackers, defenders, atkSpecs, defSpecs, field, critFlag
           }
           row.vs.push({
             libKo: (() => { try { return r.kochance().text || ""; } catch (e) { return ""; } })(),
+            libRawDesc: r.rawDesc || null,
             min: range[0],
             max: range[1],
             minPct: Math.round(range[0] / defMaxHP * 1e3) / 10,
