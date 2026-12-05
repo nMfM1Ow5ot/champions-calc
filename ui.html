@@ -3048,7 +3048,7 @@ function movesBox(side, res) {
       sub = `<span class="candsub" title="相手の型候補（事後確率 ${Math.round((lastCalc.candRanges.acc || 0) * 100)}% 分）を通じたダメージ範囲">候補 ${fmtPct(cr.lo)}–${fmtPct(cr.hi)}%</span>`;
     }
     // 実質KO: 命中・急所・乱数を込めた累積KO確率 (Z技は通常の KO 表示と同じく対象外)
-    const effCell = zon ? '<span class="efko dim">N/A</span>' : effKOCellHTML(side, spec, spec.moves[mi], r);
+    const effCell = (spec.moveZ && spec.moveZ[mi]) ?'<span class="efko dim">N/A</span>' : effKOCellHTML(side, spec, spec.moves[mi], r);
     // 1行 (技名・ダメージ・KO率・実質KO) を1つのまとまりとして扱い、行ごとドラッグで並べ替える
     return `<div class="mvrow" data-mvrow="${side}:${mi}"><div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn || `<span class="zwrap"><button class="tgl" style="visibility:hidden" aria-hidden="true" tabindex="-1">Z</button>${chk}</span>`}</div>
       <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}</button>
@@ -5641,7 +5641,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.128';
+const APP_VERSION = 'beta v0.3.129';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
