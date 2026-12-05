@@ -81,14 +81,14 @@ if(l==='pc'){var vp=document.querySelector('meta[name="viewport"]');if(vp)vp.rem
 :root[data-theme="light"] .bstbtn:hover{background:rgba(0,0,0,.12); color:#111}
 :root[data-theme="light"] .jsonbox textarea{background:rgba(0,0,0,.05)}
 *{box-sizing:border-box}
-html{font-size:clamp(9px, min(1.35vh, 1.15vw), 13px)}
-@media (max-width: 1560px){ html{font-size:13px} .movesbox{flex:1.55} .statswrap{flex:1} }
-@media (max-width: 900px){ html{font-size:12px} }
+html{font-size:13px}
+@media (max-width:0px){ html{font-size:13px} .movesbox{flex:1.55} .statswrap{flex:1} }
+@media (max-width:0px){ html{font-size:12px} }
 html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:'Fira Code','Hiragino Kaku Gothic ProN','Noto Sans JP',monospace;
   min-height:100vh; display:flex; flex-direction:column}
-.wrap{width:100%; max-width:124rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
+.wrap{width:124rem; min-width:124rem; max-width:124rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
 /* 天候「はれ」の背景動画: 画面全体の奥に敷き、現在のテーマ色の半透明の膜をかけて文字を読みやすくする */
 /* z-index:-1 だと body の背景の下に隠れるため、0 にして内容 (.wrap) を前面に出す */
 .skybg{display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
@@ -112,7 +112,7 @@ html[data-weather] .skybg, html[data-terrain] .skybg{display:block}
 .topbar > .topbar-icon{order:1}
 .topbar > .theme-toggle:not(.platform-toggle){order:2}
 .topbar > .titlebox{order:3; flex-basis:100%}
-@media (max-width:900px){ .topbar{width:auto} }
+@media (max-width:0px){ .topbar{width:auto} }
 html[data-layout="sp"] .topbar{width:auto}
 /* PC 表示: バナーの空いた横のスペースに、自分のブロックを上へ移動して埋める (バナー列 13rem / 右側を本体列) */
 @media (min-width:901px){
@@ -401,14 +401,14 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .sl-spd{font-family:ui-monospace,Menlo,monospace; font-size:.95rem; font-weight:600; color:var(--ink); margin-left:auto; min-width:3ch; text-align:right}
 .sl-empty{font-size:.8rem; color:var(--faint); padding:.4rem}
 .sl-spd.pos{color:var(--green)} .sl-spd.neg{color:var(--red)}
-@media (max-width:900px){ .arena{grid-template-columns:minmax(0,1fr)} .arenamain,.speedlist{grid-column:1} .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static} }
+@media (max-width:0px){ .arena{grid-template-columns:minmax(0,1fr)} .arenamain,.speedlist{grid-column:1} .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static} }
 html[data-layout="sp"] .arena{grid-template-columns:minmax(0,1fr)}
 html[data-layout="sp"] .arenamain,html[data-layout="sp"] .speedlist{grid-column:1}
 html[data-layout="sp"] .speedlist{grid-row:auto; justify-self:stretch; width:auto; position:static}
 
 /* ---------- tables (PokeMoves + PokeStats) ---------- */
 .tables{display:grid; grid-template-columns:max-content minmax(0,1fr); gap:1.2rem; margin-top:1.6rem; align-items:stretch}
-@media (max-width:1560px){ .tables{grid-template-columns:max-content minmax(0,1fr)} }
+@media (max-width:0px){ .tables{grid-template-columns:max-content minmax(0,1fr)} }
 .sidecol{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:.9rem; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem 1rem; box-sizing:border-box}
 .sidefield-h{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); padding:0 1.2rem; margin-bottom:.3rem}
 .sidefield-chips{display:flex; flex-wrap:wrap; gap:.25rem; padding:0 1.2rem}
@@ -547,7 +547,7 @@ input.estin:focus{box-shadow:0 0 0 2px var(--blue)}
 .combo-row:last-child{border-bottom:0}
 .combo-note,.combo-empty{font-size:.8rem; color:#9a9a9a; padding:.25rem .15rem}
 .mvchk{width:16px; height:16px; margin:0 .2rem; flex:none; accent-color:var(--blue); cursor:pointer}
-@media (max-width:640px){ .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)} .fieldcalc .fcombo-l, .fieldcalc .fcombo-r{justify-self:stretch} .combo{max-width:none} }
+@media (max-width:0px){ .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)} .fieldcalc .fcombo-l, .fieldcalc .fcombo-r{justify-self:stretch} .combo{max-width:none} }
 html[data-layout="sp"] .fieldcalc .frow-ctrl{grid-template-columns:minmax(0,1fr)}
 html[data-layout="sp"] .fieldcalc .fcombo-l, html[data-layout="sp"] .fieldcalc .fcombo-r{justify-self:stretch}
 html[data-layout="sp"] .combo{max-width:none}
@@ -561,8 +561,8 @@ html[data-layout="sp"] .combo{max-width:none}
 .jsonbox summary{font-family:'Work Sans',sans-serif; font-size:1rem; color:var(--dim); cursor:pointer}
 .jsonbox textarea{width:100%; min-height:6rem; background:rgba(255,255,255,.05); color:var(--ink); border:none; border-radius:.5rem; box-shadow:var(--dd-shadow); font:inherit; font-size:.9rem; padding:.6rem; margin-top:.6rem}
 .note{font-size:.85rem; color:var(--faint); line-height:1.6; margin-top:1rem}
-@media (max-width:640px){ .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch} .metarow{flex-direction:column} .presetbox{min-width:0; width:auto} .presethead{flex-wrap:wrap} }
-@media (max-width:1200px){ .firstline{flex-wrap:wrap; row-gap:.4rem} }
+@media (max-width:0px){ .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch} .metarow{flex-direction:column} .presetbox{min-width:0; width:auto} .presethead{flex-wrap:wrap} }
+@media (max-width:0px){ .firstline{flex-wrap:wrap; row-gap:.4rem} }
 
 /* ---------- 端末別レイアウト (data-layout は head のスクリプトが ?layout= か画面幅で決める) ---------- */
 /* PC レイアウト: 描画方法は端末別ページ追加前のまま (head のスクリプトが
@@ -5757,7 +5757,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.146';
+const APP_VERSION = 'beta v0.3.147';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
