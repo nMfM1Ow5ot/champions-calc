@@ -389,6 +389,8 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .arenamain{grid-column:2; min-width:0}
 .speedlist{grid-column:1; grid-row:1; justify-self:end; width:13rem; position:sticky; top:1rem}
 .sl-h{font-family:'Work Sans',sans-serif; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); margin:.4rem 0 .4rem .3rem}
+.sl-tw{display:flex; flex-wrap:wrap; gap:.3rem; margin:0 0 .4rem .3rem}
+.sl-tw .tgl{font-size:.7rem; padding:.15rem .45rem}
 .sl{background:var(--panel); border-radius:.9rem; padding:.35rem; display:flex; flex-direction:column; gap:.2rem}
 .sl-row{display:flex; align-items:center; justify-content:space-between; gap:.3rem; padding:.2rem .35rem; border-radius:.5rem}
 .sl-row:nth-child(odd){background:rgba(127,127,127,.06)}
@@ -3258,7 +3260,7 @@ function renderPanel(side) {
 /* ---------- field ---------- */
 function sideChips(which) {
   const s = state.side[which];
-  const defs = [['light', 'ひかりのかべ'], ['reflect', 'リフレクター'], ['veil', 'オーロラベール'], ['tailwind', 'おいかぜ'], ['guard', 'フレンドガード'], ['rock', 'ステルスロック']];
+  const defs = [['light', 'ひかりのかべ'], ['reflect', 'リフレクター'], ['veil', 'オーロラベール'], ['guard', 'フレンドガード'], ['rock', 'ステルスロック']];
   const sp = s.spikes || 0;
   const ts = s.toxicSpikes || 0;
   return defs.map(([k, label]) => `<button class="tgl primary${s[k] ? ' on' : ''}" data-sidechip="${which}:${k}">${label}</button>`).join('')
@@ -4078,7 +4080,9 @@ function speedListHTML() {
     if (last && last.v === e.v) last.icos += ico;
     else rows.push({ v: e.v, cn: e.cn, icos: ico });
   }
-  return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
+  // おいかぜは素早さの計算に直結するため、見出しの下に両側ぶん置く (データは従来の sidechip と同じ)
+  const tw = ['mine', 'opps'].map(w => `<button class="tgl primary${state.side[w === 'opps' ? 'opp' : 'mine'].tailwind ? ' on' : ''}" data-sidechip="${w === 'opps' ? 'opp' : 'mine'}:tailwind">おいかぜ（${w === 'opps' ? '相手' : '自分'}）</button>`).join('');
+  return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl-tw">${tw}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
   // 天候に応じて背景画像を表示 (ライト/ダークの配色は変えない)
@@ -5881,7 +5885,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.163';
+const APP_VERSION = 'beta v0.3.164';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
