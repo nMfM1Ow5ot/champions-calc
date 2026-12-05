@@ -3139,7 +3139,7 @@ function movesBox(side, res) {
         const spK = solarKOPatch(side, spec, spec.moves[mi], r);
         if (spK) { ko = spK.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[spK.color]; koStyle = c ? ` style="color:${c}"` : ''; }
         // 確率が無い表示 (possible nHKO など) は、UI 側の通常KO計算で % を補う (表示は常に「%  nHKO」)
-        else if (kf && !/%/.test(ko)) {
+        else if (kf) { // 通常KO%も UI 側の計算 (実質KO と同じ基準) で表示する
           const pk = normKOPctLabel(side, spec, spec.moves[mi], r);
           if (pk) { ko = pk.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[pk.color]; if (c) koStyle = ` style="color:${c}"`; }
         }
@@ -3702,9 +3702,10 @@ function effTurnDists(side, spec, mv, target, opts, h, c) {
 }
 // 残留効果 (毒を除く) の1ターン分の増減 (回復が正)。毒の累積は別に扱う
 // 通常KO (命中・外れなしの分布) を nHKO / 累積確率で返す。判定は koTurns と同じ 1e-9
+// 通常KO も実質KO と同じ基準: 累積KO確率が 1% (EFF_MIN_P) 以上になった最初の回数と、その確率
 function normKOFromDists(dists, target, defMax, curHP, atk = null) {
-  const cum = effDynCum(dists, target, defMax, curHP, 1e-9, atk);
-  const idx = cum.findIndex(x => x >= 1e-9);
+  const cum = effDynCum(dists, target, defMax, curHP, EFF_MIN_P, atk);
+  const idx = cum.findIndex(x => x >= EFF_MIN_P);
   return idx >= 0 ? { n: idx + 1, p: cum[idx] } : null;
 }
 function effEotBase(target, defMax, n) {
@@ -6021,7 +6022,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.171';
+const APP_VERSION = 'beta v0.3.172';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
