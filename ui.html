@@ -3448,9 +3448,9 @@ function statsGrid(side, statArr) {
     const est = side === 'opps' && ESTIMATE_DISPLAY ? spec.estSp?.[k] : null;
     if (est) {
       const txt = est[0] === est[1] ? String(est[0]) : `${est[0]}-${est[1]}`;
-      return `<div class="evwrap"><span class="evctl"><button class="evq" data-evestset="${side}:${k}:0" title="0を入力" aria-label="0を入力">0</button><input data-evest="${side}:${k}" class="estval estin" type="text" inputmode="numeric" style="${rangeFont(txt, 1, 3.6)}" title="推定 ${txt}（数値を入力して上書きできます）${spec.estMapProb != null ? `・最有力候補の確率 ${Math.round(spec.estMapProb * 100)}%` : ''}${movePredTitle(spec)}" value="${txt}"></span><button class="evq" data-evestset="${side}:${k}:32" title="32を入力" aria-label="32を入力">32</button></span></div>`;
+      return `<div class="evwrap"><span class="evctl"><button class="evq" tabindex="-1" data-evestset="${side}:${k}:0" title="0を入力" aria-label="0を入力">0</button><input data-evest="${side}:${k}" class="estval estin" type="text" inputmode="numeric" style="${rangeFont(txt, 1, 3.6)}" title="推定 ${txt}（数値を入力して上書きできます）${spec.estMapProb != null ? `・最有力候補の確率 ${Math.round(spec.estMapProb * 100)}%` : ''}${movePredTitle(spec)}" value="${txt}"></span><button class="evq" tabindex="-1" data-evestset="${side}:${k}:32" title="32を入力" aria-label="32を入力">32</button></span></div>`;
     }
-    return `<div class="evwrap"><span class="evctl"><button class="evq" data-evset="${side}:${k}:0" title="0を入力" aria-label="0を入力">0</button><span class="evfield"><input data-ev="${side}:${k}" type="text" inputmode="numeric" value="${spec.sp[k] || 0}" class="${(spec.sp[k] || 0) > 0 ? 'has' : ''}"></span><button class="evq" data-evset="${side}:${k}:32" title="32を入力" aria-label="32を入力">32</button></span></div>`;
+    return `<div class="evwrap"><span class="evctl"><button class="evq" tabindex="-1" data-evset="${side}:${k}:0" title="0を入力" aria-label="0を入力">0</button><span class="evfield"><input data-ev="${side}:${k}" type="text" inputmode="numeric" value="${spec.sp[k] || 0}" class="${(spec.sp[k] || 0) > 0 ? 'has' : ''}"></span><button class="evq" tabindex="-1" data-evset="${side}:${k}:32" title="32を入力" aria-label="32を入力">32</button></span></div>`;
   }).join('');
   const finals = STATJ.map(([k]) => {
     if (!statArr) return '<div class="finalstat">—</div>';
@@ -6256,7 +6256,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.197';
+const APP_VERSION = 'beta v0.3.198';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
