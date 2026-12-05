@@ -391,7 +391,7 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .sl-h{font-family:'Work Sans',sans-serif; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); margin:.4rem 0 .4rem .3rem}
 .sl-tw{display:flex; flex-direction:column; gap:.3rem; margin:0 0 .4rem .3rem}
 .sl-twrow{display:flex; gap:.3rem}
-.sl-twrow .tgl{flex:1 1 0; min-width:0; font-size:.7rem; padding:.15rem .45rem}
+.sl-twrow .tgl{flex:1 1 0; min-width:0; white-space:nowrap; font-size:.7rem; padding:.15rem .3rem}
 .sl-tw .trbtn{display:block; width:100%; box-sizing:border-box; font-size:.7rem; padding:.15rem .45rem}
 .sl{background:var(--panel); border-radius:.9rem; padding:.35rem; display:flex; flex-direction:column; gap:.2rem}
 .sl-row{display:flex; align-items:center; justify-content:space-between; gap:.3rem; padding:.2rem .35rem; border-radius:.5rem}
@@ -4054,6 +4054,17 @@ window.addEventListener('storage', e => {
   if ((e.key === PRESET_STORE_KEY || e.key === null) && ui.presetPop) renderAll();
 });
 /* ---------- 素早さリスト (両サイドの全員・速い順・同速は横並び) ---------- */
+// おいかぜボタンの文字サイズを、改行されない最大サイズに合わせる (幅は画面ごとに変わるため実測する)
+function fitTwButtons() {
+  document.querySelectorAll('.sl-twrow .tgl').forEach(b => {
+    b.style.fontSize = '';
+    if (!b.clientWidth) return; // 非表示のときは測れないので触らない
+    let f = 0.9;
+    b.style.fontSize = f + 'rem';
+    while (b.scrollWidth > b.clientWidth + 0.5 && f > 0.35) { f = Math.round((f - 0.01) * 100) / 100; b.style.fontSize = f + 'rem'; }
+  });
+}
+window.addEventListener('resize', () => { try { fitTwButtons(); } catch (e) {} });
 function speedListHTML() {
   const entries = [];
   for (const side of ['mine', 'opps']) {
@@ -4112,7 +4123,7 @@ function renderAll() {
   closeStPop();
   renderPanelProtected(document.getElementById('playerMine'), 'mine');
   document.getElementById('fieldbar').innerHTML = renderField();
-  try { document.getElementById('speedList').innerHTML = speedListHTML(); } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} }
+  try { document.getElementById('speedList').innerHTML = speedListHTML(); fitTwButtons(); } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} }
   renderPanelProtected(document.getElementById('playerOpp'), 'opps');
   if (!protectedFocus && attr && ui.presetPop === focusSide) {
     const root = document.getElementById(focusSide === 'mine' ? 'playerMine' : 'playerOpp');
@@ -5890,7 +5901,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.165';
+const APP_VERSION = 'beta v0.3.166';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
