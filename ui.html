@@ -102,8 +102,7 @@ html[data-weather][data-terrain] .sky-weather{opacity:.5}
 .skybg::after{content:''; position:absolute; inset:0; z-index:2; background:var(--bg); opacity:.72}
 html[data-weather] .skybg, html[data-terrain] .skybg{display:block}
 /* 上部のヘッダー: スクロールしても常に上に固定する (背景を付けて下の内容が透けないようにする) */
-.topbar{position:sticky; top:.6rem; z-index:60; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; margin:0 0 1rem; padding:.7rem 1.4rem; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow)}
-:root[data-theme="light"] .topbar{background:rgba(255,255,255,.85)}
+.topbar{position:sticky; top:.6rem; z-index:60; display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; margin:0 0 1rem; padding:.7rem 1.4rem; background:none; box-shadow:none}
 .topbar h1{font-family:'Work Sans',sans-serif; font-size:1.5rem; margin:0; color:#fff; font-weight:700}
 /* バナーは素早さリスト (13rem) と同じ横幅にし、収まらない行は改行する。タイトル文字とスマホ/PC切替ボタンは非表示 */
 .topbar{width:13rem; max-width:100%; box-sizing:border-box; padding:.7rem 1.1rem; gap:.6rem}
@@ -4297,17 +4296,6 @@ function fitTwButtons() {
   });
 }
 window.addEventListener('resize', () => { try { fitTwButtons(); } catch (e) {} });
-// 左上のバージョン表示 (.topbar) の高さを、自分のポケモン情報欄 (.pokeinfo) の高さに揃える。
-// 高さが足りない時だけ箱が伸び、中身は縦の中央に寄せる。スマホ幅では揃えない
-function syncTopbarHeight() {
-  const tb = document.querySelector('.topbar');
-  if (!tb) return;
-  const pi = document.querySelector('#playerMine .pokeinfo');
-  const h = pi && document.documentElement.dataset.layout !== 'sp' ? Math.round(pi.getBoundingClientRect().height) : 0;
-  tb.style.minHeight = h ? h + 'px' : '';
-  tb.style.alignContent = h ? 'center' : '';
-}
-window.addEventListener('resize', syncTopbarHeight);
 function speedListHTML() {
   const entries = [];
   for (const side of ['mine', 'opps']) {
@@ -4342,10 +4330,6 @@ function speedListHTML() {
   return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl-tw"><div class="sl-twrow">${tw}</div>${trBtn}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
-  renderAllBase();
-  syncTopbarHeight();
-}
-function renderAllBase() {
   // 天候に応じて背景画像を表示 (ライト/ダークの配色は変えない)
   const skyKey = SKY_BG_BY_WEATHER[state.field.weather];
   if (skyKey) document.documentElement.dataset.weather = skyKey;
@@ -6211,7 +6195,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.203';
+const APP_VERSION = 'beta v0.3.204';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
