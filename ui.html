@@ -2539,6 +2539,7 @@ document.addEventListener('pointermove', e => {
     d.active = true;
     ddDeferred = null;
     ddClearDeferred = null;
+    ui.spreadDeferred = null;
     document.documentElement.classList.add('rowdrag');
     d.rows = [...document.querySelectorAll(`.mvrow[data-mvrow^="${d.side}:"]`)];
     const rects = d.rows.map(el => el.getBoundingClientRect());
@@ -2574,6 +2575,16 @@ function endMoveDrag() {
 document.addEventListener('pointerup', endMoveDrag);
 document.addEventListener('pointercancel', endMoveDrag);
 document.addEventListener('pointerup', () => {
+  const spreadVal = ui.spreadDeferred; ui.spreadDeferred = null;
+  if (spreadVal) {
+    const [sd, mi, mode] = spreadVal.split(':');
+    const spec = DS(sd);
+    const mv = spec && spec.moves[+mi];
+    if (mv) ui.spreadSel[sd][mv] = mode;
+    ui.spreadGuard = Date.now(); // 直後の click で二重に切り替えないようにする
+    calcAll();
+    return;
+  }
   const clearId = ddClearDeferred; ddClearDeferred = null;
   if (clearId) { pickDD(clearId, ''); return; }
   const id = ddDeferred; ddDeferred = null;
@@ -4593,6 +4604,11 @@ document.addEventListener('mousedown', e => {
   // 技のヒット数等のセレクタ (ネイティブ select) はドロップダウン操作を妨げない
   if (e.target.closest && e.target.closest('[data-mspec]')) return;
   const spb = e.target.closest('[data-spread]');
+  if (spb && spb.closest('.mvrow[data-mvrow]')) {
+    // 技表の行内の「全体」は、スライドと競合するため離した時点 (スライドしなかった場合のみ) で切り替える
+    ui.spreadDeferred = spb.dataset.spread;
+    return;
+  }
   if (spb) {
     e.preventDefault(); e.stopPropagation();
     ui.spreadGuard = Date.now();
@@ -6190,7 +6206,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.188';
+const APP_VERSION = 'beta v0.3.189';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
