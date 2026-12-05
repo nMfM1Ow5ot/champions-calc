@@ -645,7 +645,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
       <section id="playerOpp"></section>
     </div>
   </div>
-  <div class="jsonbox">
+  <div class="jsonbox" hidden>
     <details>
       <summary>状態JSONを貼り付け（reader の state.json と同じ形式）</summary>
       <textarea id="jsonin" placeholder='{"mine":[{"species":"Gengar","curHPPercent":100},...],"opps":[...]}'></textarea>
@@ -5755,7 +5755,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.142';
+const APP_VERSION = 'beta v0.3.143';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
