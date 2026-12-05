@@ -1634,6 +1634,15 @@ function natureMark(spec, key) {
 const fmtPct = v => (Math.round(v * 10) / 10) % 1 === 0 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
 // ダメージ割合の表示: Showdown と同じく小数第1位で切り捨て (14.97 → 14.9)。浮動小数の誤差で 15.0 が 14.9 にならないよう微小量を足す
 const fmtPctDown = v => (Math.floor(v * 10 + 1e-7) / 10).toFixed(1);
+// コピー用の努力値部分をチャンピオンズ仕様 (SP 0〜32) で組み立てる: "32 SpA Whimsicott Moonblast vs. 32 HP / 21 SpD Gengar-Mega"
+function champDescPrefix(spec, mv, foe) {
+  const phys = (moveData(mv) || {}).category === 'Physical';
+  const atkKey = phys ? 'atk' : 'spa';
+  const defKey = phys ? 'def' : 'spd';
+  const LBL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD' };
+  const sp = (s, k) => (s.sp && s.sp[k]) || 0;
+  return `${sp(spec, atkKey)} ${LBL[atkKey]} ${effSpecies(spec)} ${mv} vs. ${sp(foe, 'hp')} HP / ${sp(foe, defKey)} ${LBL[defKey]} ${effSpecies(foe)}`;
+}
 // 技のダメージ割合: bundle の minPct/maxPct は小数第1位に丸め済み (14.97 → 15.0) なので、実ダメージ ÷ 相手の最大HP から切り捨てる
 function dmgPctDown(dmg, side, roundedPct) {
   const oppSide = side === 'mine' ? 'opps' : 'mine';
@@ -3164,9 +3173,13 @@ function movesBox(side, res) {
     if (r && !r.status && mvName) {
       if (!r.immune && r.desc) {
         // コピーの KO 部分 (" -- ...") は画面の通常KO% と同じ表示に揃える。空欄の技は KO 部分を付けない
+        // 努力値部分はチャンピオンズ仕様 (SP) に組み直し、ダメージ部分は Showdown の説明文をそのまま使う
         const base = r.descFull || r.desc;
         const at = base.lastIndexOf(' -- ');
-        copyText = at < 0 ? base : (ko ? `${base.slice(0, at)} -- ${ko}` : base.slice(0, at));
+        const end = at < 0 ? base.length : at;
+        const colon = base.indexOf(': ');
+        const body = colon >= 0 && colon < end ? base.slice(colon + 2, end) : base.slice(0, end);
+        copyText = `${champDescPrefix(spec, mvName, foe)}: ${body}` + (ko ? ` -- ${ko}` : '');
       }
       else if (r.immune) copyText = `${ja('species', effSpecies(spec))} ${ja('moves', mvName)} vs ${ja('species', effSpecies(foe))}: IMMUNE`;
     }
@@ -6036,7 +6049,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.175';
+const APP_VERSION = 'beta v0.3.176';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
