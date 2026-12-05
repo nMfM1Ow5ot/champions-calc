@@ -212,7 +212,8 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 :root[data-theme="light"] .picon.opp.sel:hover{border-color:rgba(226,87,76,.8)}
 
 /* ---------- PokeInfo ---------- */
-.pokeinfo{display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.8rem}
+.pokeinfo{display:flex; flex-wrap:wrap; gap:1.2rem; margin-top:.8rem; background:rgba(18,18,18,.8); border-radius:1.2rem; box-shadow:var(--shadow); padding:.8rem 1.2rem}
+:root[data-theme="light"] .pokeinfo{background:rgba(255,255,255,.92)}
 .piconbox{width:4rem; height:4rem; flex:none}
 /* 名前ラベルをスプライトの上に置く列 */
 .piconcol{display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; flex:none}
@@ -609,7 +610,7 @@ html[data-layout="sp"] .playerinfo{min-width:0}
 html[data-layout="sp"] .rack{justify-content:flex-start}
 html[data-layout="sp"] .picon{width:4.2rem; height:4.2rem}
 html[data-layout="sp"] .picon img{width:3.6rem; height:3.6rem}
-html[data-layout="sp"] .pokeinfo{gap:.8rem}
+html[data-layout="sp"] .pokeinfo{gap:.8rem; padding:.7rem .7rem .9rem}
 html[data-layout="sp"] .firstline, html[data-layout="sp"] .secondline{flex-wrap:wrap}
 html[data-layout="sp"] .hpbar{width:7rem}
 html[data-layout="sp"] .tables{grid-template-columns:minmax(0,1fr); flex-direction:column; align-items:stretch; gap:1rem; margin-top:1rem}
@@ -6195,7 +6196,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.199';
+const APP_VERSION = 'beta v0.3.200';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
