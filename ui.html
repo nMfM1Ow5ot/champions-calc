@@ -117,10 +117,12 @@ html[data-layout="sp"] .topbar{width:auto}
 /* PC 表示: バナーの空いた横のスペースに、自分のブロックを上へ移動して埋める (バナー列 13rem / 右側を本体列) */
 @media (min-width:901px){
   html:not([data-layout="sp"]) .wrap{display:grid; grid-template-columns:13rem minmax(0,1fr); column-gap:1rem; align-items:start}
-  html:not([data-layout="sp"]) .wrap > .topbar{grid-column:1; grid-row:1; margin:0}
-  html:not([data-layout="sp"]) .wrap > :not(.topbar):not(.arena){grid-column:1 / -1}
+  html:not([data-layout="sp"]) .wrap > :not(.lefttop):not(.arena){grid-column:1 / -1}
   html:not([data-layout="sp"]) .arena, html:not([data-layout="sp"]) .arenamain{display:contents}
-  html:not([data-layout="sp"]) .speedlist{grid-column:1; grid-row:2 / span 2; position:sticky; top:1rem; align-self:start}
+  /* 左列: バナーの直下に素早さリスト。全体を追従させる */
+  html:not([data-layout="sp"]) .lefttop{grid-column:1; grid-row:1 / span 3; align-self:start; position:sticky; top:.6rem; display:flex; flex-direction:column; gap:1rem; width:13rem}
+  html:not([data-layout="sp"]) .lefttop .topbar{position:static}
+  html:not([data-layout="sp"]) .lefttop .speedlist{grid-column:auto; grid-row:auto; justify-self:start; position:static; width:13rem}
   html:not([data-layout="sp"]) #playerMine{grid-column:2; grid-row:1}
   html:not([data-layout="sp"]) #fieldbar{grid-column:2; grid-row:2; align-self:start}
   html:not([data-layout="sp"]) #playerOpp{grid-column:2; grid-row:3}
@@ -591,7 +593,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 <body>
   <div class="skybg" aria-hidden="true"><div class="skylayer sky-field"><img class="fld-electric" src="./assets/terrain-electric.png" alt="" decoding="async"><img class="fld-grassy" src="./assets/terrain-grassy.png" alt="" decoding="async"><img class="fld-psychic" src="./assets/terrain-psychic.png" alt="" decoding="async"><img class="fld-misty" src="./assets/terrain-misty.png" alt="" decoding="async"></div><div class="skylayer sky-weather"><img class="sky-sun" src="./assets/weather-sun.jpg" alt="" decoding="async"><img class="sky-rain" src="./assets/weather-rain.jpg" alt="" decoding="async"><img class="sky-snow" src="./assets/weather-snow.png" alt="" decoding="async"><img class="sky-sand" src="./assets/weather-sand.png" alt="" decoding="async"></div></div>
 <div class="wrap">
-  <div class="topbar">
+  <div class="lefttop"><div class="topbar">
     <img class="topbar-icon" src="./favicon.png" alt="" width="40" height="40"><div class="titlebox"><h1>champions-calc</h1><div class="revline" id="revLine"></div></div>
     <div class="flagbox" style="display:none"><button type="button" id="battleFlagBtn">試合開始</button></div>
     <div class="loadwarn" id="loadWarn" data-loadretry hidden></div>
@@ -618,9 +620,9 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
     <script>(function(){var b=document.getElementById('platformToggle');if(!b)return;function render(){var sp=document.documentElement.getAttribute('data-layout')==='sp';b.setAttribute('aria-pressed',sp?'true':'false');var t=sp?'PC版に切り替え':'スマホ版に切り替え';b.title=t;b.setAttribute('aria-label',t);}
       b.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-layout')==='sp'?'pc':'sp';document.documentElement.setAttribute('data-layout',next);try{localStorage.setItem('champions-calc-layout',next);}catch(e){}render();});render();})();</script>
   </div>
+    <aside class="speedlist" id="speedList" aria-label="素早さリスト"></aside></div>
   <script>(function(){var btn=document.getElementById('themeToggle');if(!btn)return;function render(){var light=document.documentElement.getAttribute('data-theme')==='light';btn.textContent=light?'🌙 ダーク':'☀️ ライト';btn.setAttribute('aria-pressed',light?'true':'false');btn.title=light?'ダークモードに切り替え':'ライトモードに切り替え';}btn.addEventListener('click',function(){var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('champions-calc-theme',next);}catch(e){}render();});render();})();</script>
   <div class="arena">
-    <aside class="speedlist" id="speedList" aria-label="素早さリスト"></aside>
     <div class="arenamain">
       <section id="playerMine"></section>
       <section id="fieldbar" class="fieldcalc"></section>
@@ -5617,7 +5619,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.125';
+const APP_VERSION = 'beta v0.3.126';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
