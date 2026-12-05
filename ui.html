@@ -88,7 +88,7 @@ html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);
   font-family:'Fira Code','Hiragino Kaku Gothic ProN','Noto Sans JP',monospace;
   min-height:100vh; display:flex; flex-direction:column}
-.wrap{width:124rem; min-width:124rem; max-width:124rem; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
+.wrap{width:124rem; min-width:124rem; max-width:124rem; transform-origin:top left; margin:0 auto; padding:1.2rem 1.6rem 1.6rem; flex:1; display:flex; flex-direction:column}
 /* 天候「はれ」の背景動画: 画面全体の奥に敷き、現在のテーマ色の半透明の膜をかけて文字を読みやすくする */
 /* z-index:-1 だと body の背景の下に隠れるため、0 にして内容 (.wrap) を前面に出す */
 .skybg{display:none; position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
@@ -4008,7 +4008,20 @@ function equalizeSections() {
   const h = Math.max(a.offsetHeight, b.offsetHeight);
   a.style.minHeight = h + 'px'; b.style.minHeight = h + 'px';
 }
-if (typeof window !== 'undefined') window.addEventListener('resize', () => { try { equalizeSections(); } catch (e) { /* noop */ } });
+// 全体を1つのブロックとして固定: 本体 (.wrap = バナー・素早さリスト・自分/相手) は設計幅のまま配置し、
+// 窓が狭いときは全体を比例縮小する (配置は変えない)。設計幅 = 124rem (html の font-size 13px 基準)
+function fitWrap() {
+  const w = document.querySelector('.wrap');
+  if (!w) return;
+  const fs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 13;
+  const design = 124 * fs;
+  const scale = Math.min(1, window.innerWidth / design);
+  w.style.zoom = scale < 1 ? String(scale) : '';
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => { try { fitWrap(); equalizeSections(); } catch (e) { /* noop */ } });
+  try { fitWrap(); } catch (e) { /* noop */ }
+}
 function layoutPresetPop() {
   // プリセットのプルダウンが画面の左右にはみ出す場合は、収まるよう横にずらす
   for (const presetPopEl of document.querySelectorAll('.presetpop')) {
@@ -5757,7 +5770,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.148';
+const APP_VERSION = 'beta v0.3.149';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
