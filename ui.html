@@ -3100,7 +3100,9 @@ function hpRealText(side, hp) {
   const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
   const maxHP = st ? st.hp : null;
   if (!maxHP) return '';
-  const cur = hp >= 100 ? maxHP : Math.max(hp > 0 ? 1 : 0, Math.floor(maxHP * hp / 100));
+  // Showdown (Champions) は 表示% = floor(100×HP/最大HP) で報告する (sim/pokemon.ts)。
+  // その逆に、同じ% になる最小の HP を ceil で求める。0% はひんし (HP 0)
+  const cur = hp >= 100 ? maxHP : hp <= 0 ? 0 : Math.min(maxHP, Math.ceil(maxHP * hp / 100));
   return `(${cur}/${maxHP})`;
 }
 function statsGrid(side, statArr) {
@@ -5765,7 +5767,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.151';
+const APP_VERSION = 'beta v0.3.152';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
