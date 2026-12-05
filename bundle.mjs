@@ -26906,6 +26906,7 @@ function calcDirection(attackers, defenders, atkSpecs, defSpecs, field, critFlag
   const koAndDesc = (r, defPoke, defSpec, i, j, moveObj, useField) => {
     const range = r.range();
     let koText = r.kochance().text;
+    const libKoText = koText;
     let descText = r.desc();
     const customKo = recoveryKoText(attackers[i], defPoke, moveObj, useField, r, koCtx, j, atkSpecs[i], defSpec);
     if (customKo !== null) {
@@ -26931,7 +26932,7 @@ function calcDirection(attackers, defenders, atkSpecs, defSpecs, field, critFlag
         descText = descText + " -- " + fb;
       }
     }
-    return { ko: koText, desc: descText };
+    return { ko: koText, desc: descText, libKo: libKoText };
   };
   const out = [];
   atkSpecs.forEach((spec, i) => {
@@ -26959,7 +26960,7 @@ function calcDirection(attackers, defenders, atkSpecs, defSpecs, field, critFlag
           const range = r.range();
           const { rolls, dist } = rollsAndDist(r);
           const defMaxHP = defenders[j].maxHP();
-          const { ko: koText, desc: descText } = koAndDesc(r, defenders[j], defSpecs[j], i, j, moveObj, useField);
+          const { ko: koText, desc: descText, libKo: libKoText } = koAndDesc(r, defenders[j], defSpecs[j], i, j, moveObj, useField);
           let descFull = null;
           if (defenders[j].curHP() < defMaxHP) {
             try {
@@ -26982,7 +26983,7 @@ function calcDirection(attackers, defenders, atkSpecs, defSpecs, field, critFlag
             alt = null;
           }
           row.vs.push({
-            libKo: (() => { try { return r.kochance().text || ""; } catch (e) { return ""; } })(),
+            libKo: libKoText || "",
             libRawDesc: r.rawDesc || null,
             min: range[0],
             max: range[1],
