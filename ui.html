@@ -1641,7 +1641,9 @@ function champDescPrefix(spec, mv, foe) {
   const defKey = phys ? 'def' : 'spd';
   const LBL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD' };
   const sp = (s, k) => (s.sp && s.sp[k]) || 0;
-  return `${sp(spec, atkKey)} ${LBL[atkKey]} ${effSpecies(spec)} ${mv} vs. ${sp(foe, 'hp')} HP / ${sp(foe, defKey)} ${LBL[defKey]} ${effSpecies(foe)}`;
+  // 性格補正の符号 (計算に使う能力値のみ): 上昇は "+", 下降は "-"。補正が無ければ付けない
+  const natSign = (s, k) => { const ud = NAT_UPDOWN[s.nature]; return !ud ? '' : ud[0] === k ? '+' : ud[1] === k ? '-' : ''; };
+  return `${sp(spec, atkKey)}${natSign(spec, atkKey)} ${LBL[atkKey]} ${effSpecies(spec)} ${mv} vs. ${sp(foe, 'hp')} HP / ${sp(foe, defKey)}${natSign(foe, defKey)} ${LBL[defKey]} ${effSpecies(foe)}`;
 }
 // 技のダメージ割合: bundle の minPct/maxPct は小数第1位に丸め済み (14.97 → 15.0) なので、実ダメージ ÷ 相手の最大HP から切り捨てる
 function dmgPctDown(dmg, side, roundedPct) {
@@ -6049,7 +6051,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.176';
+const APP_VERSION = 'beta v0.3.177';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
