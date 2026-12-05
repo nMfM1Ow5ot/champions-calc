@@ -1621,7 +1621,8 @@ function natureMark(spec, key) {
   return null;
 }
 const fmtPct = v => (Math.round(v * 10) / 10) % 1 === 0 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1);
-function koColor(n, guaranteed) { if (n === 1) return guaranteed ? 'g' : 'o'; if (n <= 3) return 'o'; return 'r'; }
+// KO の色 (通常KO % と同じ基準): 1HKO は確率によらず緑 (「x% chance to OHKO」は koFmt で緑)、2〜3HKO は橙、4HKO 以上は赤
+function koColor(n, guaranteed) { if (n === 1) return 'g'; if (n <= 3) return 'o'; return 'r'; }
 function koFmt(t) {
   if (!t) return null;
   let m;
@@ -5705,7 +5706,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.139';
+const APP_VERSION = 'beta v0.3.140';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
