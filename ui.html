@@ -4297,6 +4297,14 @@ function fitTwButtons() {
   });
 }
 window.addEventListener('resize', () => { try { fitTwButtons(); } catch (e) {} });
+// 自分・相手のポケモン情報欄 (.pokeinfo) の高さを、左上のバージョン表示 (.topbar) の高さに揃える。
+// 中身がそれより高い場合はその高さを保つ (min-height)。スマホ幅では揃えない
+function syncInfoHeight() {
+  const tb = document.querySelector('.topbar');
+  const h = tb && document.documentElement.dataset.layout !== 'sp' ? Math.round(tb.getBoundingClientRect().height) : 0;
+  document.querySelectorAll('.pokeinfo').forEach(el => { el.style.minHeight = h ? h + 'px' : ''; });
+}
+window.addEventListener('resize', syncInfoHeight);
 function speedListHTML() {
   const entries = [];
   for (const side of ['mine', 'opps']) {
@@ -4331,6 +4339,10 @@ function speedListHTML() {
   return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl-tw"><div class="sl-twrow">${tw}</div>${trBtn}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
+  renderAllBase();
+  syncInfoHeight();
+}
+function renderAllBase() {
   // 天候に応じて背景画像を表示 (ライト/ダークの配色は変えない)
   const skyKey = SKY_BG_BY_WEATHER[state.field.weather];
   if (skyKey) document.documentElement.dataset.weather = skyKey;
@@ -6196,7 +6208,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.200';
+const APP_VERSION = 'beta v0.3.201';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
