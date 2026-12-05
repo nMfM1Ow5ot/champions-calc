@@ -636,7 +636,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
       <button class="tgl applybtn" id="applyjson">適用</button>
     </details>
   </div>
-  <p class="note">相手の型は <span id="regname">レギュレーションM-C</span> の使用率データ（pokedb）から最も使われている型を初期値にしています。判明した情報（技・持ち物・特性）があれば reader が自動で、なければ手動で訂正でき、判明した技だけが青くハイライトされます（特性・持ち物も同様）。相手の型に判明情報が1つでもあれば、SET の表示は相手トレーナー名になります。フレンドガードは、その側のもう1体が特性フレンドガードを持つ想定で、受けるダメージが0.75倍になります。レイアウトと操作系は Showdex（Calcdex）の再現です（1体 vs 1体表示、アイコンで表示するポケモンを切替）。</p>
+  <p class="note" hidden>相手の型は <span id="regname">レギュレーションM-C</span> の使用率データ（pokedb）から最も使われている型を初期値にしています。判明した情報（技・持ち物・特性）があれば reader が自動で、なければ手動で訂正でき、判明した技だけが青くハイライトされます（特性・持ち物も同様）。相手の型に判明情報が1つでもあれば、SET の表示は相手トレーナー名になります。フレンドガードは、その側のもう1体が特性フレンドガードを持つ想定で、受けるダメージが0.75倍になります。レイアウトと操作系は Showdex（Calcdex）の再現です（1体 vs 1体表示、アイコンで表示するポケモンを切替）。</p>
 </div>
 <script>
 // 初期化ウォッチドッグ: 一定時間たっても計算パネルが描画されない場合、
@@ -5619,7 +5619,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.126';
+const APP_VERSION = 'beta v0.3.127';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
