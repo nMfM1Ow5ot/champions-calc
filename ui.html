@@ -106,10 +106,29 @@ html[data-weather] .skybg, html[data-terrain] .skybg{display:block}
 :root[data-theme="light"] .topbar{background:rgba(255,255,255,.85)}
 .topbar h1{font-family:'Work Sans',sans-serif; font-size:1.5rem; margin:0; color:#fff; font-weight:700}
 /* バナーは素早さリスト (13rem) と同じ横幅にし、収まらない行は改行する。タイトル文字とスマホ/PC切替ボタンは非表示 */
-.topbar{width:13rem; max-width:100%; box-sizing:border-box}
+.topbar{width:13rem; max-width:100%; box-sizing:border-box; padding:.7rem 1.1rem; gap:.6rem}
 .topbar h1, #platformToggle{display:none !important}
+/* 1行目: アイコンと ダーク切替 / 2行目: バージョン */
+.topbar > .topbar-icon{order:1}
+.topbar > .theme-toggle:not(.platform-toggle){order:2}
+.topbar > .titlebox{order:3; flex-basis:100%}
 @media (max-width:900px){ .topbar{width:auto} }
 html[data-layout="sp"] .topbar{width:auto}
+/* PC 表示: バナーの空いた横のスペースに、自分のブロックを上へ移動して埋める (バナー列 13rem / 右側を本体列) */
+@media (min-width:901px){
+  html:not([data-layout="sp"]) .wrap{display:grid; grid-template-columns:13rem minmax(0,1fr); column-gap:1rem; align-items:start}
+  html:not([data-layout="sp"]) .wrap > .topbar{grid-column:1; grid-row:1; margin:0}
+  html:not([data-layout="sp"]) .wrap > :not(.topbar):not(.arena){grid-column:1 / -1}
+  html:not([data-layout="sp"]) .arena, html:not([data-layout="sp"]) .arenamain{display:contents}
+  html:not([data-layout="sp"]) .speedlist{grid-column:1; grid-row:2 / span 2; position:sticky; top:1rem; align-self:start}
+  html:not([data-layout="sp"]) #playerMine{grid-column:2; grid-row:1}
+  html:not([data-layout="sp"]) #fieldbar{grid-column:2; grid-row:2; align-self:start}
+  html:not([data-layout="sp"]) #playerOpp{grid-column:2; grid-row:3}
+}
+/* 自分・相手のブロックを縦に伸ばせるようにし、高さを揃える (equalizeSections) */
+#playerMine, #playerOpp{display:flex; flex-direction:column}
+#playerMine > .playercalc, #playerOpp > .playercalc{flex:1; display:flex; flex-direction:column}
+#playerMine > .playercalc > .tables, #playerOpp > .playercalc > .tables{flex:1}
 .titlebox{display:flex; flex-direction:row; align-items:center; gap:.6rem; flex-wrap:wrap}
 .topbar-icon{width:2.4rem; height:2.4rem; border-radius:.5rem; flex:none; align-self:center; display:block}
 .revline{font-size:1.36rem; color:var(--label); line-height:1.3; white-space:nowrap}
@@ -3868,7 +3887,18 @@ function renderAll() {
     if (ta) { ta.focus({ preventScroll: true }); try { ta.setSelectionRange(ieFocus.s, ieFocus.e, ieFocus.d); } catch (e) { /* noop */ } }
   }
   layoutPresetPop();
+  equalizeSections();
 }
+// 自分・相手の2ブロックは PC 表示で高さをそろえる (短い方を長い方に合わせる)
+function equalizeSections() {
+  const a = document.getElementById('playerMine'), b = document.getElementById('playerOpp');
+  if (!a || !b) return;
+  a.style.minHeight = ''; b.style.minHeight = '';
+  if (!window.matchMedia || !window.matchMedia('(min-width:901px)').matches || document.documentElement.dataset.layout === 'sp') return;
+  const h = Math.max(a.offsetHeight, b.offsetHeight);
+  a.style.minHeight = h + 'px'; b.style.minHeight = h + 'px';
+}
+if (typeof window !== 'undefined') window.addEventListener('resize', () => { try { equalizeSections(); } catch (e) { /* noop */ } });
 function layoutPresetPop() {
   // プリセットのプルダウンが画面の左右にはみ出す場合は、収まるよう横にずらす
   for (const presetPopEl of document.querySelectorAll('.presetpop')) {
@@ -5587,7 +5617,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.124';
+const APP_VERSION = 'beta v0.3.125';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
