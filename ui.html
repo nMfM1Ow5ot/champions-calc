@@ -389,8 +389,10 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .arenamain{grid-column:2; min-width:0}
 .speedlist{grid-column:1; grid-row:1; justify-self:end; width:13rem; position:sticky; top:1rem}
 .sl-h{font-family:'Work Sans',sans-serif; font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); margin:.4rem 0 .4rem .3rem}
-.sl-tw{display:flex; flex-wrap:wrap; gap:.3rem; margin:0 0 .4rem .3rem}
-.sl-tw .tgl{font-size:.7rem; padding:.15rem .45rem}
+.sl-tw{display:flex; flex-direction:column; gap:.3rem; margin:0 0 .4rem .3rem}
+.sl-twrow{display:flex; gap:.3rem}
+.sl-twrow .tgl{flex:1 1 0; min-width:0; font-size:.7rem; padding:.15rem .45rem}
+.sl-tw .trbtn{display:block; width:100%; box-sizing:border-box; font-size:.7rem; padding:.15rem .45rem}
 .sl{background:var(--panel); border-radius:.9rem; padding:.35rem; display:flex; flex-direction:column; gap:.2rem}
 .sl-row{display:flex; align-items:center; justify-content:space-between; gap:.3rem; padding:.2rem .35rem; border-radius:.5rem}
 .sl-row:nth-child(odd){background:rgba(127,127,127,.06)}
@@ -3835,7 +3837,6 @@ function comboBoxHTML(side) {
 /* ---------- その他 (場の特殊効果): チェックボックス集 ---------- */
 // key は state.field のフラグ名。計算に反映するのは マジックルーム・ワンダールーム・じゅうりょく
 const OTHER_DEFS = [
-  ['trickRoom', 'トリックルーム', '同一優先度内で素早さが低い順に行動 (素早さリストの並びを遅い順に反映)', false],
   ['wonderRoom', 'ワンダールーム', '防御と特防の実数値を入れ替える (計算に反映)', true],
   ['magicRoom', 'マジックルーム', '持ち物の効果を無効化する (計算に反映)', true],
   ['gravity', 'じゅうりょく', '命中率が5/3倍になり、浮いているポケモンが接地する (計算に反映)', true],
@@ -4082,7 +4083,9 @@ function speedListHTML() {
   }
   // おいかぜは素早さの計算に直結するため、見出しの下に両側ぶん置く (データは従来の sidechip と同じ)
   const tw = ['mine', 'opps'].map(w => `<button class="tgl primary${state.side[w === 'opps' ? 'opp' : 'mine'].tailwind ? ' on' : ''}" data-sidechip="${w === 'opps' ? 'opp' : 'mine'}:tailwind">おいかぜ（${w === 'opps' ? '相手' : '自分'}）</button>`).join('');
-  return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl-tw">${tw}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
+  // トリックルームは素早さリストの並びに直結するため、おいかぜの下に置く (幅はおいかぜ2つの合計)
+  const trBtn = `<button class="tgl primary trbtn${state.field.trickRoom ? ' on' : ''}" data-trickchip="1" title="同一優先度内で素早さが低い順に行動 (素早さリストの並びを遅い順に反映)">トリックルーム</button>`;
+  return `<div class="sl-h">${state.field.trickRoom ? '素早さ（遅い順・トリックルーム）' : '素早さ（速い順）'}</div><div class="sl-tw"><div class="sl-twrow">${tw}</div>${trBtn}</div><div class="sl">${rows.map(r => `<div class="sl-row"><div class="sl-icos">${r.icos}</div><span class="sl-spd${r.cn === 'green' ? ' pos' : r.cn === 'red' ? ' neg' : ''}">${r.v}</span></div>`).join('')}</div>`;
 }
 function renderAll() {
   // 天候に応じて背景画像を表示 (ライト/ダークの配色は変えない)
@@ -4621,6 +4624,8 @@ document.addEventListener('click', e => {
     calcAll();
     return;
   }
+  const trc = t.closest('[data-trickchip]');
+  if (trc) { state.field.trickRoom = !state.field.trickRoom; calcAll(); return; }
   const chip = t.closest('[data-sidechip]');
   if (chip) {
     const [which, k] = chip.dataset.sidechip.split(':');
@@ -5885,7 +5890,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.164';
+const APP_VERSION = 'beta v0.3.165';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
