@@ -3992,18 +3992,33 @@ function calcAll() {
       if (mv && spreadCapable(sd, mv) && spreadMode(sd, mv) === 'single') singleMoves[sd].push(mv);
     }
   }
-  lastCalc = calcMatchup({
+  const matchArgs = (mineHand, oppHand) => ({
     // KO% は相手の現在 HP を前提にする (Calcdex 本家と同じ仕様)。
     // withCurHP でパネルの現在 HP を実数に変換して渡すと、@smogon/calc の
     // kochance が defender.curHP() 基準で計算する。両方向とも同じ前提。
     mine: [withCurHP(DS('mine'))], opps: [withCurHP(DS('opps'))],
     fieldAbilities,
-    field: { weather: state.field.weather, terrain: state.field.terrain, magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity, attackerSide: atkSide, defenderSide: defSide, oppAttackerSide: oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
+    field: { weather: state.field.weather, terrain: state.field.terrain, magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity, attackerSide: mineHand ? { ...atkSide, isHelpingHand: true } : atkSide, defenderSide: defSide, oppAttackerSide: oppHand ? { ...oppAtkSide, isHelpingHand: true } : oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
     crit: { mine: [ui.crit.mine], opps: [ui.crit.opps] },
     singleMoves,
     moveSpecs: { mine: [buildMoveSpecs(DS('mine'))], opps: [buildMoveSpecs(DS('opps'))] },
     moveZ: { mine: [buildMoveZs(DS('mine'))], opps: [buildMoveZs(DS('opps'))] },
   });
+  lastCalc = calcMatchup(matchArgs(false, false));
+  // てだすけ (技ごとの 👏): 攻撃側フラグは技単位にできないため、てだすけありの計算を別に出し、
+  // 👏 の付いた技の結果だけを差し替える (それ以外の技は従来どおり)
+  const hasHandMv = sd => { const s = DS(sd); return !!(s && !s.hand && s.handMoves && Object.values(s.handMoves).some(Boolean)); };
+  const patchHand = (base, alt, spec) => {
+    if (!base || !alt || !base[0] || !alt[0]) return;
+    (spec.moves || []).forEach((mv, mi) => {
+      if (mv && spec.handMoves && spec.handMoves[mv] && alt[0].moveResults && alt[0].moveResults[mi] && base[0].moveResults) base[0].moveResults[mi] = alt[0].moveResults[mi];
+    });
+  };
+  if (hasHandMv('mine') || hasHandMv('opps')) {
+    const hm = calcMatchup(matchArgs(hasHandMv('mine'), hasHandMv('opps')));
+    if (hasHandMv('mine')) patchHand(lastCalc.results, hm.results, DS('mine'));
+    if (hasHandMv('opps')) patchHand(lastCalc.oppResults, hm.oppResults, DS('opps'));
+  }
   lastCalc.candRanges = computeCandRanges();
   renderAll();
   recordCalcLog();
@@ -5641,7 +5656,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.129';
+const APP_VERSION = 'beta v0.3.130';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
