@@ -3317,7 +3317,7 @@ function comboAttack(side, withRows) {
   // 実質KO (Σ): 1ターン分の分布を畳み込み、累積が 1% 以上になった最初のターンを求める
   let eff = null;
   if (effOK && out.used > 0 && pickTurnDists.length) {
-    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP, EFF_MIN_P, sigAtk);
+    const cum = effDynCum(convolveTurns(pickTurnDists), target, defMax, curHP, EFF_MIN_P, sigAtk, true);
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -3591,7 +3591,7 @@ function effCumulativeDynamic(side, spec, mv, target, o) {
   const { defMax, curHP, opts, h, c } = o;
   const dists = effTurnDists(side, spec, mv, target, opts, h, c);
   if (!dists) return null;
-  return effDynCum(dists, target, defMax, curHP, EFF_MIN_P, solarAtk(side, spec));
+  return effDynCum(dists, target, defMax, curHP, EFF_MIN_P, solarAtk(side, spec), true);
 }
 // ターンごとの分布 (dists[t] = [ダメージ, 確率] の配列) から、ターン処理つきの累積KO確率を出す
 // stop: 累積がこの値に届いた時点で打ち切る (実質KO は 1%、通常KO は 1e-9)
@@ -3635,12 +3635,16 @@ function solarKOPatch(side, spec, mv, r) {
   const sure = kt.p >= 0.9999;
   return { label: sure ? `${kt.n}HKO` : `${fmtPct(kt.p * 100)}% ${kt.n}HKO`, color: koColor(kt.n, sure) };
 }
-function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null) {
+// eff=true のとき (実質KO) きあいのタスキ・きあいのハチマキを反映する。通常KO%には反映しない
+function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, eff = false) {
   const maxHP = defMax;
   const item = target.itemLost ? '' : target.item;
   let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
   const tc0 = target.status === 'tox' ? (target.toxicCounter || 1) : 0;
-  let states = new Map([[`${curHP}|${berry}|${tc0}`, { hp: curHP, b: berry, tc: tc0, p: 1 }]]);
+  // sash: きあいのタスキが残っているか (満タンの時の致死攻撃を 1 HP で耐え、消費する)
+  const sash0 = eff && item === 'Focus Sash' ? 1 : 0;
+  const band = eff && item === 'Focus Band';
+  let states = new Map([[`${curHP}|${berry}|${tc0}|${sash0}`, { hp: curHP, b: berry, tc: tc0, sash: sash0, p: 1 }]]);
   const cum = [];
   let total = 0;
   for (let n = 1; n <= EFF_KO_MAX_USES; n++) {
@@ -3653,17 +3657,24 @@ function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null) {
       for (const [d, q] of dist) {
         const pr = s.p * q;
         if (pr <= 0) continue;
-        if (d >= s.hp) { koNow += pr; continue; }
-        let nh = s.hp - d, nb = s.b;
-        if (nb > 0 && nh <= maxHP / 2) { nh += nb; nb = 0; }
-        nh += effEotBase(target, defMax, n);
-        if (s.tc > 0) nh -= Math.floor(s.tc * maxHP / 16);
-        nh = Math.min(maxHP, nh);
-        if (nh <= 0) { koNow += pr; continue; }
-        const ntc = s.tc > 0 ? s.tc + 1 : 0;
-        const key = `${nh}|${nb}|${ntc}`;
-        const cur = next.get(key);
-        if (cur) cur.p += pr; else next.set(key, { hp: nh, b: nb, tc: ntc, p: pr });
+        // この攻撃の結果 (生存する分だけ): {残HP, 確率, タスキ残り}
+        const outs = [];
+        if (d < s.hp) outs.push({ hp: s.hp - d, p: pr, sash: s.sash });
+        else if (s.sash && s.hp === maxHP) { outs.push({ hp: 1, p: pr, sash: 0 }); }
+        else if (band) { outs.push({ hp: 1, p: pr * 0.1, sash: 0 }); koNow += pr * 0.9; }
+        else koNow += pr;
+        for (const o of outs) {
+          let nh = o.hp, nb = s.b;
+          if (nb > 0 && nh <= maxHP / 2) { nh += nb; nb = 0; }
+          nh += effEotBase(target, defMax, n);
+          if (s.tc > 0) nh -= Math.floor(s.tc * maxHP / 16);
+          nh = Math.min(maxHP, nh);
+          if (nh <= 0) { koNow += o.p; continue; }
+          const ntc = s.tc > 0 ? s.tc + 1 : 0;
+          const key = `${nh}|${nb}|${ntc}|${o.sash}`;
+          const cur = next.get(key);
+          if (cur) cur.p += o.p; else next.set(key, { hp: nh, b: nb, tc: ntc, sash: o.sash, p: o.p });
+        }
       }
     }
     total += koNow;
@@ -5795,7 +5806,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.157';
+const APP_VERSION = 'beta v0.3.158';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
