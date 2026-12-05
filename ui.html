@@ -1635,15 +1635,91 @@ const fmtPct = v => (Math.round(v * 10) / 10) % 1 === 0 ? String(Math.round(v)) 
 // ダメージ割合の表示: Showdown と同じく小数第1位で切り捨て (14.97 → 14.9)。浮動小数の誤差で 15.0 が 14.9 にならないよう微小量を足す
 const fmtPctDown = v => (Math.floor(v * 10 + 1e-7) / 10).toFixed(1);
 // コピー用の努力値部分をチャンピオンズ仕様 (SP 0〜32) で組み立てる: "32 SpA Whimsicott Moonblast vs. 32 HP / 21 SpD Gengar-Mega"
-function champDescPrefix(spec, mv, foe) {
+/* ---------- ダメージ結果のコピー文 ----------
+   添付の desc.ts (Showdown の calc 説明文) の生成アルゴリズムを移植したもの。
+   部分修正しやすいように、入力の組み立て (copyRawDesc) / 説明文 (buildDescJS) / ダメージ文 (copyDamageJS) を分けている。
+   KO 部分だけは画面の通常KO% の表示 (ko) をそのまま使う。 */
+// 性格補正の符号 (計算に使う能力値のみ): 上昇は "+", 下降は "-"。補正が無ければ ''
+function natSignOf(s, k) { const ud = NAT_UPDOWN[s.nature]; return !ud ? '' : ud[0] === k ? '+' : ud[1] === k ? '-' : ''; }
+// 入力 (desc.ts の RawDesc に相当): 画面の状態から組み立てる
+// 項目を増やす/外す場合はここを直す (例: attackerItem / attackerAbility / moveBP / hits など、現在は未設定)
+function copyRawDesc(side, spec, mv, foe) {
   const phys = (moveData(mv) || {}).category === 'Physical';
   const atkKey = phys ? 'atk' : 'spa';
   const defKey = phys ? 'def' : 'spd';
   const LBL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD' };
   const sp = (s, k) => (s.sp && s.sp[k]) || 0;
-  // 性格補正の符号 (計算に使う能力値のみ): 上昇は "+", 下降は "-"。補正が無ければ付けない
-  const natSign = (s, k) => { const ud = NAT_UPDOWN[s.nature]; return !ud ? '' : ud[0] === k ? '+' : ud[1] === k ? '-' : ''; };
-  return `${sp(spec, atkKey)}${natSign(spec, atkKey)} ${LBL[atkKey]} ${effSpecies(spec)} ${mv} vs. ${sp(foe, 'hp')} HP / ${sp(foe, defKey)}${natSign(foe, defKey)} ${LBL[defKey]} ${effSpecies(foe)}`;
+  const evText = (s, k) => `${sp(s, k)}${natSignOf(s, k)} ${LBL[k]}`;
+  const walls = wallsOf(side === 'mine' ? 'opp' : 'mine');
+  return {
+    attackerName: effSpecies(spec),
+    attackBoost: (spec.boosts && spec.boosts[atkKey]) || 0,
+    attackEVs: evText(spec, atkKey),
+    isBurned: phys && spec.status === 'brn',
+    isHelpingHand: helpingFor(spec, mv),
+    isCritical: !!ui.crit[side],
+    moveName: mv,
+    defenseBoost: (foe.boosts && foe.boosts[defKey]) || 0,
+    HPEVs: `${sp(foe, 'hp')} HP`,
+    defenseEVs: evText(foe, defKey),
+    defenderName: effSpecies(foe),
+    weather: state.field.weather || undefined,
+    terrain: state.field.terrain || undefined,
+    isReflect: walls.isReflect,
+    isLightScreen: walls.isLightScreen,
+    isAuroraVeil: walls.isAuroraVeil,
+    isFriendGuard: walls.isFriendGuard,
+  };
+}
+// 説明文 (desc.ts の buildDescription を移植。レベルは全ポケモン50のため省略)
+function buildDescJS(d) {
+  const app = (s, t) => (t ? `${s}${t} ` : s);
+  let out = '';
+  if (d.attackBoost) { if (d.attackBoost > 0) out += '+'; out += d.attackBoost + ' '; }
+  out = app(out, d.attackEVs);
+  out = app(out, d.attackerItem);
+  out = app(out, d.attackerAbility);
+  out = app(out, d.rivalry);
+  if (d.isBurned) out += 'burned ';
+  if (d.alliesFainted) out += Math.min(5, d.alliesFainted) + ` ${d.alliesFainted === 1 ? 'ally' : 'allies'} fainted `;
+  if (d.attackerTera) out += `Tera ${d.attackerTera} `;
+  out += d.attackerName + ' ';
+  if (d.isHelpingHand) out += 'Helping Hand ';
+  if (d.isCharge) out += 'Charged ';
+  out += d.moveName + ' ';
+  if (d.moveBP && d.moveType) out += '(' + d.moveBP + ' BP ' + d.moveType + ') ';
+  else if (d.moveBP) out += '(' + d.moveBP + ' BP) ';
+  else if (d.moveType) out += '(' + d.moveType + ') ';
+  if (d.hits) out += '(' + d.hits + ' hits) ';
+  out = app(out, d.moveTurns);
+  out += 'vs. ';
+  if (d.defenseBoost) { if (d.defenseBoost > 0) out += '+'; out += d.defenseBoost + ' '; }
+  out = app(out, d.HPEVs);
+  if (d.defenseEVs) out += '/ ' + d.defenseEVs + ' ';
+  out = app(out, d.defenderItem);
+  out = app(out, d.defenderAbility);
+  if (d.isProtected) out += 'protected ';
+  if (d.defenderTera) out += `Tera ${d.defenderTera} `;
+  out += d.defenderName;
+  if (d.weather && d.terrain) out += ' in ' + d.weather + ' and ' + d.terrain + ' Terrain';
+  else if (d.weather) out += ' in ' + d.weather;
+  else if (d.terrain) out += ' in ' + d.terrain + ' Terrain';
+  if (d.isReflect) out += ' through Reflect';
+  else if (d.isLightScreen) out += ' through Light Screen';
+  if (d.isFriendGuard) out += " with an ally's Friend Guard";
+  if (d.isAuroraVeil) out += " with an ally's Aurora Veil";
+  if (d.isCritical) out += ' on a critical hit';
+  return out;
+}
+// ダメージ文 (desc.ts の display を移植): "min-max (割合% - 割合%)"。割合は防御側の最大HPに対して小数第1位で切り捨て
+function copyDamageJS(min, max, defMax) {
+  const pct = a => Math.floor((a * 1000) / defMax) / 10;
+  return `${min}-${max} (${pct(min)} - ${pct(max)}%)`;
+}
+// コピー全体: "<説明文>: <ダメージ文>" + KO 部分 (画面の通常KO% と同じ表示)
+function copyTextJS(raw, min, max, defMax, ko) {
+  const text = `${buildDescJS(raw)}: ${copyDamageJS(min, max, defMax)}`;
+  return ko ? `${text} -- ${ko}` : text;
 }
 // 技のダメージ割合: bundle の minPct/maxPct は小数第1位に丸め済み (14.97 → 15.0) なので、実ダメージ ÷ 相手の最大HP から切り捨てる
 function dmgPctDown(dmg, side, roundedPct) {
@@ -3173,15 +3249,11 @@ function movesBox(side, res) {
     // 無効のときは desc が無いので短い形式でコピーできるようにする
     let copyText = '';
     if (r && !r.status && mvName) {
-      if (!r.immune && r.desc) {
-        // コピーの KO 部分 (" -- ...") は画面の通常KO% と同じ表示に揃える。空欄の技は KO 部分を付けない
-        // 努力値部分はチャンピオンズ仕様 (SP) に組み直し、ダメージ部分は Showdown の説明文をそのまま使う
-        const base = r.descFull || r.desc;
-        const at = base.lastIndexOf(' -- ');
-        const end = at < 0 ? base.length : at;
-        const colon = base.indexOf(': ');
-        const body = colon >= 0 && colon < end ? base.slice(colon + 2, end) : base.slice(0, end);
-        copyText = `${champDescPrefix(spec, mvName, foe)}: ${body}` + (ko ? ` -- ${ko}` : '');
+      if (!r.immune && r.min != null && r.max != null) {
+        // コピー文は添付 desc.ts の生成アルゴリズム (copyTextJS)。KO 部分は画面の通常KO% と同じ表示 (空欄なら付けない)
+        const oppSide = side === 'mine' ? 'opps' : 'mine';
+        const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
+        if (defMax) copyText = copyTextJS(copyRawDesc(side, spec, mvName, foe), r.min, r.max, defMax, ko);
       }
       else if (r.immune) copyText = `${ja('species', effSpecies(spec))} ${ja('moves', mvName)} vs ${ja('species', effSpecies(foe))}: IMMUNE`;
     }
@@ -6051,7 +6123,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.177';
+const APP_VERSION = 'beta v0.3.178';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
