@@ -3775,11 +3775,16 @@ function abilityOfSpec(spec) { return spec.mega && spec.megaAbility ? spec.megaA
 const MOLD_BREAKER_ABILITIES = ['Mold Breaker', 'Teravolt', 'Turboblaze'];
 function ignoresTargetAbility(spec) { return MOLD_BREAKER_ABILITIES.includes(abilityOfSpec(spec)); }
 // 1回の使用が命中する確率 (命中率・命中/回避ランク・特性・持ち物・天候・重力)
+// 相手の回避率上昇を無視する技 (Showdown の ignoreEvasion)
+const IGNORE_EVASION_MOVES = ['chipaway', 'darkestlariat', 'sacredsword', 'moongeistbeam', 'sunsteelstrike'];
+function ignoresEvasion(mv) { return IGNORE_EVASION_MOVES.includes(String(mv).toLowerCase().replace(/[^a-z0-9]/g, '')); }
 function effHitChance(spec, mv, target) {
   const ma = moveAccOf(mv) || {};
   const md = moveData(mv) || {};
   const ab = abilityOfSpec(spec), tab = abilityOfSpec(target);
   if (ab === 'No Guard' || tab === 'No Guard') return 1;
+  // 必中の技 (acc === true: はどうだん・ロックオン等) は命中・回避のランクに関係なく必ず当たる
+  if (ma.acc === true) return 1;
   const w = state.field.weather;
   let base = (ma.acc === undefined || ma.acc === true) ? 1 : ma.acc / 100;
   if (mv === 'Thunder' || mv === 'Hurricane') {
@@ -3792,7 +3797,8 @@ function effHitChance(spec, mv, target) {
   if (ab === 'Hustle' && md.category === 'Physical') m *= 0.8;
   if (spec.item === 'Wide Lens') m *= 1.1;
   if (target.item === 'Bright Powder' || target.item === 'Lax Incense') m *= 0.9;
-  const stage = (spec.boosts?.acc || 0) - (target.boosts?.eva || 0);
+  // 回避率上昇を無視する技は、相手の回避ランクを見ない
+  const stage = (spec.boosts?.acc || 0) - (ignoresEvasion(mv) ? 0 : (target.boosts?.eva || 0));
   let p = base * m * stageMul(stage);
   if (state.field.gravity) p *= 5 / 3;
   return Math.min(1, p);
@@ -6319,7 +6325,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.216';
+const APP_VERSION = 'beta v0.3.217';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
