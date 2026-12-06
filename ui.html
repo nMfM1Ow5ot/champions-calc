@@ -212,7 +212,9 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .playercalc.isempty .pokeinfo .rackcol, .playercalc.isempty .pokeinfo .rackcol * {visibility:visible}
 .playercalc.isempty .pokeinfo .genderwrap .sdd, .playercalc.isempty .pokeinfo .genderwrap .sdd * {visibility:hidden}
 .genderwrap{display:inline-flex; align-items:center; flex:none}
-.genderwrap .sdd{width:5.2rem}
+.genderwrap .sdd{width:2.6rem}
+.genderwrap .sdd-value{flex:1; min-width:0; text-align:center; padding-left:0; padding-right:0}
+.genderwrap .sdd-tail{display:none}
 .picon img{pointer-events:none; -webkit-user-drag:none}
 .picon.rackshift{transition:transform .15s ease}
 .picon.dragging{z-index:3; cursor:grabbing; transition:none; box-shadow:0 4px 12px rgba(0,0,0,.45)}
@@ -3176,7 +3178,7 @@ function megaFormeOf(speciesEn) {
 // その技が現在のフィールドで範囲技になるか (ワイドフォースはサイコフィールド+接地時のみ)
 // 性別マーク: 種族の固定性別のみ表示 (♂/♀)。両性の種族と性別なし (N) の種族は何も出さない
 // 性別: 種族で合法なものだけを選択肢にする (固定 ♂/♀ は1択、性別不明は不明のみ、通常は ♂/♀)
-const GENDER_LABEL = { M: '♂', F: '♀', N: '不明' };
+const GENDER_LABEL = { M: '♂', F: '♀', N: '—' };
 function genderOptionsOf(spec) {
   const sd = gen.species.get(idOf(effSpecies(spec)));
   const g = sd && sd.gender;
@@ -6438,7 +6440,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.236';
+const APP_VERSION = 'beta v0.3.237';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
