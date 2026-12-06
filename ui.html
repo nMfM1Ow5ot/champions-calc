@@ -1096,7 +1096,7 @@ function presetSpec(i) {
   const p = PRESETS[i];
   return { preset: i, species: p.species, megaSpecies: p.megaSpecies, mega: !!p.megaSpecies && i === 1, item: p.item,
     ability: p.ability, megaAbility: p.megaAbility, nature: p.nature, sp: { ...p.sp }, moves: [...p.moves], origMoves: [...p.moves],
-    curHPPercent: 100, boosts: blankBoosts(), status: '' };
+    boosts: blankBoosts(), status: '' };
 }
 // 表示名 (括弧書きのフォルム表記を除いた日本語名) が同じフォルム違いの候補。
 // 例: イエッサン -> [Indeedee, Indeedee-F]、キュウコン -> [Ninetales, Ninetales-Alola]
@@ -1293,7 +1293,7 @@ function oppSpec(speciesEn, kind) {
     if (u) {
       const mv = u.moves && u.moves.filter(Boolean).length ? [...u.moves] : fallbackMovesFor(speciesEn);
       return { ...u, kind, moves: mv, origMoves: [...mv], knownMoves: [],
-        curHPPercent: 100, boosts: blankBoosts(), status: '', corrected: [] };
+        boosts: blankBoosts(), status: '', corrected: [] };
     }
   }
   const a = assumedSet(speciesEn, kind === 'usage' ? 'attacker' : kind);
@@ -1301,14 +1301,14 @@ function oppSpec(speciesEn, kind) {
   let moves = u ? [...u.moves] : [];
   if (!moves.filter(Boolean).length) moves = fallbackMovesFor(speciesEn);
   return { species: speciesEn, kind, sp: { ...a.sp }, nature: a.nature, ability: a.ability, item: '',
-    moves, origMoves: [...moves], knownMoves: [], curHPPercent: 100, boosts: blankBoosts(), status: '', note: a.note, corrected: [],
+    moves, origMoves: [...moves], knownMoves: [], boosts: blankBoosts(), status: '', note: a.note, corrected: [],
     noUsage: kind === 'usage' && !USAGE_SETS ? true : undefined };
 }
 // 自分のポケモンの型: 指定した kind の想定型を土台に、
 // 相手側専用の推定・訂正まわりのフィールドを取り除いたものを返す
 function ownSpeciesSpec(speciesEn, kind) {
   const u = oppSpec(speciesEn, kind || 'usage');
-  const ns = { ...u, moves: [...(u.moves || [])], sp: { ...(u.sp || {}) }, boosts: blankBoosts(), status: '', curHPPercent: 100 };
+  const ns = { ...u, moves: [...(u.moves || [])], sp: { ...(u.sp || {}) }, boosts: blankBoosts(), status: '' };
   ns.kind = kind || 'usage';
   delete ns.corrected; delete ns.knownMoves; delete ns.origMoves;
   delete ns.estSp; delete ns.estStat; delete ns.estMapProb; delete ns.estManual; delete ns.estMarginal;
@@ -1373,7 +1373,7 @@ function applyVgcBuild(side, entry, kindValue) {
     delete ns.noUsage; delete ns.usageRates; delete ns.rates; delete ns.note;
     delete ns.itemLost; delete ns.unburden; delete ns.moveSpec; delete ns.ingrain; delete ns.aquaring; delete ns.seedDmg; delete ns.seedHeal; delete ns.hand; delete ns.octolock; delete ns.curse; delete ns.bind; delete ns.saltcure; delete ns.nightmare;
   }
-  ns.curHPPercent = keep.curHPPercent; ns.boosts = keep.boosts; ns.status = keep.status;
+  ns.curHP = keep.curHP; ns.boosts = keep.boosts; ns.status = keep.status;
   state[side][state.sel[side]] = ns;
 }
 // VGCPastes のチームデータ (約4MB) はプリセット欄を開いた時に遅延読み込みする
@@ -2223,7 +2223,7 @@ function openStPop(side, anchor) {
   stPopEl.style.top = (window.scrollY + r.bottom + 4) + 'px';
 }
 function statusBadgeHTML(spec) {
-  if ((spec.curHPPercent ?? 100) <= 0) return '<span class="stbadge fnt">RIP</span>';
+  if (isFainted(spec)) return '<span class="stbadge fnt">RIP</span>';
   if (spec.status) return `<span class="stbadge ${spec.status}">${STATUS_ABBR[spec.status] || ''}</span>`;
   return '<span class="stbadge ok">OK</span>';
 }
@@ -2386,7 +2386,7 @@ function playerRackHTML(side) {
   const isOpp = side === 'opps';
   const specs = state[side];
   const rack = specs.map((spec, i) => {
-    const cls = ['picon', isOpp ? 'opp' : '', i === state.sel[side] ? 'sel' : '', state.active[side].includes(i) ? 'active' : '', (spec.curHPPercent ?? 100) <= 0 ? 'fnt' : ''].filter(Boolean).join(' ');
+    const cls = ['picon', isOpp ? 'opp' : '', i === state.sel[side] ? 'sel' : '', state.active[side].includes(i) ? 'active' : '', isFainted(spec) ? 'fnt' : ''].filter(Boolean).join(' ');
     const eff = effSpecies(spec);
     return `<button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button>`;
   }).join('');
@@ -2678,7 +2678,7 @@ function specFromPresetBuild(b) {
   return {
     ...b, sp: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...(b.sp || {}) }, moves: [...(b.moves || [])],
     origMoves: [...(b.moves || [])], knownMoves: [], corrected: [],
-    curHPPercent: 100, boosts: blankBoosts(), status: '',
+    boosts: blankBoosts(), status: '',
   };
 }
 function currentRegulation() { return (REG && REG.regulation) || null; }
@@ -2886,7 +2886,7 @@ function presetBox(side) {
         } else {
           ns = ownSpeciesSpec(keep.species, v);
         }
-        ns.curHPPercent = keep.curHPPercent; ns.boosts = keep.boosts; ns.status = keep.status;
+        ns.curHP = keep.curHP; ns.boosts = keep.boosts; ns.status = keep.status;
         state.mine[state.sel.mine] = ns;
         calcAll();
       },
@@ -2918,7 +2918,7 @@ function presetBox(side) {
         } else {
           ns = oppSpec(keep.species, v);
         }
-        ns.curHPPercent = keep.curHPPercent; ns.boosts = keep.boosts; ns.status = keep.status;
+        ns.curHP = keep.curHP; ns.boosts = keep.boosts; ns.status = keep.status;
         state.opps[state.sel.opps] = ns;
         calcAll();
       },
@@ -2963,7 +2963,7 @@ function pokeInfo(side) {
         if (!v || v === spec.species) return;
         const keep = DS('opps');
         const ns = oppSpec(v, keep.kind || 'usage');
-        ns.curHPPercent = keep.curHPPercent; ns.boosts = keep.boosts; ns.status = keep.status;
+        ns.curHP = keep.curHP; ns.boosts = keep.boosts; ns.status = keep.status;
         state.opps[state.sel.opps] = ns;
         state.oppTeam[state.sel.opps] = v;
         // その種族で最後に選んだプリセットがあれば、既定の代わりにそれを適用する
@@ -2997,7 +2997,7 @@ function pokeInfo(side) {
       onPick: v => { spec.teraType = v; calcAll(); },
     });
   }
-  const hp = Math.max(0, Math.min(100, Math.round(spec.curHPPercent ?? 100)));
+  const hp = pctOfSpec(spec, maxHPNow(side, spec));
   // テラスタイプのプルダウンはオフ時も (不可視で) 常に描画し、オン/オフで幅と高さが変わらないようにする
   const teraDDHtml = ddHTML(`tera:${side}`).replace('class="sdd', spec.terastallized ? 'class="sdd' : 'class="sdd teraoff');
   return `<div class="pokeinfo">
@@ -3007,7 +3007,7 @@ function pokeInfo(side) {
       <div class="terarow" style="display:none"><button class="tgl${spec.dynamax ? ' on' : ''}" data-dynamax="${side}" style="display:none">ダイマックス</button><button class="tgl${spec.terastallized ? ' on' : ''}" data-tera="${side}" style="display:none">テラスタル</button><span style="display:none">${teraDDHtml}</span><span style="display:none">${megaBtnHTML(side, spec)}</span></div>
       <div class="secondline">
         ${hpBarHTML(side, hp)}
-        <span class="hpct"><input data-hpnum="${side}" type="number" min="0" max="100" value="${hp}">% ${hpRealText(side, hp)}</span>
+        <span class="hpct"><input data-hpnum="${side}" type="number" min="0" max="100" value="${hp}">% ${hpRealText(side, spec)}</span>
         <button class="statusbtn" data-statusbtn="${side}">${statusBadgeHTML(spec)}</button>
         ${statusDDHTML(side, spec)}
       </div>
@@ -3182,7 +3182,7 @@ function spreadMode(side, moveName) {
   const sel = ui.spreadSel[side][moveName];
   if (sel) return sel;
   const foeSide = side === 'mine' ? 'opps' : 'mine';
-  const alive = (state.active[foeSide] || []).filter(i => (state[foeSide][i]?.curHPPercent ?? 100) > 0).length;
+  const alive = (state.active[foeSide] || []).filter(i => !isFainted(state[foeSide][i])).length;
   return alive >= 2 ? 'spread' : 'single';
 }
 function movesBox(side, res) {
@@ -3321,28 +3321,50 @@ function movesBox(side, res) {
 }
 // 型推定 (estimator) と連携した能力値の表示。一時的に無効化している (true で再有効)
 const ESTIMATE_DISPLAY = false;
-// HP% の右横に出す実数値 (現在HP/最大HP)。計算結果の最大HPが無いときは出さない
-function maxHPOf(side) {
+// 現在HPは実数値 (整数) を正として持つ (smogon/calc と同じ)。curHP が無い (undefined) ものは全快。
+// 表示の% は Showdown の floor(100×HP/最大HP) || 1 (ひんしは 0)
+function maxHPOfSpec(spec) { return calcStats({ ...spec, curHP: undefined }).hp; }
+// 計算結果の最大HP (表示用)。無ければ spec から求める
+function maxHPNow(side, spec) {
   const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
-  return st ? st.hp : null;
+  return st ? st.hp : maxHPOfSpec(spec);
 }
-function hpRealText(side, hp) {
-  const maxHP = maxHPOf(side);
+function isFainted(spec) { return !!spec && spec.curHP != null && spec.curHP <= 0; }
+function curHPOfSpec(spec, maxHP) {
+  if (spec.curHP == null) return maxHP;
+  return Math.max(0, Math.min(maxHP, Math.round(spec.curHP)));
+}
+function pctOfSpec(spec, maxHP) {
+  if (spec.curHP == null) return 100;
+  const cur = curHPOfSpec(spec, maxHP);
+  if (cur <= 0) return 0;
+  return Math.max(1, Math.floor(100 * cur / maxHP));
+}
+// % (0〜100) から実数値を設定する。表示がその% になる HP の中央値。100 は全快 (undefined)、0 はひんし
+function setHPFromPct(spec, pct, maxHP) {
+  const p = Math.max(0, Math.min(100, Math.round(+pct || 0)));
+  if (p >= 100) spec.curHP = undefined;
+  else if (p <= 0) spec.curHP = 0;
+  else spec.curHP = hpMedian(p, maxHP);
+  return spec;
+}
+// 実数値を設定する (0〜最大HP に丸める。最大HP なら全快)
+// 外部 (推定など) の % を spec に入れる。% が無ければ全快のまま
+function withPctHP(spec, pct) {
+  if (pct == null) { spec.curHP = undefined; return spec; }
+  return setHPFromPct(spec, pct, maxHPOfSpec(spec));
+}
+function setHPReal(spec, h, maxHP) {
+  const v = Math.max(0, Math.min(maxHP, Math.round(+h || 0)));
+  spec.curHP = v >= maxHP ? undefined : v;
+  return spec;
+}
+// 現在HPの実数値の表示 (現在HP/最大HP)。分子は直接入力できる
+function hpRealText(side, spec) {
+  const maxHP = maxHPNow(side, spec);
   if (!maxHP) return '';
-  // 0% はひんし (HP 0)。それ以外は同じ% になる HP の範囲の中央値。分子は直接入力できる
-  const cur = hp <= 0 ? 0 : hpMedian(hp, maxHP);
-  return `(<input class="hpreal" data-hpreal="${side}" type="text" inputmode="numeric" value="${cur}" title="現在HPを直接入力 (入力値に最も近い HP になる%に変換されます)">/${maxHP})`;
-}
-// 入力した実数値の HP に最も近い表示になる% (1〜100)。0 はひんし (0%)
-function pctForRealHP(h, maxHP) {
-  if (h <= 0) return 0;
-  if (h >= maxHP) return 100;
-  let best = 1, bestDiff = Infinity;
-  for (let p = 1; p <= 100; p++) {
-    const diff = Math.abs(hpMedian(p, maxHP) - h);
-    if (diff < bestDiff) { best = p; bestDiff = diff; }
-  }
-  return best;
+  const cur = curHPOfSpec(spec, maxHP);
+  return `(<input class="hpreal" data-hpreal="${side}" type="text" inputmode="numeric" value="${cur}" title="現在HPを直接入力">/${maxHP})`;
 }
 // Showdown (Champions) の表示% = floor(100×HP/最大HP) || 1 (sim/pokemon.ts) に対応する HP の範囲 [lo, hi]
 function hpRangeForPct(pct, maxHP) {
@@ -3357,21 +3379,16 @@ function hpMedian(pct, maxHP) {
   const [lo, hi] = hpRangeForPct(pct, maxHP);
   return Math.floor((lo + hi) / 2);
 }
-// 計算用の現在HP: 同じ% になる HP 範囲の中央値 (表示と同じ値)。bundle の withCurHP (floor) は使わない。0% 以下は計算対象外なので 1
-function curHPNum(pct, maxHP) {
-  if (pct == null || pct >= 100) return maxHP;
-  return Math.max(1, hpMedian(pct, maxHP));
+// 計算に渡す現在HP: 全快なら最大HP、それ以外は 1 以上 (ひんし以外は計算対象外)
+function curHPCalc(spec, maxHP) {
+  if (spec.curHP == null || spec.curHP >= maxHP) return maxHP;
+  return Math.max(1, Math.round(spec.curHP));
 }
-// bundle の withCurHP の代替。curHP だけを curHPNum で置き換える
-function uiWithCurHP(spec) {
-  if (spec.curHPPercent == null || spec.curHPPercent >= 100) return { ...spec, curHP: undefined };
-  const maxHP = calcStats({ ...spec, curHP: undefined }).hp;
-  return { ...spec, curHP: curHPNum(spec.curHPPercent, maxHP) };
+// 計算に渡す spec: curHP を計算用の値に置き換えた複製 (全快は undefined のまま)
+function uiWithCurHP(spec, maxHP = maxHPOfSpec(spec)) {
+  return { ...spec, curHP: spec.curHP == null ? undefined : curHPCalc(spec, maxHP) };
 }
-// createEstimator は内部で bundle の withCurHP (floor) を通してから distFn を呼ぶ。
-// 届いた spec の curHP を curHPPercent から付け直してから計算する
-function uiFixHP(s) { return s && s.curHPPercent != null && s.curHPPercent < 100 ? uiWithCurHP(s) : s; }
-function uiDamageDist(atk, def, mv, opts) { return damageDistribution(uiFixHP(atk), uiFixHP(def), mv, opts); }
+function uiDamageDist(atk, def, mv, opts) { return damageDistribution(atk, def, mv, opts); }
 // 補正の移動: 上昇/下降のマークを掴んで別の能力値で離すと、性格を組み替える
 // (上昇 A→B: 上昇を B へ / 下降 A→B: 下降を B へ / 移動先が反対側の補正なら入れ替え)
 function applyNatureMove(side, from, to) {
@@ -3527,7 +3544,7 @@ function comboAttack(side, withRows) {
   if (!total) return out;
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return { ...out, error: true };
-  const curHP = curHPNum(target.curHPPercent, defMax);
+  const curHP = curHPCalc(target, defMax);
   const tgtSpec = uiWithCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const optsFor = (spec, mv) => ({
@@ -3557,7 +3574,7 @@ function comboAttack(side, withRows) {
   };
   for (const { spec, mv, mi } of picks) {
     if (spec.moveZ && spec.moveZ[mi]) { out.zSkipped++; continue; }
-    if ((spec.curHPPercent ?? 100) <= 0) continue;
+    if (isFainted(spec)) continue;
     const d = calc(spec, mv, mi);
     if (!d || d.error || d.immune || d.status || !d.dist) continue;
     out.used++;
@@ -3613,7 +3630,7 @@ function comboAttack(side, withRows) {
       const row = {
         key: `${side}:${t}:${mi}`, checked: !!moveChecks[`${side}:${t}:${mi}`],
         name: `${ja('species', effSpecies(spec))}の${NAMES.moves[idOf(mv)] || mv}`,
-        zs: !!(spec.moveZ && spec.moveZ[mi]), dead: (spec.curHPPercent ?? 100) <= 0,
+        zs: !!(spec.moveZ && spec.moveZ[mi]), dead: isFainted(spec),
         minPct: null, maxPct: null, kt: null,
       };
       if (!row.zs && !row.dead) {
@@ -3790,7 +3807,7 @@ function effectiveKOFor(side, spec, mv) {
   const target = DS(oppSide);
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return null;
-  const curHP = curHPNum(target.curHPPercent, defMax);
+  const curHP = curHPCalc(target, defMax);
   const tgtSpec = uiWithCurHP(target);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
@@ -3913,7 +3930,7 @@ function solarAtk(side, spec) {
   const st = lastCalc && lastCalc.stats && lastCalc.stats[side] && lastCalc.stats[side][0];
   const maxHP = st ? st.hp : null;
   if (!maxHP) return null;
-  const hp0 = curHPNum(spec.curHPPercent, maxHP);
+  const hp0 = curHPCalc(spec, maxHP);
   return { hp0, perTurn: Math.max(1, Math.floor(maxHP / 8)) };
 }
 // ===== [パッチ: サンパワー自傷 (メインのKO%列)] =====
@@ -3928,7 +3945,7 @@ function solarKOPatch(side, spec, mv, r) {
   const target = DS(oppSide);
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return null;
-  const curHP = curHPNum(target.curHPPercent, defMax);
+  const curHP = curHPCalc(target, defMax);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
@@ -3951,7 +3968,7 @@ function normKOPctLabel(side, spec, mv, r) {
   const target = DS(oppSide);
   const defMax = lastCalc && lastCalc.stats && lastCalc.stats[oppSide] && lastCalc.stats[oppSide][0] ? lastCalc.stats[oppSide][0].hp : null;
   if (!target || !defMax) return null;
-  const curHP = curHPNum(target.curHPPercent, defMax);
+  const curHP = curHPCalc(target, defMax);
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
@@ -4337,7 +4354,7 @@ function speedListHTML() {
         [v, cn] = dispStat(spec, 'spe', raw, side === 'mine' ? 'mine' : 'opp');
       } catch (e) { try { console.warn('[speed list]', e); } catch (e2) {} return; }
       const eff = effSpecies(spec);
-      const fnt = (spec.curHPPercent ?? 100) <= 0;
+      const fnt = isFainted(spec);
       const img = spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, 'sl-img');
       entries.push({ side, v, cn, fnt, title: ja('species', eff), img });
     });
@@ -4582,7 +4599,7 @@ function applyImport(side, parsed) {
     sp: { ...parsed.sp }, nature: parsed.nature || keep.nature,
     ability: mp ? mp.ability : (parsed.ability || keep.ability), item: mp ? mp.item : (parsed.item || ''),
     moves: parsed.moves.slice(0, 4), origMoves: parsed.moves.slice(0, 4),
-    curHPPercent: keep.curHPPercent, boosts: keep.boosts, status: keep.status,
+    curHP: keep.curHP, boosts: keep.boosts, status: keep.status,
     megaSpecies, megaAbility, mega: mp ? true : (!!megaSpecies && keep.mega),
     teraType: parsed.teraType || '', terastallized: !!parsed.teraType, dynamax: !!parsed.dynamax,
     knownMoves: side === 'opps' ? parsed.moves.slice(0, 4) : [],
@@ -4601,7 +4618,7 @@ function applyImportAll(side, list) {
       sp: { ...parsed.sp }, nature: parsed.nature || 'Serious',
       ability: mp ? mp.ability : (parsed.ability || abilitiesOf({ species: parsed.species })[0] || ''), item: mp ? mp.item : (parsed.item || ''),
       moves: parsed.moves.slice(0, 4), origMoves: parsed.moves.slice(0, 4),
-      curHPPercent: 100, boosts: blankBoosts(), status: '',
+      boosts: blankBoosts(), status: '',
       megaSpecies, megaAbility, mega: mp ? true : false,
       teraType: parsed.teraType || '', terastallized: !!parsed.teraType, dynamax: !!parsed.dynamax,
       knownMoves: side === 'opps' ? parsed.moves.slice(0, 4) : [],
@@ -5026,8 +5043,8 @@ document.addEventListener('change', e => {
     const side = t.dataset.hpslide;
     const spec = DS(side);
     if (spec) {
-      spec.curHPPercent = Math.max(0, Math.min(100, +t.value));
-      if (spec.curHPPercent > 0) faintLock[side].delete(spec.species);
+      setHPFromPct(spec, t.value, maxHPNow(side, spec));
+      if (!isFainted(spec)) faintLock[side].delete(spec.species);
     }
     calcAll();
     return;
@@ -5044,20 +5061,19 @@ document.addEventListener('change', e => {
   }
   if (t.matches('[data-hpreal]')) {
     const side = t.dataset.hpreal;
-    const maxHP = maxHPOf(side);
     const spec = DS(side);
-    if (maxHP) {
-      const h = Math.max(0, Math.min(maxHP, Math.round(+String(t.value).replace(/[^0-9]/g, '') || 0)));
-      spec.curHPPercent = pctForRealHP(h, maxHP);
-      if (spec.curHPPercent > 0) faintLock[side].delete(spec.species);
+    if (spec) {
+      setHPReal(spec, String(t.value).replace(/[^0-9]/g, ''), maxHPNow(side, spec));
+      if (!isFainted(spec)) faintLock[side].delete(spec.species);
     }
     calcAll();
     return;
   }
   if (t.matches('[data-hpnum]')) {
-    const spec = DS(t.dataset.hpnum);
-    spec.curHPPercent = Math.max(0, Math.min(100, Math.round(+t.value || 0)));
-    if (spec.curHPPercent > 0) faintLock[t.dataset.hpnum].delete(spec.species);
+    const side = t.dataset.hpnum;
+    const spec = DS(side);
+    setHPFromPct(spec, t.value, maxHPNow(side, spec));
+    if (!isFainted(spec)) faintLock[side].delete(spec.species);
     calcAll();
     return;
   }
@@ -5185,7 +5201,7 @@ function applyRevealedPreserving(spec, rev) {
   if (spec.mega && !fresh.mega) { fresh.mega = true; fresh.megaSpecies = spec.megaSpecies; fresh.megaAbility = spec.megaAbility; }
   if (!fresh.megaSpecies && spec.megaSpecies) fresh.megaSpecies = spec.megaSpecies;
   fresh.knownMoves = [...new Set([...(fresh.knownMoves || []), ...(spec.knownMoves || [])])];
-  fresh.curHPPercent = spec.curHPPercent; fresh.boosts = spec.boosts; fresh.status = spec.status; fresh.moveSpec = spec.moveSpec;
+  fresh.curHP = spec.curHP; fresh.boosts = spec.boosts; fresh.status = spec.status; fresh.moveSpec = spec.moveSpec;
   fresh.teraType = spec.teraType; fresh.terastallized = spec.terastallized;
   fresh.moveZ = spec.moveZ;
   fresh.dynamax = spec.dynamax;
@@ -5313,18 +5329,17 @@ function infMySpec(species, ev, isAtk) {
   const spec = state.mine.find(x => x.species === species);
   if (!spec) return null;
   const mega = isAtk ? ev.atkMega : ev.defMega;
-  return { ...spec, mega: !!mega || !!spec.mega, megaSpecies: mega || spec.megaSpecies,
-    boosts: { ...(isAtk ? ev.atkB : ev.defB) }, status: (isAtk ? ev.atkS : ev.defS) || '',
-    curHPPercent: isAtk ? ev.atkHp : ev.defHp };
+  return withPctHP({ ...spec, mega: !!mega || !!spec.mega, megaSpecies: mega || spec.megaSpecies,
+    boosts: { ...(isAtk ? ev.atkB : ev.defB) }, status: (isAtk ? ev.atkS : ev.defS) || '' }, isAtk ? ev.atkHp : ev.defHp);
 }
 function infOppBase(species, ev, isAtk) {
   const pi = state.oppTeam.indexOf(species);
   const spec = pi >= 0 ? state.opps[pi] : oppSpec(species, 'usage');
   if (!spec) return null;
   const mega = isAtk ? ev.atkMega : ev.defMega;
-  return { ...spec, mega: !!mega, megaSpecies: mega || undefined,
+  return withPctHP({ ...spec, mega: !!mega, megaSpecies: mega || undefined,
     boosts: { ...(isAtk ? ev.atkB : ev.defB) }, status: (isAtk ? ev.atkS : ev.defS) || '',
-    curHPPercent: isAtk ? ev.atkHp : ev.defHp, estSp: undefined, estStat: undefined, estNature: undefined };
+    estSp: undefined, estStat: undefined, estNature: undefined }, isAtk ? ev.atkHp : ev.defHp);
 }
 // 推定に使う相手 spec の候補: 持ち物が未判明なら「持ち物なし」も併せて候補にする
 // (こだわり系・いのちのたま・とつげきチョッキ等の未判明補正で推定が外れるのを防ぐ)
@@ -5409,7 +5424,7 @@ function calcPanelSnap(spec) {
     item: spec.itemLost ? '' : (spec.item || ''),
     ...(spec.itemLost && spec.item ? { lostItem: spec.item } : {}),
     sp: { ...spec.sp }, boosts: { ...spec.boosts }, status: spec.status || '',
-    hp: spec.curHPPercent ?? 100, moves: [...(spec.moves || [])],
+    hp: pctOfSpec(spec, maxHPOfSpec(spec)), moves: [...(spec.moves || [])],
   };
   if (spec.terastallized) out.tera = spec.teraType || '';
   if (spec.dynamax) out.dynamax = true;
@@ -5917,9 +5932,9 @@ function applyState(j) {
       const pi = state.mine.findIndex(s => s.species === spName);
       if (pi < 0) continue;
       if (typeof en.curHPPercent === 'number') {
-        if (en.curHPPercent <= 0) { state.mine[pi].curHPPercent = 0; faintLock.mine.add(spName); }
-        else if (!faintLock.mine.has(spName)) state.mine[pi].curHPPercent = en.curHPPercent;
-        else if (revivalPending.mine > 0 && en.curHPPercent <= 55) { revivalPending.mine--; faintLock.mine.delete(spName); state.mine[pi].curHPPercent = en.curHPPercent; }
+        if (en.curHPPercent <= 0) { state.mine[pi].curHP = 0; faintLock.mine.add(spName); }
+        else if (!faintLock.mine.has(spName)) withPctHP(state.mine[pi], en.curHPPercent);
+        else if (revivalPending.mine > 0 && en.curHPPercent <= 55) { revivalPending.mine--; faintLock.mine.delete(spName); withPctHP(state.mine[pi], en.curHPPercent); }
       }
       if (typeof en.status === 'string') state.mine[pi].status = en.status;
       // boosts キーが無い = 場に出ている以上ランクは 0 (reader は非0の時だけ送る)。
@@ -5994,9 +6009,9 @@ function applyState(j) {
       let spec = state.opps[pi];
       if (en.revealed) { spec = applyRevealedPreserving(spec, en.revealed); state.opps[pi] = spec; }
       if (typeof en.curHPPercent === 'number') {
-        if (en.curHPPercent <= 0) { spec.curHPPercent = 0; faintLock.opps.add(spName); }
-        else if (!faintLock.opps.has(spName)) spec.curHPPercent = en.curHPPercent;
-        else if (revivalPending.opps > 0 && en.curHPPercent <= 55) { revivalPending.opps--; faintLock.opps.delete(spName); spec.curHPPercent = en.curHPPercent; }
+        if (en.curHPPercent <= 0) { spec.curHP = 0; faintLock.opps.add(spName); }
+        else if (!faintLock.opps.has(spName)) withPctHP(spec, en.curHPPercent);
+        else if (revivalPending.opps > 0 && en.curHPPercent <= 55) { revivalPending.opps--; faintLock.opps.delete(spName); withPctHP(spec, en.curHPPercent); }
       }
       if (typeof en.status === 'string') spec.status = en.status;
       // mine 側と同様、boosts 欠落は 0 として扱う (交代リセットの反映漏れ防止)
@@ -6251,7 +6266,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.208';
+const APP_VERSION = 'beta v0.3.209';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
@@ -6345,7 +6360,7 @@ const LOADER_POKEDB = regDataLoader('pokedb_parsed', '使用率分布', true, as
         if (!old || old.species !== sp) return oppSpec(sp, 'usage');
         if (!old.noUsage) return old;
         const fresh = oppSpec(sp, 'usage');
-        fresh.curHPPercent = old.curHPPercent; fresh.boosts = old.boosts; fresh.status = old.status; fresh.moveSpec = old.moveSpec;
+        fresh.curHP = old.curHP; fresh.boosts = old.boosts; fresh.status = old.status; fresh.moveSpec = old.moveSpec;
         fresh.knownMoves = old.knownMoves || [];
         if (old.estManual) fresh.estManual = old.estManual;
         for (const f of old.corrected || []) {
