@@ -210,6 +210,9 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .playercalc.isempty .pokeinfo *, .playercalc.isempty .movesbox *, .playercalc.isempty .sidecol * {visibility:hidden}
 .playercalc.isempty .pokeinfo .sdd, .playercalc.isempty .pokeinfo .sdd * {visibility:visible}
 .playercalc.isempty .pokeinfo .rackcol, .playercalc.isempty .pokeinfo .rackcol * {visibility:visible}
+.playercalc.isempty .pokeinfo .genderwrap .sdd, .playercalc.isempty .pokeinfo .genderwrap .sdd * {visibility:hidden}
+.genderwrap{display:inline-flex; align-items:center; flex:none}
+.genderwrap .sdd{width:5.2rem}
 .picon img{pointer-events:none; -webkit-user-drag:none}
 .picon.rackshift{transition:transform .15s ease}
 .picon.dragging{z-index:3; cursor:grabbing; transition:none; box-shadow:0 4px 12px rgba(0,0,0,.45)}
@@ -724,7 +727,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.33';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.34';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -3085,7 +3088,7 @@ function pokeInfo(side) {
   return `<div class="pokeinfo">
     <div class="piconcol">${playerInfoHTML(side)}<div class="piconbox"><span class="spritewrap" data-forme="${side}" title="フォルム選択">${spriteImg(eff, sd?.baseSpecies || spec.species, '')}${ui.formePop === side ? formePopHTML(side) : ''}</span></div></div>
     <div class="infomain">
-      <div class="firstline">${nameHTML}<span class="level">L50</span>${genderMarkHTML(spec)}<span class="typesfield">${typeChips(spec)}</span><button class="tgl" data-poketetsu="${side}" style="display:none" title="ポケモン徹底攻略 (ポケ徹) でこのポケモンのページを開く">ポケ徹</button>${pokedbURL(spec) ? `<button class="tgl" data-pokedb="${side}" style="display:none" title="pokedb でこのポケモンのページを開く">pokedb</button>` : ''}</div>
+      <div class="firstline">${nameHTML}<span class="level">L50</span>${genderWrapHTML(side, spec)}<span class="typesfield">${typeChips(spec)}</span><button class="tgl" data-poketetsu="${side}" style="display:none" title="ポケモン徹底攻略 (ポケ徹) でこのポケモンのページを開く">ポケ徹</button>${pokedbURL(spec) ? `<button class="tgl" data-pokedb="${side}" style="display:none" title="pokedb でこのポケモンのページを開く">pokedb</button>` : ''}</div>
       <div class="terarow" style="display:none"><button class="tgl${spec.dynamax ? ' on' : ''}" data-dynamax="${side}" style="display:none">ダイマックス</button><button class="tgl${spec.terastallized ? ' on' : ''}" data-tera="${side}" style="display:none">テラスタル</button><span style="display:none">${teraDDHtml}</span><span style="display:none">${megaBtnHTML(side, spec)}</span></div>
       <div class="secondline">
         ${hpBarHTML(side, hp)}
@@ -3169,12 +3172,25 @@ function megaFormeOf(speciesEn) {
 }
 // その技が現在のフィールドで範囲技になるか (ワイドフォースはサイコフィールド+接地時のみ)
 // 性別マーク: 種族の固定性別のみ表示 (♂/♀)。両性の種族と性別なし (N) の種族は何も出さない
-function genderMarkHTML(spec) {
+// 性別: 種族で合法なものだけを選択肢にする (固定 ♂/♀ は1択、性別不明は不明のみ、通常は ♂/♀)
+const GENDER_LABEL = { M: '♂', F: '♀', N: '不明' };
+function genderOptionsOf(spec) {
   const sd = gen.species.get(idOf(effSpecies(spec)));
   const g = sd && sd.gender;
-  if (g === 'M') return '<span class="gender m" title="♂">♂</span>';
-  if (g === 'F') return '<span class="gender f" title="♀">♀</span>';
-  return '';
+  if (g === 'M' || g === 'F' || g === 'N') return [g];
+  return ['M', 'F'];
+}
+function legalGenderOf(spec) {
+  const opts = genderOptionsOf(spec);
+  return spec.gender && opts.includes(spec.gender) ? spec.gender : opts[0];
+}
+function genderWrapHTML(side, spec) {
+  regDD(`gender:${side}`, {
+    options: genderOptionsOf(spec).map(v => ({ v, l: GENDER_LABEL[v] })),
+    value: legalGenderOf(spec),
+    onPick: v => { spec.gender = v; calcAll(); },
+  });
+  return `<span class="genderwrap">${ddHTML(`gender:${side}`)}</span>`;
 }
 function spreadCapable(side, moveName) {
   if (!moveName) return false;
@@ -3469,7 +3485,7 @@ function curHPCalc(spec, maxHP) {
 }
 // 計算に渡す spec: curHP を計算用の値に置き換えた複製 (全快は undefined のまま)
 function uiWithCurHP(spec, maxHP = maxHPOfSpec(spec)) {
-  return { ...spec, curHP: spec.curHP == null ? undefined : curHPCalc(spec, maxHP) };
+  return { ...spec, gender: isEmptySlot(spec) ? undefined : legalGenderOf(spec), curHP: spec.curHP == null ? undefined : curHPCalc(spec, maxHP) };
 }
 function uiDamageDist(atk, def, mv, opts) { return damageDistribution(atk, def, mv, opts); }
 // 補正の移動: 上昇/下降のマークを掴んで別の能力値で離すと、性格を組み替える
@@ -6418,7 +6434,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.234';
+const APP_VERSION = 'beta v0.3.235';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {

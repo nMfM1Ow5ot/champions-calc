@@ -26324,6 +26324,8 @@ function toPokemon(spec) {
     level: 50,
     nature: spec.nature,
     ability,
+    // 性別 (UI で合法なものだけを入れる。未指定は種族の既定 = Rivalry 等に反映)
+    gender: spec.gender || void 0,
     item: spec.itemLost ? "" : spec.item,
     ivs: IVS,
     evs: spToEvs(spec.sp),
