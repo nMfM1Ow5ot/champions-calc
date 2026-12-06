@@ -1822,11 +1822,12 @@ function copyTextJS(raw, min, max, defMax, ko) {
 // 技のダメージ割合: bundle の minPct/maxPct は小数第1位に丸め済み (14.97 → 15.0) なので、実ダメージ ÷ 相手の最大HP から切り捨てる
 // ダメージ範囲バー: 相手の残りHP (0〜100%) の上に、min〜max の区間を青で塗る。100% 以上は全体を塗る
 // 緑 = 乱数に依らず確定している範囲 (0% 〜 最小ダメージ)、青 = 乱数幅 (最小 〜 最大)。確定が 100% 以上なら全体を緑
-function dmgBarHTML(minPct, maxPct) {
-  if (minPct >= 100) return '<span class="dmgbar" aria-hidden="true"><i class="fix" style="left:0; width:100%"></i></span>';
+function dmgBarHTML(minPct, maxPct, fixColor = '') {
+  const bg = fixColor ? `background:${fixColor};` : '';
+  if (minPct >= 100) return `<span class="dmgbar" aria-hidden="true"><i class="fix" style="left:0; width:100%; ${bg}"></i></span>`;
   const clamp = v => Math.max(0, Math.min(100, v));
   const a = clamp(minPct), b = clamp(maxPct);
-  return `<span class="dmgbar" aria-hidden="true"><i class="fix" style="left:0; width:${a}%"></i><i class="rng" style="left:${a}%; width:${Math.max(0, b - a)}%"></i></span>`;
+  return `<span class="dmgbar" aria-hidden="true"><i class="fix" style="left:0; width:${a}%; ${bg}"></i><i class="rng" style="left:${a}%; width:${Math.max(0, b - a)}%"></i></span>`;
 }
 function dmgPctDown(dmg, side, roundedPct) {
   const oppSide = side === 'mine' ? 'opps' : 'mine';
@@ -3358,7 +3359,7 @@ function movesBox(side, res) {
     });
     const mr = res && res.moveResults ? res.moveResults[mi] : null;
     const r = mr && mr.vs ? mr.vs[0] : null;
-    let dmg = '—', cls = '', ko = '', koStyle = '';
+    let dmg = '—', cls = '', ko = '', koStyle = '', koBarColor = '';
     if (r) {
       if (r.status) { dmg = 'N/A'; }
       else if (r.immune) { dmg = 'IMMUNE'; cls = 'immune'; }
@@ -3402,14 +3403,14 @@ function movesBox(side, res) {
           dmg = `<span class="dmgwrap">${dmg}<span class="rolltip">${tip}</span></span>`;
         }
         const kf = koFmt(r.ko);
-        if (kf) { ko = kf[0]; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[kf[1]]; if (c) koStyle = ` style="color:${c}"`; }
+        if (kf) { ko = kf[0]; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[kf[1]]; if (c) { koStyle = ` style="color:${c}"`; koBarColor = c; } }
         // [パッチ: サンパワー自傷] 計算エンジンの KO % の代わりに、自傷を入れた KO % を表示する (solarKOPatch)。取り除く場合は下の1行を消す
         const spK = solarKOPatch(side, spec, spec.moves[mi], r);
-        if (spK) { ko = spK.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[spK.color]; koStyle = c ? ` style="color:${c}"` : ''; }
+        if (spK) { ko = spK.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[spK.color]; koStyle = c ? ` style="color:${c}"` : ''; koBarColor = c || ''; }
         // 確率が無い表示 (possible nHKO など) は、UI 側の通常KO計算で % を補う (表示は常に「%  nHKO」)
         else if (kf) { // 通常KO%も UI 側の計算 (実質KO と同じ基準) で表示する
           const pk = normKOPctLabel(side, spec, spec.moves[mi], r);
-          if (pk) { ko = pk.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[pk.color]; if (c) koStyle = ` style="color:${c}"`; }
+          if (pk) { ko = pk.label; const c = { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[pk.color]; if (c) { koStyle = ` style="color:${c}"`; koBarColor = c; } }
         }
       }
     }
@@ -3447,7 +3448,7 @@ function movesBox(side, res) {
     const effCell = (spec.moveZ && spec.moveZ[mi]) ?'<span class="efko dim">N/A</span>' : (ko ? effKOCellHTML(side, spec, spec.moves[mi], r) : ''); // 通常KO%が空欄のときは実質KO%も空欄
     // 1行 (技名・ダメージ・KO率・実質KO) を1つのまとまりとして扱い、行ごとドラッグで並べ替える
     return `<div class="mvrow" data-mvrow="${side}:${mi}"><div class="mvcell">${ddHTML(`move:${side}:${mi}`)}${zBtn || `<span class="zwrap"><button class="tgl" style="visibility:hidden" aria-hidden="true" tabindex="-1">Z</button>${chk}</span>`}</div>
-      <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}${r && !r.status && !r.immune && !r.error && isFinite(r.minPct) && isFinite(r.maxPct) ? dmgBarHTML(r.minPct, r.maxPct) : ''}</button>
+      <button class="dmgbtn ${cls}" ${copyText ? `data-copy="${esc(copyText)}" title="クリックで計算結果をコピー"` : ''}>${dmg}${sub}${r && !r.status && !r.immune && !r.error && isFinite(r.minPct) && isFinite(r.maxPct) ? dmgBarHTML(r.minPct, r.maxPct, koBarColor) : ''}</button>
       <span class="ko"${koStyle}>${ko}</span>${effCell}</div>`;
   }).join('');
   return `<div class="movesbox"><div class="movesgrid"><div class="mvrow mvrowhead">${head}</div>${rows}</div></div>`;
@@ -6470,7 +6471,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.247';
+const APP_VERSION = 'beta v0.3.248';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
