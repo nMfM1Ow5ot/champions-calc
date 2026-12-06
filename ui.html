@@ -5275,7 +5275,10 @@ document.addEventListener('change', e => {
       setHPFromPct(spec, t.value, maxHPNow(side, spec));
       if (!isFainted(spec)) faintLock[side].delete(spec.species);
     }
+    const hadFocus = document.activeElement === t;
     calcAll();
+    // calcAll で再描画されるとフォーカスが外れ、左右キーが効かなくなるため復元する
+    if (hadFocus) document.querySelector(`[data-hpslide="${side}"]`)?.focus({ preventScroll: true });
     return;
   }
   if (t.matches('[data-mspec]')) {
@@ -6495,7 +6498,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.257';
+const APP_VERSION = 'beta v0.3.258';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
