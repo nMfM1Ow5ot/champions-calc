@@ -25629,7 +25629,7 @@ var require_pokemon = __commonJS({
         return names.includes(this.name);
       };
       Pokemon3.prototype.clone = function() {
-        return new Pokemon3(this.gen, this.name, {
+        var c_ = new Pokemon3(this.gen, this.name, {
           level: this.level,
           ability: this.ability,
           abilityOn: this.abilityOn,
@@ -25650,6 +25650,8 @@ var require_pokemon = __commonJS({
           moves: this.moves.slice(),
           overrides: this.species
         });
+        c_.ability = this.ability; // 特性なし (空) を種族の既定特性で埋め直さない
+        return c_;
       };
       Pokemon3.prototype.calcStat = function(gen2, stat) {
         return stats_1.Stats.calcStat(gen2, stat, this.species.baseStats[stat], this.ivs[stat], this.evs[stat], this.level, this.nature);
@@ -26337,6 +26339,7 @@ function toPokemon(spec) {
     // ダイマックス中は HP が倍化する (エンジンが maxHP・現在 HP に反映する)
     isDynamaxed: spec.dynamax ? true : void 0
   });
+  if (ability === "") p.ability = ""; // 特性を消した (なし) は種族の既定特性で埋めない
   return p;
 }
 // 1 体ぶんの素早さ (計算と同じ toPokemon / boostedSpe を使う。素早さリスト用)

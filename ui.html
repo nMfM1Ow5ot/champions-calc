@@ -710,7 +710,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.31';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.33';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -4188,9 +4188,11 @@ const OTHER_DEFS = [
   ['fairyLock', 'フェアリーロック', 'ポケモンの交代・逃走を制限する (ダメージ・素早さには影響なし)', false],
   ['celebrate', 'さわぐ', '場のポケモンが眠れなくなる (ダメージ・素早さには影響なし)', false],
 ];
+// オーラの項目は特性から決まる (手動では切り替えない)
+const AURA_KEYS = ['fairyAura', 'darkAura'];
 function otherDDHTML() {
   const n = OTHER_DEFS.filter(d => state.field[d[0]]).length;
-  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
+  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => AURA_KEYS.includes(d[0]) ? `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" disabled${state.field[d[0]] ? ' checked' : ''}> ${d[1]} <span class="auranote">特性と連動</span></label>` : `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
   // 天候・フィールドのプルダウンと同じ箱 (サイズ・フォント・余白) で表示する
   const clr = n ? `<button class="tgl statusx" data-otherclear="1" title="その他をすべて解除">✕</button>` : '';
   return `<div class="fcontrol otherwrap"><div class="sdd-control otherbtn${n ? ' on' : ''}" data-othertgl="1" role="button" aria-expanded="${ui.otherPop ? 'true' : 'false'}"><span class="sdd-value">その他 (${n})</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>${clr}${pop}</div>`;
@@ -4595,13 +4597,9 @@ function computeCandRanges() {
   });
 }
 
-// オーラ (フェアリー/ダーク) は、どちらかのチームに持ち主がいると自動でオン、いなくなるとオフにする。
-// 手動でのオン/オフは、チームや特性が変わるまで保たれる
-let auraSig = null;
+// オーラ (フェアリー/ダーク) は特性と連動する: どちらかのチームに、そのオーラの特性を持つポケモンがいればオン、
+// いなければオフ。手動では切り替えない (特性を消す/変えると、次の計算でオフになる)
 function syncAuraFromTeams() {
-  const sig = ['mine', 'opps'].map(sd => state[sd].filter(Boolean).map(x => abilityOfSpec(x)).join(',')).join('|');
-  if (sig === auraSig) return;
-  auraSig = sig;
   const has = ab => ['mine', 'opps'].some(sd => state[sd].some(x => x && abilityOfSpec(x) === ab));
   state.field.fairyAura = has('Fairy Aura');
   state.field.darkAura = has('Dark Aura');
@@ -5118,7 +5116,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.matches('[data-otherchk]')) { state.field[t.dataset.otherchk] = t.checked; calcAll(); return; }
+  if (t.matches('[data-otherchk]')) { if (!AURA_KEYS.includes(t.dataset.otherchk)) state.field[t.dataset.otherchk] = t.checked; calcAll(); return; }
   if (t.matches('[data-combochk]')) { moveChecks[t.dataset.combochk] = t.checked; renderAll(); return; }
   if (t.matches('[data-mvchk]')) {
     moveChecks[t.dataset.mvchk] = t.checked;
@@ -6364,7 +6362,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.222';
+const APP_VERSION = 'beta v0.3.223';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
