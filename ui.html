@@ -525,7 +525,7 @@ input.statin:focus{box-shadow:0 0 0 2px var(--blue)}
 .monrow{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
 .monwrap{position:relative; display:inline-flex; align-items:center; flex:none}
 .monrow .iebtn{min-width:9.5rem; justify-content:center}
-.monrow .presetbtn{width:17rem; max-width:none}
+.monrow .presetbtn{width:21rem; max-width:62vw}
 .presetempty{font-size:.8rem; color:var(--label); padding:.2rem .1rem}
 .iepop{position:absolute; top:calc(100% + 12px); left:0; z-index:70; width:min(36rem, 86vw); box-sizing:border-box; padding:.6rem; background:var(--bg); border:1px solid var(--line); border-radius:1rem; box-shadow:var(--shadow)}
 .iepop::before{content:''; position:absolute; top:-7px; left:1.6rem; width:12px; height:12px; background:var(--bg); border-left:1px solid var(--line); border-top:1px solid var(--line); transform:rotate(45deg)}
@@ -4542,6 +4542,16 @@ document.addEventListener('keydown', e => {
   const si = document.querySelector('[data-mpsearch="mine"]');
   if (si) { si.focus(); try { si.setSelectionRange(si.value.length, si.value.length); } catch (err) { /* ignore */ } }
 });
+// 個体プリセットの名前入力欄で Enter を押すと保存する (変換中の Enter は無視)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const t = e.target;
+  if (!t || !t.matches || !t.matches('[data-mpname]')) return;
+  const save = t.closest('.presetpop')?.querySelector('[data-mpsave]');
+  if (!save) return;
+  e.preventDefault();
+  save.click();
+});
 // 検索窓で Enter を押すと、結果の一番上の候補を選ぶ (チームプリセット・種族プリセット共通)。変換中の Enter は無視する
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
@@ -6397,7 +6407,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.232';
+const APP_VERSION = 'beta v0.3.233';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
