@@ -529,6 +529,12 @@ input.statin:focus{box-shadow:0 0 0 2px var(--blue)}
 .dmgbtn .dmgbar i{position:absolute; top:0; bottom:0; border-radius:1px; background:#4a90e2}
 :root[data-theme="light"] .dmgbtn .dmgbar i{background:#3a86d4}
 .dmgbtn .dmgbar i.fix{background:#4caf50}
+/* Σ のダメージバー (技行と同じ見た目。長さは 13px × 9em 相当の固定長で技行と揃える) */
+.dmgwrap .sigbar{position:absolute; left:50%; transform:translateX(-50%); width:calc(117px - .6rem); bottom:-.3rem; height:2px; border-radius:1px; background:rgba(127,127,127,.25); pointer-events:none}
+.dmgwrap .sigbar i{position:absolute; top:0; bottom:0; border-radius:1px; background:#4a90e2}
+.dmgwrap .sigbar i.fix{background:#4caf50}
+:root[data-theme="light"] .dmgwrap .sigbar i{background:#3a86d4}
+:root[data-theme="light"] .dmgwrap .sigbar i.fix{background:#2e9e45}
 :root[data-theme="light"] .dmgbtn .dmgbar i.fix{background:#2e9e45}
 .ko{font-size:13px; white-space:nowrap; justify-self:center}
 .statswrap{flex:1; min-width:0; padding:0 1.2rem}
@@ -4266,7 +4272,11 @@ function comboBoxHTML(side) {
     const listVals = vals => vals.length <= 64 ? vals.join(', ') : `${vals.length} 通り（最小 ${vals[0]} – 最大 ${vals[vals.length - 1]}）`;
     const sumTip = r.used ? `<span class="rolltip-note">選択技の合計ダメージ (各技の乱数は独立として計算)</span>${listVals(r.tipVals || [])}`
       + (r.altTip ? `<span class="rolltip-alt"><span class="rolltip-altlab">${ui.crit[side] ? '通常' : '急所'} ${fmtPct(r.altTip.min)} – ${fmtPct(r.altTip.max)}%</span><br>${listVals(r.altTip.vals)}</span>` : '') : '';
-    const dmg = r.used ? `<span class="dmgwrap">${fmtPctDown(r.minPct)} – ${fmtPctDown(r.maxPct)}%<span class="rolltip">${sumTip}</span></span>` : '—';
+    // Σ のダメージバー: 技行と同じ方式。確定幅は通常KO%の色、乱数幅は青。バー長は技行と揃えた固定長
+    const sigBarOK = r.used && isFinite(r.minPct) && isFinite(r.maxPct);
+    const sigKoHex = r.koN ? { g: '#4CAF50', o: '#FF9800', r: '#F44336' }[koColor(r.koN.n, r.koN.p >= 0.9999)] || '' : '';
+    const sigBar = sigBarOK ? dmgBarHTML(r.minPct, r.maxPct, sigKoHex).replace('class="dmgbar"', 'class="dmgbar sigbar"') : '';
+    const dmg = r.used ? `<span class="dmgwrap">${fmtPctDown(r.minPct)} – ${fmtPctDown(r.maxPct)}%${sigBar}<span class="rolltip">${sumTip}</span></span>` : '—';
     const ko = r.used ? koHTML(r.koN) : '';
     const eff = r.used && r.eff && ko ? effKOSpanHTML(r.eff, 'combo-eff') : ''; // Σの通常KO%が空欄なら実質も空欄
     sum = `<div class="combo"><span><b class="${sigmaCls}">Σ</b> ${dmg}</span> ${ko}${eff}</div>`;
@@ -6516,7 +6526,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.259';
+const APP_VERSION = 'beta v0.3.260';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
