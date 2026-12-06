@@ -3751,8 +3751,8 @@ function comboAttack(side, withRows) {
   let eff = null;
   if (effOK && out.used > 0 && pickTurnDists.length) {
     const sigDists = Object.assign(convolveTurns(pickTurnDists), { multi: pickTurnDists.some(d => d.multi) });
-    // Σ は1ターンの同時攻撃を前提とするため、がんじょうは発動しないものとする (mold=true で無効化)
-    const cum = effDynCum(sigDists, target, defMax, curHP, EFF_MIN_P, sigAtk, true, true);
+    // Σ は1ターンの同時攻撃を前提とするため、きあいのタスキ・がんじょうは発動しないものとする (sigma=true)
+    const cum = effDynCum(sigDists, target, defMax, curHP, EFF_MIN_P, sigAtk, true, false, true);
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -4129,7 +4129,7 @@ function normKOPctLabel(side, spec, mv, r) {
 }
 // eff=true のとき (実質KO) きあいのタスキ・きあいのハチマキ・がんじょうを反映する。通常KO%には反映しない
 // mold=true は攻撃側がかたやぶり系 (相手の特性を無視) で、がんじょうは無効になる
-function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, eff = false, mold = false) {
+function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, eff = false, mold = false, sigma = false) {
   const maxHP = defMax;
   const item = target.itemLost ? '' : target.item;
   let berry = item === 'Sitrus Berry' ? Math.floor(maxHP / 4) : item === 'Oran Berry' ? 10 : 0;
@@ -4139,10 +4139,11 @@ function effDynCum(dists, target, defMax, curHP, stop = EFF_MIN_P, atk = null, e
   // (効くのは単発の技だけ)。きあいのハチマキ (band) も、途中の発で耐えても後続の発で倒されるので同様に扱う
   // (近似: 最後の発でだけ耐える場合は無視している)
   const multi = !!dists.multi;
-  const sash0 = eff && !multi && item === 'Focus Sash' ? 1 : 0;
+  // sigma=true (Σ) は1ターンの同時攻撃が前提のため、タスキ・がんじょうも発動しない
+  const sash0 = eff && !multi && !sigma && item === 'Focus Sash' ? 1 : 0;
   const band = eff && !multi && item === 'Focus Band';
   // がんじょう: 満タンの時の致死攻撃を 1 HP で耐える (消費なし)
-  const sturdy = eff && !multi && !mold && abilityOfSpec(target) === 'Sturdy';
+  const sturdy = eff && !multi && !mold && !sigma && abilityOfSpec(target) === 'Sturdy';
   let states = new Map([[`${curHP}|${berry}|${tc0}|${sash0}`, { hp: curHP, b: berry, tc: tc0, sash: sash0, p: 1 }]]);
   const cum = [];
   let total = 0;
@@ -6476,7 +6477,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.252';
+const APP_VERSION = 'beta v0.3.253';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
