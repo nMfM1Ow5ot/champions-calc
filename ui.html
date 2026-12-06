@@ -2940,6 +2940,7 @@ function applyLastUsedStartup() {
   }
 }
 function applyPreset(side, idx, opts) {
+  resetAuraSuppress();
   const store = presetListForAction(side, opts?.expectedList);
   if (!store) return false;
   const p = store[side][idx];
@@ -3171,7 +3172,7 @@ function metaRow(side) {
   regDD(`ability:${side}`, {
     options: abilityOptionsFor(spec, abs),
     value: (spec.mega && spec.megaAbility) ? spec.megaAbility : spec.ability, highlight: corr('特性'), clearable: true, placeholder: 'なし',
-    onPick: v => { if (spec.mega && spec.megaAbility) spec.megaAbility = v; else spec.ability = v; if (side === 'opps') markCorrected(spec, '特性'); applySetterAbility(spec); calcAll(); },
+    onPick: v => { if (spec.mega && spec.megaAbility) spec.megaAbility = v; else spec.ability = v; if (side === 'opps') markCorrected(spec, '特性'); applySetterAbility(spec); resetAuraSuppress(); calcAll(); },
   });
   regDD(`nature:${side}`, {
     options: natureOptionsFor(spec),
@@ -4290,7 +4291,10 @@ const OTHER_DEFS = [
 const AURA_KEYS = ['fairyAura', 'darkAura'];
 function otherDDHTML() {
   const n = OTHER_DEFS.filter(d => state.field[d[0]]).length;
-  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => AURA_KEYS.includes(d[0]) ? (auraHeld(d[0]) ? `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" disabled${state.field[d[0]] ? ' checked' : ''}> ${d[1]} <span class="auranote">特性と連動</span></label>` : `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]} <span class="auranote">手動 (模擬)</span></label>`) : `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
+  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => {
+    const note = AURA_KEYS.includes(d[0]) ? ` <span class="auranote">${auraHeld(d[0]) ? '特性と連動' : '手動 (模擬)'}</span>` : '';
+    return `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}${note}</label>`;
+  }).join('')}</div>` : '';
   // 天候・フィールドのプルダウンと同じ箱 (サイズ・フォント・余白) で表示する
   const clr = n ? `<button class="tgl statusx" data-otherclear="1" title="その他をすべて解除">✕</button>` : '';
   return `<div class="fcontrol otherwrap"><div class="sdd-control otherbtn${n ? ' on' : ''}" data-othertgl="1" role="button" aria-expanded="${ui.otherPop ? 'true' : 'false'}"><span class="sdd-value">その他 (${n})</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>${clr}${pop}</div>`;
@@ -4722,6 +4726,9 @@ function computeCandRanges() {
 // 持ち主がいなくなった時点でオフにする。持ち主がいない間は手動で切り替えられる (模擬計算用)
 const AURA_ABILITY = { fairyAura: 'Fairy Aura', darkAura: 'Dark Aura' };
 const auraPrevHeld = { fairyAura: false, darkAura: false };
+// 持ち主がいる間に、その他プルダウンから手動でオフにした状態。特性の選び直し・プリセット/インポート読込・その他からのオン操作で解除される
+const auraSuppressed = { fairyAura: false, darkAura: false };
+function resetAuraSuppress() { for (const k of Object.keys(auraSuppressed)) auraSuppressed[k] = false; }
 function auraHeld(key) {
   const ab = AURA_ABILITY[key];
   return ['mine', 'opps'].some(sd => state[sd].some(x => x && abilityOfSpec(x) === ab));
@@ -4729,8 +4736,13 @@ function auraHeld(key) {
 function syncAuraFromTeams() {
   for (const key of Object.keys(AURA_ABILITY)) {
     const now = auraHeld(key);
-    if (now) state.field[key] = true;
-    else if (auraPrevHeld[key]) state.field[key] = false;
+    if (!now) {
+      if (auraPrevHeld[key]) state.field[key] = false; // 持ち主がいなくなった
+      auraSuppressed[key] = false;
+    } else {
+      if (!auraPrevHeld[key]) auraSuppressed[key] = false; // 新たに持ち主が現れた (特性を選択し直した)
+      state.field[key] = !auraSuppressed[key];
+    }
     auraPrevHeld[key] = now;
   }
 }
@@ -4981,7 +4993,7 @@ document.addEventListener('click', e => {
     const p = loadMonPresets()[side][+i];
     let list = [];
     try { list = p ? parseTeam(p.text) : []; } catch (err) { list = []; }
-    if (list.length) { applyImport(side, list[0]); monPresetApplied[side] = p.name; rememberMonLast(side, list[0].species, p); ui.mpop = null; calcAll(); }
+    if (list.length) { applyImport(side, list[0]); resetAuraSuppress(); monPresetApplied[side] = p.name; rememberMonLast(side, list[0].species, p); ui.mpop = null; calcAll(); }
     else renderAll();
     return;
   }
@@ -5130,7 +5142,7 @@ document.addEventListener('click', e => {
   const stb = t.closest('[data-vstatusbtn]');
   if (stb) { ui.statusPop = ui.statusPop === stb.dataset.vstatusbtn ? null : stb.dataset.vstatusbtn; renderAll(); return; }
   const ocl = t.closest('[data-otherclear]');
-  if (ocl) { for (const d of OTHER_DEFS) state.field[d[0]] = false; ui.otherPop = false; calcAll(); return; }
+  if (ocl) { for (const d of OTHER_DEFS) state.field[d[0]] = false; for (const k of AURA_KEYS) auraSuppressed[k] = auraHeld(k); ui.otherPop = false; calcAll(); return; }
   const ccl = t.closest('[data-combo-clear]');
   if (ccl) { const sd = ccl.dataset.comboClear + ':'; for (const k of Object.keys(moveChecks)) if (k.startsWith(sd)) delete moveChecks[k]; renderAll(); return; }
   const stc = t.closest('[data-statusclear]');
@@ -5249,7 +5261,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.matches('[data-otherchk]')) { const k = t.dataset.otherchk; if (!(AURA_KEYS.includes(k) && auraHeld(k))) state.field[k] = t.checked; calcAll(); return; }
+  if (t.matches('[data-otherchk]')) {
+    const k = t.dataset.otherchk;
+    state.field[k] = t.checked;
+    // 持ち主がいるオーラは、オフにしたら抑止し、オンにしたら抑止を解除する
+    if (AURA_KEYS.includes(k)) auraSuppressed[k] = auraHeld(k) && !t.checked;
+    calcAll(); return;
+  }
   if (t.matches('[data-combochk]')) { moveChecks[t.dataset.combochk] = t.checked; renderAll(); return; }
   if (t.matches('[data-mvchk]')) {
     moveChecks[t.dataset.mvchk] = t.checked;
@@ -6498,7 +6516,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.258';
+const APP_VERSION = 'beta v0.3.259';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
