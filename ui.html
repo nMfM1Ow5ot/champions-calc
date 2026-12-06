@@ -1844,6 +1844,7 @@ function exportText(spec) {
   let head = sp;
   if (sp.endsWith('-F')) head += ' (F)';
   else if (gen.species.get(idOf(sp + '-F'))) head += ' (M)';
+  else if (spec.gender && genderOptionsOf(spec).length === 2) head += ` (${spec.gender})`;
   if (spec.item) head += ' @ ' + spec.item;
   const lines = [
     head,
@@ -2012,6 +2013,7 @@ function finalizeImportedSet(set) {
   if (set.ability) out.ability = set.ability;
   if (set.nature) { const n = NATURES.find(x => idOf(x) === idOf(set.nature)); out.nature = n || set.nature; }
   if (set.teraType) out.teraType = set.teraType;
+  if (set.gender) out.gender = set.gender;
   if (set.gigantamax) out.dynamax = true;
   if (set.spParts && set.spParts.length) for (const [k, v] of set.spParts) out.sp[k] = Math.min(32, v);
   else if (set.evParts && set.evParts.length) {
@@ -2761,6 +2763,7 @@ function presetBuildOf(spec) {
     ability: spec.ability || '', nature: spec.nature || 'Serious', sp: { ...(spec.sp || {}) }, item: spec.item || '',
     moves: [...(spec.moves || [])], moveSpec: spec.moveSpec ? { ...spec.moveSpec } : undefined, moveZ: spec.moveZ ? { ...spec.moveZ } : undefined,
     teraType: spec.teraType || '', terastallized: !!spec.terastallized, dynamax: !!spec.dynamax, kind: spec.kind || 'custom',
+    gender: spec.gender || undefined,
   };
 }
 function specFromPresetBuild(b) {
@@ -4768,6 +4771,7 @@ function applyImport(side, parsed) {
     curHP: keep.curHP, boosts: keep.boosts, status: keep.status,
     megaSpecies, megaAbility, mega: mp ? true : (!!megaSpecies && keep.mega),
     teraType: parsed.teraType || '', terastallized: !!parsed.teraType, dynamax: !!parsed.dynamax,
+    gender: parsed.gender || undefined,
     knownMoves: side === 'opps' ? parsed.moves.slice(0, 4) : [],
     note: 'Imported set', corrected: ['読み込み'],
   };
@@ -6434,7 +6438,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.235';
+const APP_VERSION = 'beta v0.3.236';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
