@@ -3605,7 +3605,7 @@ function comboAttack(side, withRows) {
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const optsFor = (spec, mv) => ({
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
-    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
+    magicRoom: !!state.field.magicRoom, isFairyAura: !!state.field.fairyAura, isDarkAura: !!state.field.darkAura, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: helpingFor(spec, mv), isSeeded: !!target.seedHeal }, defSide,
     // 単体・全体: 単体指定の範囲技は Singles (全体補正なし)、それ以外は Doubles (表と同じ規則)
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
@@ -3874,7 +3874,7 @@ function effectiveKOFor(side, spec, mv) {
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
-    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
+    magicRoom: !!state.field.magicRoom, isFairyAura: !!state.field.fairyAura, isDarkAura: !!state.field.darkAura, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: helpingFor(spec, mv), isSeeded: !!target.seedHeal }, defSide,
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
     moveSpec: buildMoveSpecs(spec)[mv],
@@ -4011,7 +4011,7 @@ function solarKOPatch(side, spec, mv, r) {
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
-    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
+    magicRoom: !!state.field.magicRoom, isFairyAura: !!state.field.fairyAura, isDarkAura: !!state.field.darkAura, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: helpingFor(spec, mv), isSeeded: !!target.seedHeal }, defSide,
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
     moveSpec: buildMoveSpecs(spec)[mv],
@@ -4034,7 +4034,7 @@ function normKOPctLabel(side, spec, mv, r) {
   const defSide = { ...wallsOf(oppSide === 'opps' ? 'opp' : 'mine'), isSeeded: !!target.seedDmg };
   const opts = {
     weather: state.field.weather || undefined, terrain: state.field.terrain || undefined,
-    magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
+    magicRoom: !!state.field.magicRoom, isFairyAura: !!state.field.fairyAura, isDarkAura: !!state.field.darkAura, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity,
     atkSide: { isHelpingHand: helpingFor(spec, mv), isSeeded: !!target.seedHeal }, defSide,
     gameType: spreadCapable(side, mv) && spreadMode(side, mv) === 'single' ? 'Singles' : 'Doubles',
     moveSpec: buildMoveSpecs(spec)[mv],
@@ -4183,6 +4183,8 @@ const OTHER_DEFS = [
   ['ionDeluge', 'プラズマシャワー', 'ノーマル技をでんきタイプに変える (計算に反映)', false],
   ['mudSport', 'どろあそび', 'でんき技の威力を約1/3 (×1352/4096) にする (計算に反映)', false],
   ['waterSport', 'みずあそび', 'ほのお技の威力を約1/3 (×1352/4096) にする (計算に反映)', false],
+  ['fairyAura', 'フェアリーオーラ', 'フェアリータイプの技の威力を 4/3 倍にする (フェアリーオーラ持ちがいると自動でオン。計算に反映)', true],
+  ['darkAura', 'ダークオーラ', 'あくタイプの技の威力を 4/3 倍にする (ダークオーラ持ちがいると自動でオン。計算に反映)', true],
   ['fairyLock', 'フェアリーロック', 'ポケモンの交代・逃走を制限する (ダメージ・素早さには影響なし)', false],
   ['celebrate', 'さわぐ', '場のポケモンが眠れなくなる (ダメージ・素早さには影響なし)', false],
 ];
@@ -4593,7 +4595,19 @@ function computeCandRanges() {
   });
 }
 
+// オーラ (フェアリー/ダーク) は、どちらかのチームに持ち主がいると自動でオン、いなくなるとオフにする。
+// 手動でのオン/オフは、チームや特性が変わるまで保たれる
+let auraSig = null;
+function syncAuraFromTeams() {
+  const sig = ['mine', 'opps'].map(sd => state[sd].filter(Boolean).map(x => abilityOfSpec(x)).join(',')).join('|');
+  if (sig === auraSig) return;
+  auraSig = sig;
+  const has = ab => ['mine', 'opps'].some(sd => state[sd].some(x => x && abilityOfSpec(x) === ab));
+  state.field.fairyAura = has('Fairy Aura');
+  state.field.darkAura = has('Dark Aura');
+}
 function calcAll() {
+  syncAuraFromTeams();
   setPseudoField({ ionDeluge: !!state.field.ionDeluge, mudSport: !!state.field.mudSport, waterSport: !!state.field.waterSport });
   ui.formePop = null;
   if (!DS('mine') || !DS('opps')) { lastCalc = null; renderAll(); return; }
@@ -4619,7 +4633,7 @@ function calcAll() {
     // kochance が defender.curHP() 基準で計算する。両方向とも同じ前提。
     mine: [uiWithCurHP(DS('mine'))], opps: [uiWithCurHP(DS('opps'))],
     fieldAbilities,
-    field: { weather: state.field.weather, terrain: state.field.terrain, magicRoom: !!state.field.magicRoom, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity, attackerSide: mineHand ? { ...atkSide, isHelpingHand: true } : atkSide, defenderSide: defSide, oppAttackerSide: oppHand ? { ...oppAtkSide, isHelpingHand: true } : oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
+    field: { weather: state.field.weather, terrain: state.field.terrain, magicRoom: !!state.field.magicRoom, isFairyAura: !!state.field.fairyAura, isDarkAura: !!state.field.darkAura, wonderRoom: !!state.field.wonderRoom, gravity: !!state.field.gravity, attackerSide: mineHand ? { ...atkSide, isHelpingHand: true } : atkSide, defenderSide: defSide, oppAttackerSide: oppHand ? { ...oppAtkSide, isHelpingHand: true } : oppAtkSide, oppDefenderSide: oppDefSide, tailwindMine: !!state.side.mine.tailwind, tailwindOpp: !!state.side.opp.tailwind },
     crit: { mine: [ui.crit.mine], opps: [ui.crit.opps] },
     singleMoves,
     moveSpecs: { mine: [buildMoveSpecs(DS('mine'))], opps: [buildMoveSpecs(DS('opps'))] },
@@ -6350,7 +6364,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.220';
+const APP_VERSION = 'beta v0.3.221';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
