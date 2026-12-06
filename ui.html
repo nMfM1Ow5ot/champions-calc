@@ -2380,9 +2380,20 @@ function rememberMonLast(side, species, p) {
   s.mine[species] = { name: p.name, text: p.text };
   try { localStorage.setItem(MON_LAST_KEY, JSON.stringify({ all: s.mine })); } catch (e) { /* 保存できなくても動作は続ける */ }
 }
-// 種族を選んだとき、その種族で最後に選んだプリセットを適用する。無ければ既定のまま (false)
+// 種族ごとプリセットのうち、その種族で直近に保存されたもの (無ければ null)
+function latestMonPresetFor(side, species) {
+  const list = loadMonPresets()[side];
+  for (let i = list.length - 1; i >= 0; i--) {
+    let sp = null;
+    try { sp = parseTeam(list[i].text)[0] || null; } catch (e) { sp = null; }
+    if (sp && sp.species === species) return list[i];
+  }
+  return null;
+}
+// 種族を選んだとき、初期値を次の順で決める: ①その種族で最後に使ったプリセット → ②その種族で直近に保存したプリセット。
+// どちらも無ければ何もしない (false) と、呼び出し側の既定 (使用率: 技上位4つ・特性/性格/持ち物 1位) のまま
 function applyLastMonPreset(side, species) {
-  const p = loadMonLast()[side][species];
+  const p = loadMonLast()[side][species] || latestMonPresetFor(side, species);
   if (!p) return false;
   let list = [];
   try { list = parseTeam(p.text); } catch (e) { list = []; }
@@ -6325,7 +6336,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.217';
+const APP_VERSION = 'beta v0.3.218';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
