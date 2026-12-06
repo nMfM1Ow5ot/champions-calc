@@ -587,6 +587,8 @@ input.statin:focus{box-shadow:0 0 0 2px var(--blue)}
 .fieldcalc .fcombo{min-width:0}
 .fieldcalc .fcombo-l{justify-self:start}
 .fieldcalc .fcombo-r{justify-self:end}
+/* このブロックの文字は、ドロップダウンの選択肢を含めてすべて 13px に固定する */
+.fieldcalc, .fieldcalc *{font-size:13px !important}
 /* Σ行の要素どうしの横間隔は --combo-gap で統一 (ダメージ→KO %の間隔を基準) */
 :root{--combo-gap:.7rem}
 .combo{display:flex; align-items:center; gap:var(--combo-gap); font-size:1.05rem; color:var(--ink); white-space:nowrap}
@@ -6473,7 +6475,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.249';
+const APP_VERSION = 'beta v0.3.250';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
