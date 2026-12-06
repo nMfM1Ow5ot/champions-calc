@@ -518,6 +518,8 @@ input.statin:focus{box-shadow:0 0 0 2px var(--blue)}
 .dmgbtn .dmgbar{position:absolute; left:50%; transform:translateX(-50%); width:calc(9em - .6rem); bottom:.1rem; height:2px; border-radius:1px; background:rgba(127,127,127,.25); pointer-events:none}
 .dmgbtn .dmgbar i{position:absolute; top:0; bottom:0; border-radius:1px; background:#4a90e2}
 :root[data-theme="light"] .dmgbtn .dmgbar i{background:#3a86d4}
+.dmgbtn .dmgbar i.rng{background:#4caf50}
+:root[data-theme="light"] .dmgbtn .dmgbar i.rng{background:#2e9e45}
 .ko{font-size:13px; white-space:nowrap; justify-self:center}
 .statswrap{flex:1; min-width:0; padding:0 1.2rem}
 .statsgrid{display:grid; grid-template-columns:3.6rem repeat(9, minmax(0,1fr)); grid-auto-rows:1.8rem; flex:1; align-content:space-between; column-gap:.8rem; row-gap:0; align-items:center; justify-content:center}
@@ -1819,11 +1821,12 @@ function copyTextJS(raw, min, max, defMax, ko) {
 }
 // 技のダメージ割合: bundle の minPct/maxPct は小数第1位に丸め済み (14.97 → 15.0) なので、実ダメージ ÷ 相手の最大HP から切り捨てる
 // ダメージ範囲バー: 相手の残りHP (0〜100%) の上に、min〜max の区間を青で塗る。100% 以上は全体を塗る
+// 青 = 乱数に依らず確定している範囲 (0% 〜 最小ダメージ)、緑 = 乱数幅 (最小 〜 最大)。確定が 100% 以上なら全体を青
 function dmgBarHTML(minPct, maxPct) {
+  if (minPct >= 100) return '<span class="dmgbar" aria-hidden="true"><i class="fix" style="left:0; width:100%"></i></span>';
   const clamp = v => Math.max(0, Math.min(100, v));
-  const a = minPct >= 100 ? 0 : clamp(minPct);
-  const b = minPct >= 100 ? 100 : clamp(maxPct);
-  return `<span class="dmgbar" aria-hidden="true"><i style="left:${a}%; width:${Math.max(0, b - a)}%"></i></span>`;
+  const a = clamp(minPct), b = clamp(maxPct);
+  return `<span class="dmgbar" aria-hidden="true"><i class="fix" style="left:0; width:${a}%"></i><i class="rng" style="left:${a}%; width:${Math.max(0, b - a)}%"></i></span>`;
 }
 function dmgPctDown(dmg, side, roundedPct) {
   const oppSide = side === 'mine' ? 'opps' : 'mine';
@@ -6467,7 +6470,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.244';
+const APP_VERSION = 'beta v0.3.245';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
