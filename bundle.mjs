@@ -22119,8 +22119,8 @@ var require_champions = __commonJS({
         desc.isCharge = true;
       }
       var aura = "".concat(move.type, " Aura");
-      var isAttackerAura = attacker.hasAbility(aura);
-      var isDefenderAura = defender.hasAbility(aura);
+      var isAttackerAura = false; // 特性によるオーラ補正は無効 (場のその他のオーラ効果 isFairyAura/isDarkAura のみで決める)
+      var isDefenderAura = false; // 同上
       var isFieldFairyAura = field.isFairyAura && move.type === "Fairy";
       var isFieldDarkAura = field.isDarkAura && move.type === "Dark";
       var auraActive = isAttackerAura || isDefenderAura || isFieldFairyAura || isFieldDarkAura;
@@ -24062,8 +24062,8 @@ var require_gen56 = __commonJS({
         desc.attackerAbility = attacker.ability;
       }
       var aura = "".concat(move.type, " Aura");
-      var isAttackerAura = attacker.hasAbility(aura);
-      var isDefenderAura = defender.hasAbility(aura);
+      var isAttackerAura = false; // 特性によるオーラ補正は無効 (場のその他のオーラ効果 isFairyAura/isDarkAura のみで決める)
+      var isDefenderAura = false; // 同上
       var isUserAuraBreak = attacker.hasAbility("Aura Break") || defender.hasAbility("Aura Break");
       var isFieldAuraBreak = field.isAuraBreak;
       var isFieldFairyAura = field.isFairyAura && move.type === "Fairy";
@@ -25020,8 +25020,8 @@ var require_gen789 = __commonJS({
         desc.isCharge = true;
       }
       var aura = "".concat(move.type, " Aura");
-      var isAttackerAura = attacker.hasAbility(aura);
-      var isDefenderAura = defender.hasAbility(aura);
+      var isAttackerAura = false; // 特性によるオーラ補正は無効 (場のその他のオーラ効果 isFairyAura/isDarkAura のみで決める)
+      var isDefenderAura = false; // 同上
       var isUserAuraBreak = attacker.hasAbility("Aura Break") || defender.hasAbility("Aura Break");
       var isFieldAuraBreak = field.isAuraBreak;
       var isFieldFairyAura = field.isFairyAura && move.type === "Fairy";
