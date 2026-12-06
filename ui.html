@@ -1084,7 +1084,7 @@ function confirmNewBattle() {
 // さいきのいのり (Revival Blessing) の使用回数 (側ごと)。使われた直後の復活 (HP約50%) だけロックを解除する
 const revivalPending = { mine: 0, opps: 0 };
 let lastStateJson = '';
-const ui = { importing: {}, importingAll: {}, ie: {}, ieDraft: {}, mie: { mine: false, opps: false }, mieDraft: {}, mpop: null, mpDraft: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
+const ui = { importing: {}, importingAll: {}, ie: {}, ieDraft: {}, mie: { mine: false, opps: false }, mieDraft: {}, mpop: null, mpDraft: {}, mpSearch: {}, crit: { mine: false, opps: false }, formePop: null, presetPop: null, statusPop: null, otherPop: false, presetDraft: { save: {}, rename: '', token: '', search: {} }, presetRename: null, spreadSel: { mine: {}, opps: {} } };
 const presetImeSessions = new Map();
 const presetTextAttrs = ['data-presetsearch', 'data-presetname', 'data-presetrename'];
 const presetActionNotice = { mine: '', opps: '' };
@@ -2332,15 +2332,21 @@ function monPresetIconHTML(p) {
   const eff = effSpecies(spec);
   return `<span class="preseticons">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, 'preseticon')}</span>`;
 }
-function monPresetPopHTML(side) {
+// 種族ごとプリセットの行 (検索語 q で名前を絞り込む)
+function monPresetRowsHTML(side, q = '') {
   const list = loadMonPresets()[side];
+  const vis = list.map((p, i) => ({ p, i })).filter(({ p }) => !q || String(p.name).toLowerCase().includes(q));
+  if (!list.length) return '<div class="presetempty">保存されたプリセットはありません</div>';
+  if (!vis.length) return '<div class="presetempty">該当するプリセットはありません</div>';
+  return vis.map(({ p, i }) => `<div class="presetrow"><button class="presetname" data-mpload="${side}:${i}" title="このポケモンに読み込む">${monPresetIconHTML(p)}<span class="presetnametext">${esc(p.name)}</span></button><button class="presetdel" data-mpdel="${side}:${i}" title="削除">×</button></div>`).join('');
+}
+function monPresetPopHTML(side) {
   const draft = ui.mpDraft[side];
-  const rows = list.length
-    ? list.map((p, i) => `<div class="presetrow"><button class="presetname" data-mpload="${side}:${i}" title="このポケモンに読み込む">${monPresetIconHTML(p)}<span class="presetnametext">${esc(p.name)}</span></button><button class="presetdel" data-mpdel="${side}:${i}" title="削除">×</button></div>`).join('')
-    : '<div class="presetempty">保存されたプリセットはありません</div>';
+  const q = (ui.mpSearch[side] || '').trim().toLowerCase();
   return `<span class="presetpop">
     <div class="presetsave"><input type="text" class="presetnamein" data-mpname="${side}" placeholder="プリセット名" value="${esc(draft != null ? draft : monPresetDefaultName(side))}"><button class="tgl" data-mpsave="${side}">保存</button></div>
-    ${rows}
+    <div class="presetsave"><input type="text" class="presetnamein" data-mpsearch="${side}" placeholder="プリセットを検索" value="${esc(ui.mpSearch[side] || '')}"></div>
+    <div class="mpresults" data-mpresults="${side}">${monPresetRowsHTML(side, q)}</div>
   </span>`;
 }
 // 種族ごとに「最後に選んだプリセット」を覚える (localStorage)
@@ -4403,6 +4409,15 @@ function layoutPresetPop() {
   }
 }
 // Store only committed text; search rendering never replaces the search input.
+// 種族ごとプリセットの検索: 入力ごとに一覧だけ差し替える (入力欄のフォーカスは維持)
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !t.dataset || !t.dataset.mpsearch || e.isComposing) return;
+  const side = t.dataset.mpsearch;
+  ui.mpSearch[side] = t.value;
+  const box = document.querySelector(`[data-mpresults="${side}"]`);
+  if (box) box.innerHTML = monPresetRowsHTML(side, t.value.trim().toLowerCase());
+});
 document.addEventListener('input', e => {
   const t = e.target;
   // Import/Export の貼り付け欄: 入力のたびに読めたセットで6体を即時更新する
@@ -4680,7 +4695,12 @@ document.addEventListener('click', e => {
     return;
   }
   const mpb = t.closest('[data-mpresetbtn]');
-  if (mpb) { const side = mpb.dataset.mpresetbtn; ui.mpop = ui.mpop === side ? null : side; ui.mie[side] = false; renderAll(); return; }
+  if (mpb) {
+    const side = mpb.dataset.mpresetbtn;
+    ui.mpop = ui.mpop === side ? null : side; ui.mie[side] = false; renderAll();
+    if (ui.mpop) { const si = document.querySelector(`[data-mpsearch="${side}"]`); if (si) si.focus(); }
+    return;
+  }
   const mps = t.closest('[data-mpsave]');
   if (mps) {
     const side = mps.dataset.mpsave;
@@ -6203,7 +6223,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.205';
+const APP_VERSION = 'beta v0.3.206';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
