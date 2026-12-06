@@ -2575,7 +2575,8 @@ function pickSpecies(side, v) {
     // 種族を変えたときの初期値は常に使用率 (前の型が読み込み/カスタムでも、持ち物などを引き継がない)
     monPresetApplied[monPresetKey(side)] = '';
     const ns = oppSpec(v, 'usage');
-    ns.curHP = keep.curHP; ns.boosts = keep.boosts; ns.status = keep.status;
+    // 空スロットから選んだ時は引き継ぐ値が無いので、ランク・状態は初期値にする (未定義のままだと描画で落ちる)
+    ns.curHP = keep.curHP; ns.boosts = keep.boosts || blankBoosts(); ns.status = keep.status || '';
     state.opps[state.sel.opps] = ns;
     state.oppTeam[state.sel.opps] = v;
     applyLastMonPreset('opps', v);
@@ -6603,7 +6604,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.270';
+const APP_VERSION = 'beta v0.3.271';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
