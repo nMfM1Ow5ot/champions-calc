@@ -729,7 +729,7 @@ html[data-layout="sp"] .sdd-control .spreadbtn, html[data-layout="sp"] .sdd-cont
 })();
 </script>
 <script type="module">
-import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.34';
+import { Generations, TEAM_PRESETS, assumedSet, usageSpec, calcMatchup, calcStats, setPseudoField, withCurHP, deriveBuild, damageRolls, statTable, moveData, createEstimator, labelSide, labelSpecies, exclusiveZMove, zMoveNameOf, Z_STATUS, Z_EXCLUSIVE_FX, setSpecPatchData, specPatchVersions, activeSpecPatch, applySpecPatch, damageDistribution } from './bundle.mjs?v=0.3.35';
 
 const gen = Generations.get(9);const STATJ = [['hp','HP'],['atk','ATK'],['def','DEF'],['spa','SPA'],['spd','SPD'],['spe','SPE']];
 const TYPE_JA = {Normal:'ノーマル',Fire:'ほのお',Water:'みず',Electric:'でんき',Grass:'くさ',Ice:'こおり',Fighting:'かくとう',Poison:'どく',Ground:'じめん',Flying:'ひこう',Psychic:'エスパー',Bug:'むし',Rock:'いわ',Ghost:'ゴースト',Dragon:'ドラゴン',Dark:'あく',Steel:'はがね',Fairy:'フェアリー',Stellar:'ステラ'};
@@ -1846,7 +1846,7 @@ function exportText(spec) {
   let head = sp;
   if (sp.endsWith('-F')) head += ' (F)';
   else if (gen.species.get(idOf(sp + '-F'))) head += ' (M)';
-  else if (spec.gender && genderOptionsOf(spec).length === 2) head += ` (${spec.gender})`;
+  else if (spec.gender && spec.gender !== 'R' && genderOptionsOf(spec).length === 3) head += ` (${spec.gender})`;
   if (spec.item) head += ' @ ' + spec.item;
   const lines = [
     head,
@@ -3178,12 +3178,13 @@ function megaFormeOf(speciesEn) {
 // その技が現在のフィールドで範囲技になるか (ワイドフォースはサイコフィールド+接地時のみ)
 // 性別マーク: 種族の固定性別のみ表示 (♂/♀)。両性の種族と性別なし (N) の種族は何も出さない
 // 性別: 種族で合法なものだけを選択肢にする (固定 ♂/♀ は1択、性別不明は不明のみ、通常は ♂/♀)
-const GENDER_LABEL = { M: '♂', F: '♀', N: '—' };
+const GENDER_LABEL = { M: '♂', F: '♀', N: '—', R: '🎲' };
 function genderOptionsOf(spec) {
   const sd = gen.species.get(idOf(effSpecies(spec)));
   const g = sd && sd.gender;
   if (g === 'M' || g === 'F' || g === 'N') return [g];
-  return ['M', 'F'];
+  // 性別が複数ある種族: 🎲 = 性別不明扱い (paste の性別は空欄、とうそうしん等の補正は ±0)
+  return ['M', 'F', 'R'];
 }
 function legalGenderOf(spec) {
   const opts = genderOptionsOf(spec);
@@ -6440,7 +6441,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.237';
+const APP_VERSION = 'beta v0.3.238';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
