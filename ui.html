@@ -4542,7 +4542,18 @@ document.addEventListener('keydown', e => {
   const si = document.querySelector('[data-mpsearch="mine"]');
   if (si) { si.focus(); try { si.setSelectionRange(si.value.length, si.value.length); } catch (err) { /* ignore */ } }
 });
-// 個体プリセットの名前入力欄で Enter を押すと保存する (変換中の Enter は無視)
+// チームプリセット・個体プリセットの名前入力欄で Enter を押すと保存する (変換中の Enter は無視)
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const t = e.target;
+  if (!t || !t.matches || !t.matches('[data-presetname], [data-mpname]')) return;
+  const save = t.closest('.presetpop')?.querySelector('[data-presetsave], [data-mpsave]');
+  if (!save) return;
+  e.preventDefault();
+  save.click();
+});
+// (旧) 個体プリセットの名前入力欄の Enter 保存は上記に統合
+
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
   const t = e.target;
@@ -6407,7 +6418,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.233';
+const APP_VERSION = 'beta v0.3.234';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
