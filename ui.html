@@ -2412,7 +2412,9 @@ function iePopHTML(side) {
 // ===== ポケモン1体単位の Import/Export とプリセット =====
 // プリセットはチームプリセットと違い、端末のキャッシュ (localStorage) にだけ保存する
 const MON_PRESET_KEY = 'champions-calc-mon-presets';
-const monPresetApplied = { mine: '', opps: '' };
+// 個体プリセット名はスロットごとに保持する (キーは 側:スロット番号)。切り替え先のスロットに前のプリセット名を残さない
+const monPresetApplied = {};
+function monPresetKey(side, idx = state.sel[side]) { return `${side}:${idx}`; }
 // 自分・相手で同じ一覧を共有する (保存は1本のリスト)。旧形式 (側ごと) は両方を結合して読む
 function loadMonPresets() {
   let list = [];
@@ -2502,12 +2504,12 @@ function applyLastMonPreset(side, species) {
   try { list = parseTeam(p.text); } catch (e) { list = []; }
   if (!list.length) return false;
   applyImport(side, list[0]);
-  monPresetApplied[side] = p.name;
+  monPresetApplied[monPresetKey(side)] = p.name;
   return true;
 }
 function monRowHTML(side) {
   const ie = ui.mie[side];
-  const label = monPresetApplied[side] || 'プリセット';
+  const label = monPresetApplied[monPresetKey(side)] || 'プリセット';
   return `<div class="monrow"><span class="monwrap"><button class="tgl iebtn${ie ? ' on' : ''}" data-mie="${side}">${IE_ICON_SVG}Pokemon</button>${ie ? `<div class="iepop"><textarea class="iebox" data-mbox="${side}" spellcheck="false" placeholder="Showdown形式のポケモン1体を貼り付けると、このポケモンに即時反映されます">${esc(ui.mieDraft[side] ?? '')}</textarea></div>` : ''}</span><span class="monwrap"><button class="presetbtn" data-mpresetbtn="${side}" title="${esc(label)}"><span class="presetbtn-label">${esc(label)}</span><span class="sdd-chev">${SDD_CHEV_SVG}</span></button>${ui.mpop === side ? monPresetPopHTML(side) : ''}</span></div>`;
 }
 // 空スロット: 種族・技・特性・持ち物を持たないスロット (empty フラグ付きの spec で表す)
@@ -2524,6 +2526,7 @@ function pickSpecies(side, v) {
   if (side === 'opps') {
     const keep = isEmptySlot(cur) ? {} : cur;
     // 種族を変えたときの初期値は常に使用率 (前の型が読み込み/カスタムでも、持ち物などを引き継がない)
+    monPresetApplied[monPresetKey(side)] = '';
     const ns = oppSpec(v, 'usage');
     ns.curHP = keep.curHP; ns.boosts = keep.boosts; ns.status = keep.status;
     state.opps[state.sel.opps] = ns;
@@ -2532,6 +2535,7 @@ function pickSpecies(side, v) {
     applySetterAbility(state.opps[state.sel.opps]);
   } else {
     // 種族を変えたら HP・ランク・状態も含めてすべて初期化する
+    monPresetApplied[monPresetKey(side)] = '';
     const ns = ownSpeciesSpec(v);
     state.mine[state.sel.mine] = ns;
     applyLastMonPreset('mine', v);
@@ -5025,7 +5029,7 @@ document.addEventListener('click', e => {
     const p = loadMonPresets()[side][+i];
     let list = [];
     try { list = p ? parseTeam(p.text) : []; } catch (err) { list = []; }
-    if (list.length) { applyImport(side, list[0]); resetAuraSuppress(); monPresetApplied[side] = p.name; rememberMonLast(side, list[0].species, p); ui.mpop = null; calcAll(); }
+    if (list.length) { applyImport(side, list[0]); resetAuraSuppress(); monPresetApplied[monPresetKey(side)] = p.name; rememberMonLast(side, list[0].species, p); ui.mpop = null; calcAll(); }
     else renderAll();
     return;
   }
@@ -6551,7 +6555,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.265';
+const APP_VERSION = 'beta v0.3.266';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
