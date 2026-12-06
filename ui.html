@@ -1412,7 +1412,8 @@ function vgcTeamRowsHTML(side, q) {
   if (VGC_TEAMS && VGC_TEAMS.regulation && reg && VGC_TEAMS.regulation !== reg) return '';
   const divider = '<div class="vgcdivider">from VGCPastes</div>';
   if (!VGC_TEAMS) return divider + (vgcTeamsLoading ? '<div class="presetempty">VGCPastes のチームを読み込み中です</div>' : '');
-  const teams = VGC_TEAMS.teams.filter(t => !q || String(t.description || '').toLowerCase().includes(q));
+  const words = searchWordsOf(q);
+  const teams = VGC_TEAMS.teams.filter(t => searchMatches(t.description, vgcPasteText(t), words));
   if (!teams.length) return divider + '<div class="presetempty">VGCPastes: 該当するチームはありません</div>';
   const MAX = 100;
   const rows = teams.slice(0, MAX).map(t => {
@@ -2691,6 +2692,21 @@ function specFromPresetBuild(b) {
 function currentRegulation() { return (REG && REG.regulation) || null; }
 // 表示対象: 保存時のレギュレーションが現行と一致するもの (記録のない旧データは常に表示)
 function presetVisible(p) { const cur = currentRegulation(); return !p.regulation || !cur || p.regulation === cur; }
+// 検索: 空白で区切った語をすべて含むものだけに絞る。対象は名前と、チーム全体のペースト (種族・持ち物・特性・技・性格)
+function searchWordsOf(q) { return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
+function searchMatches(name, pasteText, words) {
+  if (!words.length) return true;
+  const hay = (String(name || '') + '\n' + String(pasteText || '')).toLowerCase();
+  return words.every(w => hay.includes(w));
+}
+// 自分のチームプリセット (slots) のペースト相当の文字列
+function teamPasteText(p) {
+  return (p.slots || []).flatMap(b => [b.species, b.megaSpecies, b.megaAbility, b.ability, b.item, b.nature, ...(b.moves || [])]).filter(Boolean).join('\n');
+}
+// VGCPastes のチーム (members) のペースト相当の文字列
+function vgcPasteText(t) {
+  return (t.members || []).flatMap(m => [m.species, m.forme, m.ability, m.item, m.nature, ...(m.moves || [])]).filter(Boolean).join('\n');
+}
 function presetListStamp(list) {
   return JSON.stringify([currentRegulation(), list]);
 }
@@ -2825,7 +2841,8 @@ function presetRowsHTML(side, list = loadPresetStore()[side]) {
   const q = (ui.presetDraft.search[side] || '').trim().toLowerCase();
   const visReg = list.map((p, i) => ({ p, i })).filter(({ p }) => presetVisible(p));
   const hidden = list.length - visReg.length;
-  const vis = visReg.filter(({ p }) => !q || String(p.name).toLowerCase().includes(q));
+  const words = searchWordsOf(q);
+  const vis = visReg.filter(({ p }) => searchMatches(p.name, teamPasteText(p), words));
   const edit = ui.presetRename?.side === side ? ui.presetRename : null;
   const validEdit = edit && list[edit.idx] && edit.record === JSON.stringify(list[edit.idx]);
   const renaming = validEdit ? edit.idx : -1;
@@ -6285,7 +6302,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.213';
+const APP_VERSION = 'beta v0.3.214';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
