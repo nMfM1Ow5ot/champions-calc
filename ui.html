@@ -201,6 +201,11 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .picon.fnt img{opacity:.3; filter:grayscale(1)}
 .picon{touch-action:pan-y; user-select:none; -webkit-user-select:none}
 .piconwrap{position:relative; display:inline-flex}
+/* ミニHPバー: アイコンの下端にわずかに重なる細いバー。最前面 (z-index) で、クリックは下のアイコンに通す */
+.minihp{position:absolute; left:.45rem; right:.45rem; bottom:-.2rem; height:5px; border-radius:3px; background:rgba(127,127,127,.35); box-shadow:0 0 0 1px rgba(0,0,0,.55); overflow:hidden; z-index:5; pointer-events:none}
+.minihp i{position:absolute; left:0; top:0; bottom:0; border-radius:3px}
+.minihp i.g{background:#4caf50} .minihp i.y{background:#ffc107} .minihp i.r{background:#f44336}
+.minihp.zero{opacity:.5}
 .picon.empty{border-style:dashed; border-color:rgba(255,255,255,.25); background:rgba(255,255,255,.04); padding:.5rem}
 .picon.empty svg{width:100%; height:100%; display:block; opacity:.85}
 .slotx{position:absolute; top:-.35rem; right:-.35rem; width:1.25rem; height:1.25rem; border-radius:50%; border:none; background:#3a3a3a; color:#fff; font-size:.8rem; line-height:1; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2}
@@ -2503,6 +2508,12 @@ function pickSpecies(side, v) {
   }
   calcAll();
 }
+// アイコン下のミニHPバー (残りHP%)。緑 > 50%、黄 > 20%、赤 ≤ 20%。最前面・クリックは通す
+function miniHPHTML(side, spec) {
+  const pct = pctOfSpec(spec, maxHPNow(side, spec));
+  const cls = pct > 50 ? 'g' : pct > 20 ? 'y' : 'r';
+  return `<span class="minihp${pct === 0 ? ' zero' : ''}" aria-hidden="true"><i class="${cls}" style="width:${pct}%"></i></span>`;
+}
 function playerRackHTML(side) {
   const isOpp = side === 'opps';
   const specs = state[side];
@@ -2513,7 +2524,7 @@ function playerRackHTML(side) {
     }
     const cls = ['picon', isOpp ? 'opp' : '', i === state.sel[side] ? 'sel' : '', state.active[side].includes(i) ? 'active' : '', isFainted(spec) ? 'fnt' : ''].filter(Boolean).join(' ');
     const eff = effSpecies(spec);
-    return `<span class="piconwrap"><button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button><button class="slotx" data-slotclear="${side}:${i}" title="このスロットを空にする" aria-label="空にする">×</button></span>`;
+    return `<span class="piconwrap"><button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button>${miniHPHTML(side, spec)}<button class="slotx" data-slotclear="${side}:${i}" title="このスロットを空にする" aria-label="空にする">×</button></span>`;
   }).join('');
   return `<div class="rackcol"><div class="rack">${presetRental[side] ? `<button class="rentalbtn" style="display:none" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="iewrap"><button class="tgl iebtn${ui.ie[side] ? ' on' : ''}" data-ie="${side}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Team</button>${ui.ie[side] ? iePopHTML(side) : ''}</span><span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${rack}</div>${monRowHTML(side)}</div>`;
 }
@@ -6477,7 +6488,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.254';
+const APP_VERSION = 'beta v0.3.255';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
