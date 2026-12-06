@@ -929,6 +929,27 @@ const fieldHold = { weather: null, terrain: null };
 function setFieldManual(k, v) {
   state.field[k] = v;
   fieldHold[k] = { value: v, base: fieldSeen[k] };
+  fieldRewrite[k] = null; // 手動編集は特定のポケモンによる書き換えではないので、書き換え記録は消す
+}
+// 天候/フィールドを最後に書き換えたポケモン (特性による書き換え) の記録。
+// { side, idx, prev: 書き換え前の値, sig: 書き換えた時点のポケモンの姿 }
+const fieldRewrite = { weather: null, terrain: null };
+// ポケモンの姿 (種族・メガ・有効な特性)。これが変わったら書き換えの元が無くなったとみなす
+function rewriterSig(spec) {
+  if (!spec || isEmptySlot(spec)) return null;
+  return [spec.species, spec.mega ? spec.megaSpecies : '', (spec.mega && spec.megaAbility) ? spec.megaAbility : spec.ability].join('|');
+}
+// 書き換えの元のポケモンが、種族・フォルム・特性の変更や空スロットで無くなったら、書き換え前の天候/フィールドに戻す
+function checkFieldRewrites() {
+  for (const k of ['weather', 'terrain']) {
+    const r = fieldRewrite[k];
+    if (!r) continue;
+    const spec = state[r.side] && state[r.side][r.idx];
+    if (rewriterSig(spec) === r.sig) continue;
+    fieldRewrite[k] = null;
+    fieldHold[k] = { value: r.prev, base: fieldSeen[k] };
+    state.field[k] = r.prev;
+  }
 }
 // 天候/フィールドを発生させる特性: そのポケモンが新しく選択されたら、
 // 対応する天候/フィールドで上書きする。手動編集と違い「保持」はしない
@@ -950,7 +971,12 @@ function applySetterAbility(spec) {
   if (!s) return;
   // 特性による天候/フィールドは新しい選択なので、手動編集の保持は解除して反映する
   fieldHold[s[0]] = null;
-  if (state.field[s[0]] !== s[1]) state.field[s[0]] = s[1];
+  if (state.field[s[0]] !== s[1]) {
+    // この特性で書き換えたことを記録する (書き換え前の値と、書き換えたポケモンの姿)
+    const side = state.mine.includes(spec) ? 'mine' : state.opps.includes(spec) ? 'opps' : null;
+    fieldRewrite[s[0]] = side ? { side, idx: state[side].indexOf(spec), prev: state.field[s[0]], sig: rewriterSig(spec) } : null;
+    state.field[s[0]] = s[1];
+  }
 }
 // プリセットのチームで最初に天候/フィールドを発生させる特性のポケモンを基準に反映する
 function applySetterFromTeam(specs) {
@@ -4787,6 +4813,7 @@ function syncAuraFromTeams() {
 }
 function calcAll() {
   syncAuraFromTeams();
+  checkFieldRewrites();
   setPseudoField({ ionDeluge: !!state.field.ionDeluge, mudSport: !!state.field.mudSport, waterSport: !!state.field.waterSport });
   ui.formePop = null;
   if (isEmptySlot(DS('mine')) || isEmptySlot(DS('opps'))) { lastCalc = null; renderAll(); return; }
@@ -5557,6 +5584,8 @@ function resetInference() {
   // 新しい対戦では天候/フィールドの手動編集の保持も解除する
   fieldHold.weather = null;
   fieldHold.terrain = null;
+  fieldRewrite.weather = null;
+  fieldRewrite.terrain = null;
   // 対戦イベントから自動反映したサイドコンディション (おいかぜ・壁・てだすけ) の
   // セットされたターン。新しい対戦では場の状態ごとリセットする
   autoSideTurn = { mine: { tailwind: -99, light: -99, reflect: -99, veil: -99, hand: -99 }, opp: { tailwind: -99, light: -99, reflect: -99, veil: -99, hand: -99 } };
@@ -6558,7 +6587,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.267';
+const APP_VERSION = 'beta v0.3.268';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
