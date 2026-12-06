@@ -4466,6 +4466,17 @@ function layoutPresetPop() {
   }
 }
 // Store only committed text; search rendering never replaces the search input.
+// 「/」キーで種族プリセットのプルダウン (自分側) を開き、検索窓にフォーカスする。入力中の欄では無効
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target;
+  if (t && (t.matches && t.matches('input, textarea, select, [contenteditable]') || t.isContentEditable)) return;
+  e.preventDefault();
+  ui.mpop = 'mine'; ui.mie = { mine: false, opps: false };
+  renderAll();
+  const si = document.querySelector('[data-mpsearch="mine"]');
+  if (si) { si.focus(); try { si.setSelectionRange(si.value.length, si.value.length); } catch (err) { /* ignore */ } }
+});
 // 検索窓で Enter を押すと、結果の一番上の候補を選ぶ (チームプリセット・種族プリセット共通)。変換中の Enter は無視する
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
@@ -6302,7 +6313,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.214';
+const APP_VERSION = 'beta v0.3.215';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
