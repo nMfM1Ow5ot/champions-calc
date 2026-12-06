@@ -277,6 +277,8 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .secondline{display:flex; align-items:center; gap:.8rem; margin-top:.5rem}
 .hpbar{width:10rem; height:.4rem; border-radius:1.5rem; background:rgba(255,255,255,.15); flex:none; position:relative}
 .hpbar i{display:block; height:100%; background:#4caf50; border-radius:1.5rem}
+.hpbar i.y{background:#ffc107}
+.hpbar i.r{background:#f44336}
 /* HPバーのメモリ (10%刻み)。現在の刻みのメモリが浮き上がる */
 .hptick{position:absolute; top:50%; width:2px; height:.9rem; margin:-.45rem 0 0 -1px; background:rgba(255,255,255,.4); border-radius:1px; pointer-events:none; transition:transform .18s cubic-bezier(.2,.9,.3,1.5), background .18s}
 .hptick.lift{transform:translateY(-.3rem); background:#fff}
@@ -2508,10 +2510,12 @@ function pickSpecies(side, v) {
   }
   calcAll();
 }
-// アイコン下のミニHPバー (残りHP%)。緑 > 50%、黄 > 20%、赤 ≤ 20%。最前面・クリックは通す
+// 残りHPの配色: 緑 > 50%、黄 > 20%、赤 ≤ 20% (本HPバーとミニHPバー共通)
+function hpTone(pct) { return pct > 50 ? 'g' : pct > 20 ? 'y' : 'r'; }
+// アイコン下のミニHPバー (残りHP%)。最前面・クリックは通す
 function miniHPHTML(side, spec) {
   const pct = pctOfSpec(spec, maxHPNow(side, spec));
-  const cls = pct > 50 ? 'g' : pct > 20 ? 'y' : 'r';
+  const cls = hpTone(pct);
   return `<span class="minihp${pct === 0 ? ' zero' : ''}" aria-hidden="true"><i class="${cls}" style="width:${pct}%"></i></span>`;
 }
 function playerRackHTML(side) {
@@ -3154,7 +3158,7 @@ function hpBarHTML(side, hp) {
   const snap = Math.round(hp / 10) * 10;
   const ticks = Array.from({ length: 11 }, (_, i) => `<span class="hptick${i * 10 === snap ? ' lift' : ''}" style="left:${i * 10}%"></span>`).join('');
   const who = side === 'mine' ? '自分' : '相手';
-  return `<div class="hpbar"><i style="width:${hp}%"></i>${ticks}<input type="range" class="hpslide" data-hpslide="${side}" min="0" max="100" step="10" value="${snap}" aria-label="${who}のHP"></div>`;
+  return `<div class="hpbar"><i class="${hpTone(hp)}" style="width:${hp}%"></i>${ticks}<input type="range" class="hpslide" data-hpslide="${side}" min="0" max="100" step="10" value="${snap}" aria-label="${who}のHP"></div>`;
 }
 function metaRow(side) {
   const spec = DS(side);
@@ -4679,7 +4683,9 @@ document.addEventListener('input', e => {
     const v = +t.value;
     const bar = t.closest('.hpbar');
     if (bar) {
-      bar.querySelector('i').style.width = v + '%';
+      const fill = bar.querySelector('i');
+      fill.style.width = v + '%';
+      fill.className = hpTone(v);
       bar.querySelectorAll('.hptick').forEach((tk, i) => tk.classList.toggle('lift', i * 10 === v));
     }
     const num = document.querySelector(`[data-hpnum="${t.dataset.hpslide}"]`);
@@ -6488,7 +6494,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.255';
+const APP_VERSION = 'beta v0.3.256';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
