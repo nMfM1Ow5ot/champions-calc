@@ -27013,7 +27013,7 @@ function calcMatchup(state, names) {
     gameType: "doubles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
-    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity, isFairyAura: !!state.field.isFairyAura, isDarkAura: !!state.field.isDarkAura,
     attackerSide: state.field.attackerSide || {},
     defenderSide: state.field.defenderSide || {}
   });
@@ -27021,7 +27021,7 @@ function calcMatchup(state, names) {
     gameType: "doubles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
-    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity, isFairyAura: !!state.field.isFairyAura, isDarkAura: !!state.field.isDarkAura,
     attackerSide: state.field.oppAttackerSide || {},
     defenderSide: state.field.oppDefenderSide || {}
   });
@@ -27029,7 +27029,7 @@ function calcMatchup(state, names) {
     gameType: "Singles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
-    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity, isFairyAura: !!state.field.isFairyAura, isDarkAura: !!state.field.isDarkAura,
     attackerSide: state.field.attackerSide || {},
     defenderSide: state.field.defenderSide || {}
   });
@@ -27037,7 +27037,7 @@ function calcMatchup(state, names) {
     gameType: "Singles",
     weather: state.field.weather || void 0,
     terrain: state.field.terrain || void 0,
-    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity,
+    isMagicRoom: !!state.field.magicRoom, isWonderRoom: !!state.field.wonderRoom, isGravity: !!state.field.gravity, isFairyAura: !!state.field.isFairyAura, isDarkAura: !!state.field.isDarkAura,
     attackerSide: state.field.oppAttackerSide || {},
     defenderSide: state.field.oppDefenderSide || {}
   });
@@ -27496,7 +27496,7 @@ function damageDistribution(atkSpec, defSpec, moveName, opts = {}) {
     gameType: opts.gameType || "Doubles",
     weather: opts.weather || void 0,
     terrain: opts.terrain || void 0,
-    isMagicRoom: !!opts.magicRoom, isWonderRoom: !!opts.wonderRoom, isGravity: !!opts.gravity,
+    isMagicRoom: !!opts.magicRoom, isWonderRoom: !!opts.wonderRoom, isGravity: !!opts.gravity, isFairyAura: !!opts.isFairyAura, isDarkAura: !!opts.isDarkAura,
     attackerSide: opts.atkSide || {},
     defenderSide: opts.defSide || {}
   });
@@ -27524,7 +27524,7 @@ function damageRolls(atkSpec, defSpec, moveName, opts = {}) {
     gameType: opts.gameType || "Doubles",
     weather: opts.weather || void 0,
     terrain: opts.terrain || void 0,
-    isMagicRoom: !!opts.magicRoom, isWonderRoom: !!opts.wonderRoom, isGravity: !!opts.gravity,
+    isMagicRoom: !!opts.magicRoom, isWonderRoom: !!opts.wonderRoom, isGravity: !!opts.gravity, isFairyAura: !!opts.isFairyAura, isDarkAura: !!opts.isDarkAura,
     attackerSide: opts.atkSide || {},
     defenderSide: opts.defSide || {}
   });
