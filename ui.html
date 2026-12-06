@@ -217,6 +217,12 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .genderwrap .sdd-tail{display:none}
 .genderwrap .sdd-menu{min-width:0; width:100%}
 .genderwrap .sdd-opt{text-align:center; padding:.2rem 0; overflow:visible}
+/* 性別の色: ♂ は青、♀ は赤 (一覧と表示の両方)。選択行は青背景だと色が見えないので中立の背景にする */
+.genderwrap .sdd-opt[data-ddopt="M"]{color:#5aa8f0}
+.genderwrap .sdd-opt[data-ddopt="F"]{color:#ef6b86}
+.genderwrap .sdd-opt.selected{background:rgba(255,255,255,.14)}
+.genderwrap.g-M .sdd-value{color:#5aa8f0}
+.genderwrap.g-F .sdd-value{color:#ef6b86}
 .picon img{pointer-events:none; -webkit-user-drag:none}
 .picon.rackshift{transition:transform .15s ease}
 .picon.dragging{z-index:3; cursor:grabbing; transition:none; box-shadow:0 4px 12px rgba(0,0,0,.45)}
@@ -3190,7 +3196,9 @@ function genderOptionsOf(spec) {
 }
 function legalGenderOf(spec) {
   const opts = genderOptionsOf(spec);
-  return spec.gender && opts.includes(spec.gender) ? spec.gender : opts[0];
+  if (spec.gender && opts.includes(spec.gender)) return spec.gender;
+  // 既定: 性別が複数ある種族は 🎲 (性別不明扱い)、それ以外は種族の性別
+  return opts.includes('R') ? 'R' : opts[0];
 }
 function genderWrapHTML(side, spec) {
   regDD(`gender:${side}`, {
@@ -3198,7 +3206,7 @@ function genderWrapHTML(side, spec) {
     value: legalGenderOf(spec),
     onPick: v => { spec.gender = v; calcAll(); },
   });
-  return `<span class="genderwrap">${ddHTML(`gender:${side}`)}</span>`;
+  return `<span class="genderwrap g-${legalGenderOf(spec)}">${ddHTML(`gender:${side}`)}</span>`;
 }
 function spreadCapable(side, moveName) {
   if (!moveName) return false;
@@ -6443,7 +6451,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.239';
+const APP_VERSION = 'beta v0.3.240';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
