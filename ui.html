@@ -1577,9 +1577,12 @@ function speciesAbilities(spec) {
     const msd = gen.species.get(idOf(spec.megaSpecies));
     return msd ? Object.values(msd.abilities || {}) : [];
   }
-  // フォルム固有の特性 (例: Raichu-Alola のサーフテール) があれば、基本種族の一覧より優先する
-  const own = SPECIES_ABILITIES[spec.species];
-  if (own && own.length) return [...own];
+  // フォルム固有の特性 (例: Raichu-Alola のサーフテール、Floette-Eternal のフラワーベール) は
+  // フォルム自身の種族データを優先する。基本種族の一覧より優先し、フォルムをまたいだ特性の混入を防ぐ
+  if (sd && sd.baseSpecies && sd.baseSpecies !== spec.species) {
+    const own = Array.isArray(sd.abilities) ? sd.abilities : Object.values(sd.abilities || {});
+    if (own.length) return [...own];
+  }
   const base = (sd && sd.baseSpecies) || spec.species;
   const full = SPECIES_ABILITIES[base];
   if (full && full.length) return [...full];
@@ -6555,7 +6558,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.266';
+const APP_VERSION = 'beta v0.3.267';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
