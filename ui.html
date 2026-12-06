@@ -419,6 +419,8 @@ html:not([data-layout="sp"]) .platform-toggle .ico-pc{display:none}
 .sdd.bare .sdd-value{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare .sdd-input{font-size:1.3rem; font-weight:700; padding:.1rem 0}
 .sdd.bare{flex:none}
+/* 種族名の予約幅: 全角8文字 (例: メガリザードンＹ) + ▼ 分を常に確保し、性別以降の位置を固定する */
+.firstline > .sdd.bare{width:11.4rem}
 /* ---------- 素早さリスト (左の余白・全体は中央寄せ) ---------- */
 .arena{display:grid; grid-template-columns:13rem minmax(0,1fr); column-gap:1rem; align-items:start}
 .arenamain{grid-column:2; min-width:0}
@@ -6471,7 +6473,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.248';
+const APP_VERSION = 'beta v0.3.249';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
