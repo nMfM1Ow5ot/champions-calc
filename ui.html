@@ -2337,7 +2337,13 @@ function monPresetIconHTML(p) {
 function monPresetRowsHTML(side, q = '') {
   const list = loadMonPresets()[side];
   // 名前だけでなく、保存しているペースト (Showdown 形式: 種族・持ち物・特性・技) の中も検索する
-  const vis = list.map((p, i) => ({ p, i })).filter(({ p }) => !q || String(p.name).toLowerCase().includes(q) || String(p.text || '').toLowerCase().includes(q));
+  // 空白で区切った語はすべて含むものだけに絞る (例: "kommo-o life orb" → 両方を含む)
+  const words = q.split(/\s+/).filter(Boolean);
+  const vis = list.map((p, i) => ({ p, i })).filter(({ p }) => {
+    if (!words.length) return true;
+    const hay = (String(p.name) + '\n' + String(p.text || '')).toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
   if (!list.length) return '<div class="presetempty">保存されたプリセットはありません</div>';
   if (!vis.length) return '<div class="presetempty">該当するプリセットはありません</div>';
   return vis.map(({ p, i }) => `<div class="presetrow"><button class="presetname" data-mpload="${side}:${i}" title="このポケモンに読み込む">${monPresetIconHTML(p)}<span class="presetnametext">${esc(p.name)}</span></button><button class="presetdel" data-mpdel="${side}:${i}" title="削除">×</button></div>`).join('');
@@ -6268,7 +6274,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.211';
+const APP_VERSION = 'beta v0.3.212';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
