@@ -587,7 +587,7 @@ input.statin:focus{box-shadow:0 0 0 2px var(--blue)}
 .bstval.pos{color:var(--green)} .bstval.neg{color:var(--red)}
 
 /* ---------- FieldCalc ---------- */
-.fieldcalc{max-width:none; margin:1.6rem auto 1.2rem; width:100%}
+.fieldcalc{max-width:none; margin:0 auto; width:100%}
 .fieldcalc .frow{display:flex; align-items:flex-start; gap:1rem; margin-top:.8rem}
 .fieldcalc .flabel{font-family:'Work Sans',sans-serif; font-weight:500; font-size:.9rem; letter-spacing:.05em; text-transform:uppercase; color:var(--label); width:9rem; flex:none; padding-top:.6rem}
 .fieldcalc .fcontrol{flex:1; min-width:0}
@@ -596,7 +596,7 @@ input.statin:focus{box-shadow:0 0 0 2px var(--blue)}
 /* 天候・フィールドは各プルダウンを従来の半分 (11rem) の幅にし、行の中央に寄せる。
    長い値は改行せず末尾を省略する */
 /* 行の左右は合計ダメージ表示 (左=自分の攻撃 / 右=相手の攻撃)、中央は天候・フィールド */
-.fieldcalc .frow-ctrl{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.8rem; margin-top:.8rem}
+.fieldcalc .frow-ctrl{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.8rem; margin-top:0}
 .fieldcalc .fctr{display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem .5rem}
 .fieldcalc .fcombo{min-width:0}
 .fieldcalc .fcombo-l{justify-self:start}
@@ -6604,7 +6604,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.271';
+const APP_VERSION = 'beta v0.3.272';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
