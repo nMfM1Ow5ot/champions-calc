@@ -4192,7 +4192,7 @@ const OTHER_DEFS = [
 const AURA_KEYS = ['fairyAura', 'darkAura'];
 function otherDDHTML() {
   const n = OTHER_DEFS.filter(d => state.field[d[0]]).length;
-  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => AURA_KEYS.includes(d[0]) ? `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" disabled${state.field[d[0]] ? ' checked' : ''}> ${d[1]} <span class="auranote">特性と連動</span></label>` : `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
+  const pop = ui.otherPop ? `<div class="statuspop otherpop">${OTHER_DEFS.map(d => AURA_KEYS.includes(d[0]) ? (auraHeld(d[0]) ? `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" disabled${state.field[d[0]] ? ' checked' : ''}> ${d[1]} <span class="auranote">特性と連動</span></label>` : `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]} <span class="auranote">手動 (模擬)</span></label>`) : `<label class="statusrow" title="${esc(d[2])}"><input type="checkbox" data-otherchk="${d[0]}"${state.field[d[0]] ? ' checked' : ''}> ${d[1]}</label>`).join('')}</div>` : '';
   // 天候・フィールドのプルダウンと同じ箱 (サイズ・フォント・余白) で表示する
   const clr = n ? `<button class="tgl statusx" data-otherclear="1" title="その他をすべて解除">✕</button>` : '';
   return `<div class="fcontrol otherwrap"><div class="sdd-control otherbtn${n ? ' on' : ''}" data-othertgl="1" role="button" aria-expanded="${ui.otherPop ? 'true' : 'false'}"><span class="sdd-value">その他 (${n})</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>${clr}${pop}</div>`;
@@ -4597,12 +4597,21 @@ function computeCandRanges() {
   });
 }
 
-// オーラ (フェアリー/ダーク) は特性と連動する: どちらかのチームに、そのオーラの特性を持つポケモンがいればオン、
-// いなければオフ。手動では切り替えない (特性を消す/変えると、次の計算でオフになる)
+// オーラ (フェアリー/ダーク) は特性と連動する: 自分・相手のどちらかに、そのオーラの特性を持つポケモンがいる間はオン。
+// 持ち主がいなくなった時点でオフにする。持ち主がいない間は手動で切り替えられる (模擬計算用)
+const AURA_ABILITY = { fairyAura: 'Fairy Aura', darkAura: 'Dark Aura' };
+const auraPrevHeld = { fairyAura: false, darkAura: false };
+function auraHeld(key) {
+  const ab = AURA_ABILITY[key];
+  return ['mine', 'opps'].some(sd => state[sd].some(x => x && abilityOfSpec(x) === ab));
+}
 function syncAuraFromTeams() {
-  const has = ab => ['mine', 'opps'].some(sd => state[sd].some(x => x && abilityOfSpec(x) === ab));
-  state.field.fairyAura = has('Fairy Aura');
-  state.field.darkAura = has('Dark Aura');
+  for (const key of Object.keys(AURA_ABILITY)) {
+    const now = auraHeld(key);
+    if (now) state.field[key] = true;
+    else if (auraPrevHeld[key]) state.field[key] = false;
+    auraPrevHeld[key] = now;
+  }
 }
 function calcAll() {
   syncAuraFromTeams();
@@ -5116,7 +5125,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.matches('[data-otherchk]')) { if (!AURA_KEYS.includes(t.dataset.otherchk)) state.field[t.dataset.otherchk] = t.checked; calcAll(); return; }
+  if (t.matches('[data-otherchk]')) { const k = t.dataset.otherchk; if (!(AURA_KEYS.includes(k) && auraHeld(k))) state.field[k] = t.checked; calcAll(); return; }
   if (t.matches('[data-combochk]')) { moveChecks[t.dataset.combochk] = t.checked; renderAll(); return; }
   if (t.matches('[data-mvchk]')) {
     moveChecks[t.dataset.mvchk] = t.checked;
@@ -6362,7 +6371,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.223';
+const APP_VERSION = 'beta v0.3.224';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
