@@ -1316,9 +1316,22 @@ function usageFor(speciesEn) {
   const base = gen.species.get(idOf(speciesEn))?.baseSpecies;
   if (base && base !== speciesEn) {
     const bu = usageSpec(base, USAGE_SETS);
-    if (bu) return { ...bu, species: speciesEn };
+    if (bu) return { ...bu, species: speciesEn, ...megaFormeOverride(speciesEn, bu) };
   }
   return null;
+}
+// 基本種族の使用率セットが別のメガ体の型 (例: Raichu の Y 型) のとき、そのセットの特性・持ち物を
+// 別のメガ体 (例: Raichu-Mega-X) に流用しないよう、そのメガ体自身の特性とメガストーンに差し替える。
+// セットの持ち主のメガ体 (Y 側) はそのまま
+function megaFormeOverride(speciesEn, bu) {
+  if (!/-Mega/.test(speciesEn) || !bu.megaSpecies || bu.megaSpecies === speciesEn) return {};
+  const out = {};
+  const sd = gen.species.get(idOf(speciesEn));
+  const ab = sd && (Array.isArray(sd.abilities) ? sd.abilities[0] : Object.values(sd.abilities || {})[0]);
+  if (ab) out.ability = ab;
+  const stone = stoneForForme(speciesEn);
+  if (stone) out.item = stone;
+  return out;
 }
 // 使用率セットが無い種族の初期技: 習得技 (species_moves.json) から
 // ダメージ技 > STAB 一致 > 威力降順 で最大4つを選ぶ (候補は現行スコープ内の技のみ)
@@ -6532,7 +6545,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.262';
+const APP_VERSION = 'beta v0.3.263';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
