@@ -932,8 +932,24 @@ function setFieldManual(k, v) {
   fieldRewrite[k] = null; // 手動編集は特定のポケモンによる書き換えではないので、書き換え記録は消す
 }
 // 天候/フィールドを最後に書き換えたポケモン (特性による書き換え) の記録。
-// { side, idx, prev: 書き換え前の値, sig: 書き換えた時点のポケモンの姿 }
+// { side, idx, prev: 書き換え前の値, val: 書き換えた後の値, sig: 書き換えた時点のポケモンの姿 }
 const fieldRewrite = { weather: null, terrain: null };
+// 同じ天候/フィールドを発生させる特性のポケモンが場 (出ている2体) にもいれば、その間は発生し続けるため戻さない
+function findSetterSlot(k, val, exclude) {
+  for (const side of ['mine', 'opps']) {
+    const list = state[side] || [];
+    const onField = (state.active && state.active[side]) || [];
+    for (let idx = 0; idx < list.length; idx++) {
+      if (exclude && exclude.side === side && exclude.idx === idx) continue;
+      if (!onField.includes(idx)) continue;
+      const spec = list[idx];
+      if (isEmptySlot(spec)) continue;
+      const s = SETTER_FIELD[(spec.mega && spec.megaAbility) ? spec.megaAbility : spec.ability];
+      if (s && s[0] === k && s[1] === val) return { side, idx };
+    }
+  }
+  return null;
+}
 // ポケモンの姿 (種族・メガ・有効な特性)。これが変わったら書き換えの元が無くなったとみなす
 function rewriterSig(spec) {
   if (!spec || isEmptySlot(spec)) return null;
@@ -946,6 +962,8 @@ function checkFieldRewrites() {
     if (!r) continue;
     const spec = state[r.side] && state[r.side][r.idx];
     if (rewriterSig(spec) === r.sig) continue;
+    const other = findSetterSlot(k, r.val, { side: r.side, idx: r.idx });
+    if (other) { fieldRewrite[k] = { ...r, side: other.side, idx: other.idx, sig: rewriterSig(state[other.side][other.idx]) }; continue; }
     fieldRewrite[k] = null;
     fieldHold[k] = { value: r.prev, base: fieldSeen[k] };
     state.field[k] = r.prev;
@@ -974,7 +992,7 @@ function applySetterAbility(spec) {
   if (state.field[s[0]] !== s[1]) {
     // この特性で書き換えたことを記録する (書き換え前の値と、書き換えたポケモンの姿)
     const side = state.mine.includes(spec) ? 'mine' : state.opps.includes(spec) ? 'opps' : null;
-    fieldRewrite[s[0]] = side ? { side, idx: state[side].indexOf(spec), prev: state.field[s[0]], sig: rewriterSig(spec) } : null;
+    fieldRewrite[s[0]] = side ? { side, idx: state[side].indexOf(spec), prev: state.field[s[0]], val: s[1], sig: rewriterSig(spec) } : null;
     state.field[s[0]] = s[1];
   }
 }
@@ -5584,8 +5602,6 @@ function resetInference() {
   // 新しい対戦では天候/フィールドの手動編集の保持も解除する
   fieldHold.weather = null;
   fieldHold.terrain = null;
-  fieldRewrite.weather = null;
-  fieldRewrite.terrain = null;
   // 対戦イベントから自動反映したサイドコンディション (おいかぜ・壁・てだすけ) の
   // セットされたターン。新しい対戦では場の状態ごとリセットする
   autoSideTurn = { mine: { tailwind: -99, light: -99, reflect: -99, veil: -99, hand: -99 }, opp: { tailwind: -99, light: -99, reflect: -99, veil: -99, hand: -99 } };
@@ -6587,7 +6603,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.268';
+const APP_VERSION = 'beta v0.3.270';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
