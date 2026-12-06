@@ -1287,18 +1287,31 @@ function fallbackMovesFor(speciesEn) {
   scored.sort((a, b) => (b.dmg - a.dmg) || (b.stab - a.stab) || (b.bp - a.bp));
   return scored.slice(0, 4).map(s => s.name);
 }
+// 使用率の技上位4つ (pokedb の技使用率順。現在のレギュレーションで選べる技のみ)。取れなければ null
+function usageTopMoves(speciesEn, n = 4) {
+  const pd = pokedbParsedFor(speciesEn);
+  if (!pd || !Array.isArray(pd.moves) || !MOVE_OPTIONS.length) return null;
+  const legal = new Set(MOVE_OPTIONS.map(o => o.v));
+  const rated = pd.moves
+    .map(e => ({ en: e.ja ? (NAMES._moveJa2en || {})[z2h(e.ja)] : null, r: e.rate || 0 }))
+    .filter(x => x.en && legal.has(x.en))
+    .sort((a, b) => b.r - a.r);
+  const out = [];
+  for (const x of rated) if (!out.includes(x.en)) out.push(x.en);
+  return out.length ? out.slice(0, n) : null;
+}
 function oppSpec(speciesEn, kind) {
   if (kind === 'usage') {
     const u = usageFor(speciesEn);
     if (u) {
-      const mv = u.moves && u.moves.filter(Boolean).length ? [...u.moves] : fallbackMovesFor(speciesEn);
+      const mv = usageTopMoves(speciesEn) || (u.moves && u.moves.filter(Boolean).length ? [...u.moves] : fallbackMovesFor(speciesEn));
       return { ...u, kind, moves: mv, origMoves: [...mv], knownMoves: [],
         boosts: blankBoosts(), status: '', corrected: [] };
     }
   }
   const a = assumedSet(speciesEn, kind === 'usage' ? 'attacker' : kind);
   const u = usageFor(speciesEn);
-  let moves = u ? [...u.moves] : [];
+  let moves = usageTopMoves(speciesEn) || (u ? [...u.moves] : []);
   if (!moves.filter(Boolean).length) moves = fallbackMovesFor(speciesEn);
   return { species: speciesEn, kind, sp: { ...a.sp }, nature: a.nature, ability: a.ability, item: '',
     moves, origMoves: [...moves], knownMoves: [], boosts: blankBoosts(), status: '', note: a.note, corrected: [],
@@ -6337,7 +6350,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.219';
+const APP_VERSION = 'beta v0.3.220';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
