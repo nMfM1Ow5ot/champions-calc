@@ -3751,7 +3751,8 @@ function comboAttack(side, withRows) {
   let eff = null;
   if (effOK && out.used > 0 && pickTurnDists.length) {
     const sigDists = Object.assign(convolveTurns(pickTurnDists), { multi: pickTurnDists.some(d => d.multi) });
-    const cum = effDynCum(sigDists, target, defMax, curHP, EFF_MIN_P, sigAtk, true, picks.some(p => ignoresTargetAbility(p.spec)));
+    // Σ は1ターンの同時攻撃を前提とするため、がんじょうは発動しないものとする (mold=true で無効化)
+    const cum = effDynCum(sigDists, target, defMax, curHP, EFF_MIN_P, sigAtk, true, true);
     const idx = cum.findIndex(x => x >= EFF_MIN_P);
     eff = idx >= 0 ? { n: idx + 1, p: cum[idx], cum } : { n: null, p: cum[cum.length - 1], cum };
   }
@@ -6475,7 +6476,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.251';
+const APP_VERSION = 'beta v0.3.252';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
