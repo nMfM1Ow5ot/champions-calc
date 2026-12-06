@@ -5106,6 +5106,9 @@ document.addEventListener('click', e => {
       spec.species = forme;
       spec.mega = false;
       spec.megaSpecies = undefined;
+      // メガストーンはメガ体専用。通常フォルムへ切り替えたら持ち物から外す
+      const held = spec.item ? gen.items.get(idOf(spec.item)) : null;
+      if (held && held.megaStone) spec.item = '';
       const list = speciesAbilities(spec);
       if (list.length && !list.includes(spec.ability)) spec.ability = list[0];
     }
@@ -6548,7 +6551,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.264';
+const APP_VERSION = 'beta v0.3.265';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
