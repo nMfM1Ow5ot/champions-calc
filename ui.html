@@ -2472,7 +2472,7 @@ function playerRackHTML(side) {
     const eff = effSpecies(spec);
     return `<span class="piconwrap"><button class="${cls}" data-icon="${side}:${i}" title="${esc(ja('species', eff))}">${spriteImg(eff, gen.species.get(idOf(eff))?.baseSpecies || eff, '')}${itemIconHTML(spec)}</button><button class="slotx" data-slotclear="${side}:${i}" title="このスロットを空にする" aria-label="空にする">×</button></span>`;
   }).join('');
-  return `<div class="rackcol"><div class="rack">${presetRental[side] ? `<button class="rentalbtn" style="display:none" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="iewrap"><button class="tgl iebtn${ui.ie[side] ? ' on' : ''}" data-ie="${side}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Import/Export</button>${ui.ie[side] ? iePopHTML(side) : ''}</span><span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${`<span class="focuswrap"><span class="focuslab">フォーカス</span><button type="button" class="tgl${focusModeFor(side) === 'auto' ? ' on' : ''}" data-focuspick="${side}:${focusModeFor(side) === 'auto' ? 'manual' : 'auto'}" title="フォーカス: ON=自動 / OFF=手動">自動</button></span>`}${rack}</div>${monRowHTML(side)}</div>`;
+  return `<div class="rackcol"><div class="rack">${presetRental[side] ? `<button class="rentalbtn" style="display:none" data-rentalcopy="${side}" title="レンタルコードをコピー">${esc(presetRental[side])}</button>` : ''}<span class="iewrap"><button class="tgl iebtn${ui.ie[side] ? ' on' : ''}" data-ie="${side}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Import/Export</button>${ui.ie[side] ? iePopHTML(side) : ''}</span><span class="presetwrap"><button class="presetbtn" data-presetbtn="${side}" title="${esc(presetApplied[side] || 'プリセット')}"><span class="presetbtn-label">${esc(presetApplied[side] || 'プリセット')}</span><span class="sdd-chev"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 3.2 5 6.8 8.5 3.2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>${ui.presetPop === side ? presetPopHTML(side) : ''}</span>${rack}</div>${monRowHTML(side)}</div>`;
 }
 // 名前ラベル (自分/相手 + 入れ替えボタン + 操作)。パネルのスプライトの上に置く
 function playerInfoHTML(side) {
@@ -6393,7 +6393,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.229';
+const APP_VERSION = 'beta v0.3.230';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
