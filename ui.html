@@ -4412,7 +4412,8 @@ function layoutPresetPop() {
 // 種族ごとプリセットの検索: 入力ごとに一覧だけ差し替える (入力欄のフォーカスは維持)
 document.addEventListener('input', e => {
   const t = e.target;
-  if (!t || !t.dataset || !t.dataset.mpsearch || e.isComposing) return;
+  // 変換中 (isComposing) も一覧を更新する。入力欄そのものは差し替えないので IME の変換は崩れない
+  if (!t || !t.dataset || !t.dataset.mpsearch) return;
   const side = t.dataset.mpsearch;
   ui.mpSearch[side] = t.value;
   const box = document.querySelector(`[data-mpresults="${side}"]`);
@@ -6223,7 +6224,7 @@ document.getElementById('specSel')?.addEventListener('change', e => {
 // されても、リロードで反映されるまでは実行中の版数を出し続ける)。
 // ui_rev.txt がどうしても読めない場合だけ、最後の手段として指紋を出す
 // 版数 (beta)。コミットごとに上げる: 修正だけなら v0.1.1、機能追加なら v0.2 のように
-const APP_VERSION = 'beta v0.3.206';
+const APP_VERSION = 'beta v0.3.207';
 let uiRevText = '';
 let revFetchTries = 0;
 async function fillRevLine() {
